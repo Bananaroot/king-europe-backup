@@ -1,15 +1,34 @@
-KING BACKUP · Patch navigazione e rapporti · 01-11-2026
+KING EUROPE BACKUP — SOLO BEST SELLER — 29/11/2026
 
-File da mettere nella radice della repository (sovrascrivere solo i nomi presenti):
-- index.html: conserva il pulsante Marketing Center già aggiunto nel precedente aggiornamento.
-- KING_MARKETING_CENTER.html: AGGIUNTO PULSANTE "Torna al gestionale · Marketing".
-- test-benessere-v2.html: mantiene il collegamento Worker introdotto nel precedente aggiornamento.
-- king-progressive-report.js: nei PDF Alimentazione/Integratori mostra anche le domande e risposte reali nella pagina 3; conserva sei pagine per modulo.
-- test-benessere.html, test-alimentazione.html, test-integratori.html: pulsante per tornare al gestionale e indicazione PDF.
+Questo pacchetto NON contiene tutto il sito: contiene solo 4 file.
 
-LIMITAZIONI DA NON CONFONDERE:
-1) Il PDF a 6 pagine già esisteva in king-progressive-report.js. Qui sono migliorate le risposte dei test brevi, NON è stato duplicato il PDF del Test 3.0 che usa anche moduli differenti.
-2) Alimentazione e Integratori oggi invocano KING_test_sync.js, ma KING_TEST_SYNC_ENDPOINT è vuoto. Il salvataggio remoto NON sarà attivo finché non verrà configurato un Worker compatibile; il salvataggio PDF locale è indipendente.
-3) Non è stato alterato nessun Worker o database, nessun token, né la 3.0 pubblica. Non cancellare nulla.
-4) Dopo aver caricato i file, provare navigazione e PDF dai tre test e verificare che siano sei pagine (su Safari: Condividi/Stampa/Salva PDF).
-5) Prima di collegare gli altri test allo stesso database clienti è necessario verificare il formato accettato dal Worker e definire un campo test per distinguere le registrazioni.
+OPZIONE A — Se il tuo GitHub contiene ESATTAMENTE il sito nello ZIP "king-europe-backup-main 29 novembre.zip":
+  1. Fai una copia dell'attuale index.html su GitHub.
+  2. Sostituisci SOLO index.html con il file contenuto in questo ZIP.
+  3. Non caricare gli altri tre file sul sito: sono documentazione/strumenti.
+
+OPZIONE B — Se nel frattempo il tuo index.html e' stato aggiornato:
+  NON usare il file index.html gia pronto: sovrascriveresti le altre novita'.
+  Usa APPLICA_PATCH.py in una cartella locale con l'attuale index.html GitHub,
+  assieme a king_best_seller_function.js. Esegui:
+     python3 APPLICA_PATCH.py /percorso/cartella/del/sito
+  Lo script salva una copia .bak e sostituisce esclusivamente la funzione.
+  Pubblica poi SOLO l'index.html risultante.
+
+CHE COSA CAMBIA
+- Classifica 'Tutto lo storico' somma tutte le righe vendute valide di db.orders.
+- Gestisce ordine singolo e ordini multi-articolo in items.
+- Stesso nome completo normalizzato = stessa voce, anche quando gli SKU differiscono.
+- Formulazioni o confezioni con nomi diversi restano separate.
+- Filtro 7/30 giorni usa una data di vendita esplicita, se presente, altrimenti createdAt.
+- Non modifica ordini, quantitativi di magazzino, header, menu, Worker o JSON.
+
+VERIFICA IN SITO
+Apri BEST SELLER > Tutto lo storico > Pezzi venduti.
+Confronta i prodotti venduti; per i K2 controlla che si tratti della stessa formulazione
+(nomi completi identici). Se dopo il deploy resta 2 invece di 3, il terzo ordine
+potrebbe non essere salvato, riferirsi ad altro prodotto o arrivare da un'altra fonte
+non presente in db.orders. Per verificarlo serve esportare il JSON reale degli ordini.
+
+IMPORTANTE: Non esistono verifiche sugli ordini reali; nel progetto ZIP allegato non
+c'e' il backup degli ordini del browser. Non si puo' garantire 3 senza quel file.
