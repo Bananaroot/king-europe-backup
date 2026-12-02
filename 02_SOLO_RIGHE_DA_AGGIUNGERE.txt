@@ -1,0 +1,13 @@
+MODIFICA CHIRURGICA PER INDEX.HTML ATTUALE
+
+NEL <nav class="menu" id="menu">, appena dopo il link 'Ordini', aggiungi:
+
+<a href="./clienti.html"><span class="symbol">👥</span>Rubrica Clienti</a>
+
+NELLA <section id="home" class="page">, subito prima del riquadro BESTSELLER, aggiungi:
+
+<a class="king-bestseller-tile" href="./clienti.html" aria-label="Apri rubrica clienti"><span class="king-bestseller-trophy">👥</span><span class="king-bestseller-copy"><strong>RUBRICA CLIENTI</strong><small>Nome, cognome, telefono e storico acquisti</small></span><span class="king-bestseller-arrow">❯</span></a>
+
+In clienti.html, appena prima di <p class="foot">Privacy:, aggiungi:
+
+<div class="card" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="link" href="./index.html?page=home">⌂ Torna alla Home</a><a class="link" href="./ordine-rapido.html#historySection">📋 Apri Ordini registrati</a></div>

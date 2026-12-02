@@ -1,17 +1,20 @@
-KING EUROPE — RUBRICA CLIENTI, AGGIUNTA NON INVASIVA
+KING EUROPE — RUBRICA CLIENTI NELLA HOME
 
-1) Carica SOLO clienti.html accanto a index.html e ordine-rapido.html nella stessa cartella del sito GitHub Pages.
-2) Apri https://<tuo-sito>/clienti.html dallo stesso browser dove usi il gestionale.
-3) Per aggiungere un collegamento nel menu, usa la sola riga seguente in un punto a tua scelta:
-   <a href="./clienti.html">👥 Rubrica clienti</a>
+Questo pacchetto contiene SOLTANTO due pagine da mettere nella stessa cartella del repository GitHub Pages:
+1. index.html — versione del precedente pacchetto BESTSELLER già corretto, con 2 soli collegamenti HTML aggiunti: voce nel menu e riquadro nella Home.
+2. clienti.html — rubrica precedente, con due link aggiunti in fondo (Home e Ordini registrati).
 
-Non sostituire né modificare index.html, ordine-rapido.html, magazzino o altro.
-Il file clienti.html NON scrive mai nel database: legge solo db.orders dalla chiave localStorage esistente.
-La rubrica è derivata dagli ordini al momento dell'apertura; non richiede una nuova banca dati, un Worker o GitHub API.
+INSTALLAZIONE
+- Salva prima una copia del tuo index.html attuale.
+- Se l'index.html attuale coincide con quello della patch BESTSELLER fornita in precedenza, puoi caricare questi 2 file.
+- Se nel frattempo è stato modificato l'index.html, NON sostituirlo: applica soltanto il contenuto di 02_SOLO_RIGHE_DA_AGGIUNGERE.txt, oppure chiedi all'altra chat di trasferire i due link al tuo index corrente.
+- La pagina clienti.html legge esclusivamente il localStorage del sito, chiave king_europe_manager_EMERGENZA_2026_v1. Se gli ordini sono soltanto nell'archivio cloud e non nel salvataggio locale del browser, la rubrica potrebbe risultare vuota: in quel caso serve collegare la lettura al medesimo archivio autorizzato di ordine-rapido.html, senza rendere pubblici i dati clienti.
 
-AVVERTENZE
-- Il campo "ref" esistente spesso contiene nome, indirizzo e telefono in testo libero: l'estrazione è euristica, verificare i risultati.
-- Gli ordini privi di telefono si raggruppano per nome completo normalizzato; i possibili omonimi richiedono controllo.
-- Il numero di 'clienti' è stimato, non identificazione certa. Numeri mancanti restano 'non disponibile'.
-- Caricare clienti.html in un sito GitHub Pages pubblico non pubblica la rubrica, perché i dati sono letti solo localmente; tuttavia chi può usare il dispositivo/browser può visualizzare quei dati. Non pubblicare mai JSON con dati cliente su repository pubblico.
-- Nessun invio di dati esterno, nessun accesso al magazzino o modifica degli ordini.
+NON SONO STATI MODIFICATI: funzioni Bestseller, ordini, magazzino, sincronizzazione, menu esistente (oltre all'aggiunta di una voce), header, Worker o database.
+
+PAGINE
+Home: https://bananaroot.github.io/
+Rubrica: https://bananaroot.github.io/clienti.html
+Ordini: https://bananaroot.github.io/ordine-rapido.html#historySection
+
+SICUREZZA: non pubblicare mai i file JSON con nomi, indirizzi e telefoni in repository pubblici. La rubrica usa il browser, non salva dati personali nel repository.
