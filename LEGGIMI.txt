@@ -1,13 +1,17 @@
-KING LABORATORIO SCIENTIFICO V7.2 — ERBARIO COMPATTO
+KING EUROPE — RUBRICA CLIENTI, AGGIUNTA NON INVASIVA
 
-CARICARE nella radice MAIN del repository king-europe-backup:
-- king-laboratorio-scientifico.html  [SOSTITUISCE]
-- king-lab-erbario-v7-2.js  [NUOVO]
-- king-lab-erbario-v7-2.css  [NUOVO]
+1) Carica SOLO clienti.html accanto a index.html e ordine-rapido.html nella stessa cartella del sito GitHub Pages.
+2) Apri https://<tuo-sito>/clienti.html dallo stesso browser dove usi il gestionale.
+3) Per aggiungere un collegamento nel menu, usa la sola riga seguente in un punto a tua scelta:
+   <a href="./clienti.html">👥 Rubrica clienti</a>
 
-Non cancellare nessun altro file e NON ricaricare il database V7.
-La pagina continua a utilizzare i file esistenti king-lab-v5.css e king-lab-v7-dati.js.
-Il menu si apre su Panoramica; i sei tasti mantengono le funzioni precedenti.
-L'archivio integrale V7 resta nel pulsante secondario Informazioni complete.
-Ricerca a finestra, stellina, import/export associazioni e catalogo prodotti non cambiano.
-I dati rimangono in GitHub; nessuna nuova dipendenza Cloudflare.
+Non sostituire né modificare index.html, ordine-rapido.html, magazzino o altro.
+Il file clienti.html NON scrive mai nel database: legge solo db.orders dalla chiave localStorage esistente.
+La rubrica è derivata dagli ordini al momento dell'apertura; non richiede una nuova banca dati, un Worker o GitHub API.
+
+AVVERTENZE
+- Il campo "ref" esistente spesso contiene nome, indirizzo e telefono in testo libero: l'estrazione è euristica, verificare i risultati.
+- Gli ordini privi di telefono si raggruppano per nome completo normalizzato; i possibili omonimi richiedono controllo.
+- Il numero di 'clienti' è stimato, non identificazione certa. Numeri mancanti restano 'non disponibile'.
+- Caricare clienti.html in un sito GitHub Pages pubblico non pubblica la rubrica, perché i dati sono letti solo localmente; tuttavia chi può usare il dispositivo/browser può visualizzare quei dati. Non pubblicare mai JSON con dati cliente su repository pubblico.
+- Nessun invio di dati esterno, nessun accesso al magazzino o modifica degli ordini.
