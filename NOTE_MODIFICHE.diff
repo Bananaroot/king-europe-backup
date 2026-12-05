@@ -1,0 +1,161 @@
+--- index.html base verificata
++++ index.html con panoramica eBay
+@@ -449,6 +449,39 @@
+ .king-brand-choice.is-active{border-color:#4d91b8;box-shadow:0 0 0 2px #d6ebf7}
+ .king-brand-choice .king-brand-letter{display:grid;place-items:center;width:100%;height:100%;font:inherit;color:inherit;background:transparent;border-radius:inherit}
+ .king-brand-choice:last-child .king-brand-letter{background:transparent}
++
++/* KING HOME ACCOUNT PANORAMA v1 — SOLO VISUALIZZAZIONE, NESSUN SALVATAGGIO */
++.king-ebay-panel{background:linear-gradient(135deg,#fff,#eaf3f8)}
++.king-ebay-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
++.king-ebay-header p{margin:5px 0 0}
++.king-ebay-total{font-weight:850;font-size:12px;background:#dcebf5;color:#2b6285;padding:7px 10px;border-radius:20px}
++.king-ebay-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
++.king-ebay-card{width:100%;min-width:0;background:#f8fbfd;border:1px solid #c9dce8;border-radius:15px;padding:12px 7px;text-align:center;color:#28475f;cursor:pointer;box-shadow:0 2px 6px #416b8610}
++.king-ebay-card:focus-visible{outline:3px solid #3b86b2;outline-offset:2px}
++.king-ebay-card[aria-expanded="true"]{background:#dcecf6;border:2px solid #4388ae;padding:11px 6px}
++.king-ebay-card .king-ebay-name{font-weight:850;font-size:13px;overflow-wrap:anywhere;display:block}
++.king-ebay-card .king-ebay-num{font-size:27px;font-weight:900;color:#2f779f;line-height:1.2;display:block;margin:7px 0 1px}
++.king-ebay-card .king-ebay-caption{font-size:11px;color:#607b8e;display:block}
++.king-ebay-card .king-ebay-pieces{font-weight:750;font-size:12px;margin-top:8px;display:block}
++.king-ebay-card .king-ebay-bar{background:#dbe8f0;height:5px;overflow:hidden;border-radius:99px;margin-top:9px}
++.king-ebay-card .king-ebay-bar>span{display:block;background:#6cafd3;height:100%;border-radius:99px}
++.king-ebay-details{background:white;border:1px solid #cbdce7;border-radius:14px;padding:14px;margin-top:8px}
++.king-ebay-details[hidden]{display:none}
++.king-ebay-details h4{margin:0 0 9px;font-size:16px}
++.king-ebay-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
++.king-ebay-stats div{background:#edf4f8;border-radius:10px;padding:9px 5px;text-align:center}
++.king-ebay-stats strong{font-size:19px;color:#286c96;display:block}
++.king-ebay-stats small{font-size:10px}
++.king-ebay-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:13px}
++.king-ebay-two h5{font-size:13px;margin:2px 0 8px}
++.king-ebay-two ul{margin:0;padding-left:17px;font-size:12px;color:#456174;line-height:1.65}
++.king-ebay-two li{margin-bottom:6px;overflow-wrap:anywhere}
++.king-ebay-detail-note{font-size:11px;color:#627f90;margin:10px 0 0}
++@media (max-width:470px){
++ .king-ebay-card{padding:10px 4px}.king-ebay-card .king-ebay-name{font-size:11px}.king-ebay-card .king-ebay-num{font-size:24px}
++ .king-ebay-card .king-ebay-pieces{font-size:11px}.king-ebay-two{grid-template-columns:1fr}
++}
++
+ </style>
+ <style id="king-inline-qty-style">
+ .king-inline-qty{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;white-space:nowrap}
+@@ -583,6 +616,18 @@
+ <div class="stat"><b id="totalAlerts">0</b><small>Avvisi scorte</small></div>
+ <div class="stat"><b id="totalOrders">0</b><small>Ordini</small></div>
+ </div>
++</div>
++
++
++<!-- KING HOME ACCOUNT PANORAMA v1: le vendite restano nell'archivio ordini esistente -->
++<div class="card king-ebay-panel" id="kingEbayPanel">
++ <div class="king-ebay-header">
++  <div><div class="eyebrow">EBAY · I TUOI TRE NEGOZI</div><h3 style="margin:8px 0 0">📊 Vendite per account</h3><p>Una panoramica degli ordini registrati. Tocca un account per i dettagli.</p></div>
++  <span class="king-ebay-total" id="kingEbayTotal">Calcolo vendite…</span>
++ </div>
++ <div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
++ <div class="king-ebay-details" id="kingEbayDetails" aria-live="polite" hidden></div>
++ <small id="kingEbayUnassigned" style="display:block;margin-top:8px"></small>
+ </div>
+ 
+ <div class="card">
+@@ -2995,6 +3040,91 @@
+   return `<div style="padding:9px 0;border-bottom:1px solid #dce8f0"><div style="display:flex;justify-content:space-between;gap:9px;align-items:start"><strong style="font-size:13px;overflow-wrap:anywhere">${i+1}. ${esc(x.name)}${badge}</strong><b style="white-space:nowrap">${sort==='profit'&&x.pricedQty?kingSalesEuro(x.profit):x.qty+' pz'}</b></div><div style="height:9px;background:#e3edf5;border-radius:9px;overflow:hidden;margin-top:7px"><div style="height:100%;width:${width}%;background:${i===0?'#27799e':'#85b5d0'};border-radius:9px"></div></div><small>${x.orders} righe vendute · ${x.qty} pezzi${x.pricedQty?' · margine stimato '+kingSalesEuro(x.profit)+' su '+x.pricedQty+' pezzi':' · margine non calcolabile'}</small></div>`;
+  }).join('')+`<small style="display:block;margin-top:9px">*Margine calcolato su ${pricedUnits} pezzi con entrambi i prezzi noti, su ${units} venduti.${period==='all'&&undated?' '+undated+' ordini senza data inclusi.':''}${unmatched?' '+unmatched+' righe senza nome prodotto da verificare.':''} Le commissioni e le spese non sono sottratte.</small>`;
+ }
++
++/* KING HOME ACCOUNT PANORAMA v1 — LEGGI SOLO db.orders, non modificare ordini o scorte. */
++let kingEbaySelected='';
++function kingEbayAccountOf(order){
++ const raw=String(order?.platform??order?.accountName??order?.sellerAccount??order?.account??order?.store??'');
++ const key=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
++ if(!/\bebay\b/.test(key))return null;
++ if(/\bgiancarla\b/.test(key))return 'Giancarla';
++ if(/\bvania\b/.test(key))return 'Vania';
++ if(/\bserghei\b/.test(key))return 'Serghei';
++ return 'Non assegnato';
++}
++function kingEbayReadQty(line){
++ const raw=line?.qty??line?.quantity??line?.units;
++ if(raw===null||raw===undefined||raw==='')return 0;
++ const n=Number(typeof raw==='string'?raw.trim().replace(',','.'):raw);
++ return Number.isFinite(n)&&n>0?n:0;
++}
++function kingEbayOrderLines(order){
++ const lines=Array.isArray(order?.items)&&order.items.length?order.items:[order];
++ return lines.filter(line=>line&&typeof line==='object').map(line=>{
++  const id=line.stockId??line.product??line.stockItemId??order.product;
++  const p=(db.stock||[]).find(x=>String(x.id)===String(id));
++  const qty=kingEbayReadQty(line)||(lines.length===1?kingEbayReadQty(order):0);
++  return {name:String(line.productName||line.name||line.title||p?.name||order.productName||'Prodotto da identificare'),qty};
++ });
++}
++function kingEbayDate(order){
++ const raw=order.orderDate||order.saleDate||order.date||order.createdAt||order.created_at||'';
++ if(!raw)return {ts:0,label:'Data da verificare'};
++ let date;
++ if(typeof raw==='number')date=new Date(raw<1e11?raw*1000:raw);
++ else{
++  const it=String(raw).match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
++  date=it?new Date(+it[3],+it[2]-1,+it[1]):new Date(raw);
++ }
++ return Number.isFinite(date.getTime())?{ts:date.getTime(),label:date.toLocaleDateString('it-IT')}:{ts:0,label:'Data da verificare'};
++}
++function kingEbayAggregate(){
++ const names=['Giancarla','Vania','Serghei','Non assegnato'];
++ const groups=Object.fromEntries(names.map(name=>[name,{name,orders:0,units:0,rows:0,unquantified:0,items:new Map(),recent:[]}]));
++ for(const o of (Array.isArray(db.orders)?db.orders:[])){
++  const name=kingEbayAccountOf(o);if(!name)continue;
++  const group=groups[name];group.orders++;
++  const lines=kingEbayOrderLines(o);let pieces=0;
++  for(const line of lines){
++   if(!(line.qty>0)){group.unquantified++;continue;}
++   pieces+=line.qty;group.rows++;
++   const key=line.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
++   const found=group.items.get(key)||{name:line.name,qty:0};found.qty+=line.qty;group.items.set(key,found);
++  }
++  group.units+=pieces;
++  const date=kingEbayDate(o);
++  group.recent.push({date:date.label,ts:date.ts,lines,pieces});
++ }
++ for(const name of names)groups[name].recent.sort((a,b)=>b.ts-a.ts);
++ return groups;
++}
++function kingEbaySelect(name){
++ kingEbaySelected=kingEbaySelected===name?'':name;
++ kingEbaySummaryRender();
++}
++function kingEbaySummaryRender(){
++ const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
++ if(!root||!cards||!totalEl||!details||!unassigned)return;
++ const groups=kingEbayAggregate(),names=['Giancarla','Vania','Serghei'];
++ const count=Object.values(groups).reduce((s,g)=>s+g.orders,0);
++ const totalPieces=Object.values(groups).reduce((s,g)=>s+g.units,0);
++ const max=Math.max(1,...names.map(n=>groups[n].orders));
++ totalEl.textContent=`${count} ordini eBay · ${totalPieces} pezzi`;
++ cards.innerHTML=names.map(n=>{
++  const g=groups[n],active=kingEbaySelected===n;
++  return `<button type="button" class="king-ebay-card" aria-expanded="${active}" aria-controls="kingEbayDetails" onclick="kingEbaySelect('${n}')"><span class="king-ebay-name">🛍️ ${n}</span><span class="king-ebay-num">${g.orders}</span><span class="king-ebay-caption">ordini</span><span class="king-ebay-pieces">${g.units} pezzi venduti</span><span class="king-ebay-bar"><span style="width:${100*g.orders/max}%"></span></span></button>`;
++ }).join('');
++ if(groups['Non assegnato'].orders){
++  unassigned.textContent=`⚠️ ${groups['Non assegnato'].orders} ordini eBay senza account riconoscibile (${groups['Non assegnato'].units} pezzi): restano nel totale, ma non sono attribuiti a Giancarla, Vania o Serghei.`;
++ }else unassigned.textContent='I dati si aggiornano con gli ordini salvati; non viene creato un archivio separato.';
++ if(!kingEbaySelected||!groups[kingEbaySelected]){details.hidden=true;details.innerHTML='';return;}
++ const g=groups[kingEbaySelected];details.hidden=false;
++ const top=[...g.items.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it')).slice(0,6);
++ const recent=g.recent.slice(0,5);
++ const latest=g.recent.length?g.recent[0].date:'—';
++ details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul>${top.length?top.map(x=>`<li>${esc(x.name)} · <b>${x.qty} pz</b></li>`).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul>${recent.length?recent.map(o=>`<li><b>${esc(o.date)}</b> · ${esc(o.lines.map(x=>x.name+' × '+(x.qty||'?')).join('; '))}</li>`).join(''):'<li>Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small" href="./ordine-rapido.html#historySection">📋 Apri ordini registrati →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
++}
++
+ function render(){
+ kingCommentPanelsInit();kingSectionElevatorsInit();kingCommentsRender();
+ kingRenderPurchaseTotals();
+@@ -3008,6 +3138,7 @@
+ 
+ $("totalAlerts").textContent=low.length;
+ $("totalOrders").textContent=db.orders.length;
++kingEbaySummaryRender();
+ 
+ const knownPoints=displayAccounts.filter(x=>
+ x.pointsKnown!==false

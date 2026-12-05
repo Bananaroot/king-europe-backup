@@ -1,0 +1,32 @@
+
+/* KING HOME ACCOUNT PANORAMA v1 — SOLO VISUALIZZAZIONE, NESSUN SALVATAGGIO */
+.king-ebay-panel{background:linear-gradient(135deg,#fff,#eaf3f8)}
+.king-ebay-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.king-ebay-header p{margin:5px 0 0}
+.king-ebay-total{font-weight:850;font-size:12px;background:#dcebf5;color:#2b6285;padding:7px 10px;border-radius:20px}
+.king-ebay-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.king-ebay-card{width:100%;min-width:0;background:#f8fbfd;border:1px solid #c9dce8;border-radius:15px;padding:12px 7px;text-align:center;color:#28475f;cursor:pointer;box-shadow:0 2px 6px #416b8610}
+.king-ebay-card:focus-visible{outline:3px solid #3b86b2;outline-offset:2px}
+.king-ebay-card[aria-expanded="true"]{background:#dcecf6;border:2px solid #4388ae;padding:11px 6px}
+.king-ebay-card .king-ebay-name{font-weight:850;font-size:13px;overflow-wrap:anywhere;display:block}
+.king-ebay-card .king-ebay-num{font-size:27px;font-weight:900;color:#2f779f;line-height:1.2;display:block;margin:7px 0 1px}
+.king-ebay-card .king-ebay-caption{font-size:11px;color:#607b8e;display:block}
+.king-ebay-card .king-ebay-pieces{font-weight:750;font-size:12px;margin-top:8px;display:block}
+.king-ebay-card .king-ebay-bar{background:#dbe8f0;height:5px;overflow:hidden;border-radius:99px;margin-top:9px}
+.king-ebay-card .king-ebay-bar>span{display:block;background:#6cafd3;height:100%;border-radius:99px}
+.king-ebay-details{background:white;border:1px solid #cbdce7;border-radius:14px;padding:14px;margin-top:8px}
+.king-ebay-details[hidden]{display:none}
+.king-ebay-details h4{margin:0 0 9px;font-size:16px}
+.king-ebay-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.king-ebay-stats div{background:#edf4f8;border-radius:10px;padding:9px 5px;text-align:center}
+.king-ebay-stats strong{font-size:19px;color:#286c96;display:block}
+.king-ebay-stats small{font-size:10px}
+.king-ebay-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:13px}
+.king-ebay-two h5{font-size:13px;margin:2px 0 8px}
+.king-ebay-two ul{margin:0;padding-left:17px;font-size:12px;color:#456174;line-height:1.65}
+.king-ebay-two li{margin-bottom:6px;overflow-wrap:anywhere}
+.king-ebay-detail-note{font-size:11px;color:#627f90;margin:10px 0 0}
+@media (max-width:470px){
+ .king-ebay-card{padding:10px 4px}.king-ebay-card .king-ebay-name{font-size:11px}.king-ebay-card .king-ebay-num{font-size:24px}
+ .king-ebay-card .king-ebay-pieces{font-size:11px}.king-ebay-two{grid-template-columns:1fr}
+}
