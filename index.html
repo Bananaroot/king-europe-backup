@@ -1461,7 +1461,7 @@ function kingInternalNavigate(url, replace=false){
  showPage(page);
  if(cloudReady)kingOpenRequestedTarget();
  if(page==="prodotti"){
-  const sku=target.searchParams.get("sku");
+  const sku=target.searchParams.get("sku")||target.searchParams.get("find");
   if(sku&&$("kingCatalogFind")){$("kingCatalogFind").value=sku;kingCatalogFilter();}
  }
  if(page==="ordini"){
@@ -1489,7 +1489,7 @@ window.addEventListener("popstate",()=>{
  if(cloudReady)kingOpenRequestedTarget();
 });
 
-if(currentPage==='prodotti')setTimeout(()=>{const sku=new URLSearchParams(location.search).get('sku');if(sku&&$('kingCatalogFind')){$('kingCatalogFind').value=sku;kingCatalogFilter();$('kingCatalogFind').scrollIntoView({block:'center'});}},500);
+if(currentPage==='prodotti')setTimeout(()=>{const sku=new URLSearchParams(location.search).get('sku')||new URLSearchParams(location.search).get('find');if(sku&&$('kingCatalogFind')){$('kingCatalogFind').value=sku;kingCatalogFilter();$('kingCatalogFind').scrollIntoView({block:'center'});}},500);
 if(currentPage==='ordini')setTimeout(()=>{const product=new URLSearchParams(location.search).get('product');if(product&&$('oProduct'))$('oProduct').value=product;},600);
 
 /* SCHEDA RAPIDA SULLA MAPPA */
@@ -3037,7 +3037,11 @@ function kingRenderSalesDashboard(){
  target.innerHTML=`<h4 style="margin:14px 0 9px">${sort==='profit'?'💰 Prodotti per margine':'🏆 Top prodotti venduti'}</h4>`+list.slice(0,10).map((x,i)=>{
   const width=Math.max(0,Math.min(100,100*(sort==='profit'?Math.max(0,x.profit):x.qty)/max));
   const badge=i===0?' 👑 THE BEST SELLER':'';
-  return `<div style="padding:9px 0;border-bottom:1px solid #dce8f0"><div style="display:flex;justify-content:space-between;gap:9px;align-items:start"><strong style="font-size:13px;overflow-wrap:anywhere">${i+1}. ${esc(x.name)}${badge}</strong><b style="white-space:nowrap">${sort==='profit'&&x.pricedQty?kingSalesEuro(x.profit):x.qty+' pz'}</b></div><div style="height:9px;background:#e3edf5;border-radius:9px;overflow:hidden;margin-top:7px"><div style="height:100%;width:${width}%;background:${i===0?'#27799e':'#85b5d0'};border-radius:9px"></div></div><small>${x.orders} righe vendute · ${x.qty} pezzi${x.pricedQty?' · margine stimato '+kingSalesEuro(x.profit)+' su '+x.pricedQty+' pezzi':' · margine non calcolabile'}</small></div>`;
+  const linkedProduct=products.some(p=>normal(p.name)===normal(x.name));
+  const linkedStock=stocks.some(s=>normal(s.name)===normal(x.name));
+  const openUrl=linkedProduct?'?page=prodotti&find='+encodeURIComponent(x.name):linkedStock?'?page=magazzino&find='+encodeURIComponent(x.name):null;
+  const productTitle=openUrl?`<a href="${esc(openUrl)}" style="color:#1d6e96;text-decoration:underline;text-underline-offset:2px" title="Apri il prodotto nel gestionale">${esc(x.name)} ↗</a>`:esc(x.name);
+  return `<div style="padding:9px 0;border-bottom:1px solid #dce8f0"><div style="display:flex;justify-content:space-between;gap:9px;align-items:start"><strong style="font-size:13px;overflow-wrap:anywhere">${i+1}. ${productTitle}${badge}</strong><b style="white-space:nowrap">${sort==='profit'&&x.pricedQty?kingSalesEuro(x.profit):x.qty+' pz'}</b></div><div style="height:9px;background:#e3edf5;border-radius:9px;overflow:hidden;margin-top:7px"><div style="height:100%;width:${width}%;background:${i===0?'#27799e':'#85b5d0'};border-radius:9px"></div></div><small>${x.orders} righe vendute · ${x.qty} pezzi${x.pricedQty?' · margine stimato '+kingSalesEuro(x.profit)+' su '+x.pricedQty+' pezzi':' · margine non calcolabile'}</small></div>`;
  }).join('')+`<small style="display:block;margin-top:9px">*Margine calcolato su ${pricedUnits} pezzi con entrambi i prezzi noti, su ${units} venduti.${period==='all'&&undated?' '+undated+' ordini senza data inclusi.':''}${unmatched?' '+unmatched+' righe senza nome prodotto da verificare.':''} Le commissioni e le spese non sono sottratte.</small>`;
 }
 
