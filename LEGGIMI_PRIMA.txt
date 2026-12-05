@@ -1,34 +1,29 @@
-KING EUROPE BACKUP — SOLO BEST SELLER — 29/11/2026
+KING EUROPE — ORDINI CON PIÙ PRODOTTI — MODIFICA MIRATA
+=======================================================
 
-Questo pacchetto NON contiene tutto il sito: contiene solo 4 file.
+OBIETTIVO
+- Seleziona un prodotto e quantità come sempre.
+- Premi "+ Aggiungi questo prodotto all’ordine".
+- Ripeti la ricerca per ogni altro articolo (2, 3 o quanti servono).
+- Un solo riferimento eBay/Etsy, un unico ordine, un solo salvataggio.
+- Il magazzino viene scalato soltanto quando confermi, per tutte le righe.
+- Gli ordini singoli continuano ad avere il vecchio formato.
+- Ogni ordine multiprodotto contiene items[]. Il BEST SELLER aggiornato in precedenza sa leggerli.
+- Da Ordini registrati puoi premere "Ripeti prodotti (nuovo ordine)" per preparare un altro ordine senza risalvare quello precedente.
 
-OPZIONE A — Se il tuo GitHub contiene ESATTAMENTE il sito nello ZIP "king-europe-backup-main 29 novembre.zip":
-  1. Fai una copia dell'attuale index.html su GitHub.
-  2. Sostituisci SOLO index.html con il file contenuto in questo ZIP.
-  3. Non caricare gli altri tre file sul sito: sono documentazione/strumenti.
+INSTALLAZIONE SICURA
+1. FAI IL BACKUP DEI DATI DAL GESTIONALE prima di provare una vendita.
+2. Il file ordine-rapido.html nel pacchetto è ricavato dallo ZIP del 29 novembre: PRIMA DI SOSTITUIRLO verifica che non sia stato ulteriormente modificato sul tuo GitHub.
+3. Per il file index.html non sostituire ciecamente il file online: potrebbe contenere aggiornamenti più recenti. Serve un piccolo intervento sulla gestione ordini multiprodotto per mostrarli correttamente e per rimettere a magazzino le diverse righe in caso di eliminazione.
+4. Puoi applicare ai tuoi file attuali le modifiche contenute nei .diff, oppure usare APPLICA_SICUREZZA_INDEX.py da un computer: avvia "python APPLICA_SICUREZZA_INDEX.py /percorso/cartella_repo"; si interrompe se non riconosce i punti esatti e crea un backup.
+5. index.html è una versione PRONTA basata sull’ultimo pacchetto della Rubrica con BEST SELLER corretto. Se il tuo index GitHub è ancora identico a quello, puoi sostituirlo insieme a ordine-rapido.html. Se è stato aggiornato dopo, applica il piccolo PATCH_DIFF_INDEX.diff o APPLICA_SICUREZZA_INDEX.py invece di sovrascriverlo.
+6. Pubblica i file solo dopo aver verificato che i salvataggi e il BEST SELLER attuale funzionino.
 
-OPZIONE B — Se nel frattempo il tuo index.html e' stato aggiornato:
-  NON usare il file index.html gia pronto: sovrascriveresti le altre novita'.
-  Usa APPLICA_PATCH.py in una cartella locale con l'attuale index.html GitHub,
-  assieme a king_best_seller_function.js. Esegui:
-     python3 APPLICA_PATCH.py /percorso/cartella/del/sito
-  Lo script salva una copia .bak e sostituisce esclusivamente la funzione.
-  Pubblica poi SOLO l'index.html risultante.
+TEST PRIMA DELLE VENDITE REALI
+- Simula un ordine con articolo A ×1 e articolo B ×2 (usa copie di dati, non vendita reale).
+- Verifica: storico = 1 ordine con 2 righe e 3 pezzi; scorte A -1 e B -2; BEST SELLER A +1 e B +2.
+- Prova a riaprire, verificare lo storico e usare Ripeti: nessuno scarico prima della conferma.
+- Non cambiare/annullare un ordine multiprodotto con il vecchio modulo a prodotto singolo.
 
-CHE COSA CAMBIA
-- Classifica 'Tutto lo storico' somma tutte le righe vendute valide di db.orders.
-- Gestisce ordine singolo e ordini multi-articolo in items.
-- Stesso nome completo normalizzato = stessa voce, anche quando gli SKU differiscono.
-- Formulazioni o confezioni con nomi diversi restano separate.
-- Filtro 7/30 giorni usa una data di vendita esplicita, se presente, altrimenti createdAt.
-- Non modifica ordini, quantitativi di magazzino, header, menu, Worker o JSON.
-
-VERIFICA IN SITO
-Apri BEST SELLER > Tutto lo storico > Pezzi venduti.
-Confronta i prodotti venduti; per i K2 controlla che si tratti della stessa formulazione
-(nomi completi identici). Se dopo il deploy resta 2 invece di 3, il terzo ordine
-potrebbe non essere salvato, riferirsi ad altro prodotto o arrivare da un'altra fonte
-non presente in db.orders. Per verificarlo serve esportare il JSON reale degli ordini.
-
-IMPORTANTE: Non esistono verifiche sugli ordini reali; nel progetto ZIP allegato non
-c'e' il backup degli ordini del browser. Non si puo' garantire 3 senza quel file.
+NOTA
+Questa correzione non installa né sincronizza automaticamente il sito GitHub. Non modifica Worker, header, menu, prodotti o BEST SELLER.

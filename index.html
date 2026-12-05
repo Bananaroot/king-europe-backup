@@ -1864,9 +1864,22 @@ if(confirm("Eliminare questa voce?")){
 if(group==="orders"){
  const order=db.orders.find(x=>String(x.id)===String(del.dataset.id));
  if(order&&order.stockDeducted===true){
-  const stock=db.stock.find(x=>String(x.id)===String(order.product));
-  if(stock)stock.qty=Math.max(0,Number(stock.qty)||0)+Math.max(1,Math.floor(Number(order.qty)||1));
- }
+   if(Array.isArray(order.items)&&order.items.length){
+    // KING MULTI: restituisci ogni articolo, mai il totale al primo prodotto.
+    const refunds=new Map();
+    for(const line of order.items){
+     if(line.stockDeducted===false)continue;
+     const stock=db.stock.find(x=>String(x.id)===String(line.stockId||line.product));
+     const count=Number(line.qty??line.quantity);
+     if(!stock||!Number.isInteger(count)||count<1){alert('Impossibile eliminare questo ordine multiprodotto: mancano collegamenti sicuri al magazzino. Nessuna modifica.');return;}
+     const id=String(stock.id),entry=refunds.get(id)||{stock,count:0};entry.count+=count;refunds.set(id,entry);
+    }
+    for(const entry of refunds.values())entry.stock.qty=Math.max(0,Number(entry.stock.qty)||0)+entry.count;
+   }else{
+    const stock=db.stock.find(x=>String(x.id)===String(order.product));
+    if(stock)stock.qty=Math.max(0,Number(stock.qty)||0)+Math.max(1,Math.floor(Number(order.qty)||1));
+   }
+  }
 }
 db[group]=db[group].filter(x=>
 String(x.id)!==del.dataset.id
@@ -2513,7 +2526,8 @@ $("stockSearch").addEventListener(
 /* ORDINI */
 
 function editOrderFull(id){
- const x=db.orders.find(a=>String(a.id)===String(id));if(!x)return;
+  const x=db.orders.find(a=>String(a.id)===String(id));if(!x)return;
+  if(Array.isArray(x.items)&&x.items.length){alert('Questo ordine contiene più prodotti. Per evitare scarichi scorretti non è modificabile con il modulo a prodotto singolo. Puoi eliminarlo (le scorte vengono ripristinate) e registrarlo nuovamente da Ordine Rapido.');return;}
  editingOrderId=x.id;$("oRef").value=x.ref;$("oPlatform").value=x.platform;
  $("oCountry").value=x.country;$("oProduct").value=x.product;$("oQty").value=x.qty;$("oSalePrice").value=x.saleUnitPrice==null?"":x.saleUnitPrice;
  $("orderSubmit").textContent="💾 Salva ordine";$("orderCancel").classList.remove("hidden");
@@ -2525,6 +2539,7 @@ function addOrder(){
  const product=$("oProduct").value;
  if(!ref||!product)return alert("Inserisci riferimento e prodotto.");
  const current=editingOrderId?db.orders.find(x=>String(x.id)===String(editingOrderId)):null;
+  if(current&&Array.isArray(current.items)&&current.items.length)return alert('Ordine multiprodotto: modifica bloccata per proteggere le scorte.');
  const qty=Math.max(1,Math.floor(nval("oQty",1)));
  const stock=db.stock.find(x=>String(x.id)===String(product));
  if(!stock)return alert("Prodotto non trovato nel magazzino. Ricarica la pagina e riprova.");
@@ -3102,7 +3117,9 @@ String(s.id)===String(x.product)
 );
 
 const box=getBox(p?.boxId);
-const available=p&&Number(p.qty)>=Number(x.qty);
+const available=Array.isArray(x.items)&&x.items.length
+   ? x.items.every(i=>{const s=db.stock.find(s=>String(s.id)===String(i.stockId||i.product));return s&&Number(s.qty)>=Number(i.qty);})
+   :p&&Number(p.qty)>=Number(x.qty);
 
 return `
 <div class="row">
@@ -3110,11 +3127,13 @@ return `
 <strong>${esc(x.ref)} · ${esc(x.platform)}</strong>
 <small>
 ${flag(x.country)} ${esc(name(x.country))}
-· ${esc(p?.name||"Prodotto eliminato")} × ${x.qty}${x.saleUnitPrice!=null?" · Vendita € "+fmt(Number(x.saleUnitPrice)*Number(x.qty)):""}
+· ${Array.isArray(x.items)&&x.items.length
+   ? x.items.map(i=>esc(i.productName||db.stock.find(s=>String(s.id)===String(i.stockId||i.product))?.name||'Prodotto')+' × '+Number(i.qty||0)).join(' · ')
+   : esc(p?.name||"Prodotto eliminato")+' × '+x.qty+(x.saleUnitPrice!=null?" · Vendita € "+fmt(Number(x.saleUnitPrice)*Number(x.qty)):"")}
 </small>
 <small>
-📦 ${esc(box?.name||"Senza scatola")}
-· ${esc(boxLocation(box))}
+📦 ${Array.isArray(x.items)&&x.items.length?'Ordine multiprodotto':esc(box?.name||"Senza scatola")}
+· ${Array.isArray(x.items)&&x.items.length?'Controlla ubicazioni dei singoli prodotti':esc(boxLocation(box))}
 </small>
 <small class="${available?"ok":"warn"}">
 ${available
