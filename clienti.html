@@ -77,6 +77,25 @@
 .hero-actions .link{min-height:38px;padding:9px 12px;font-weight:750;background:#dcebf5;color:#225f80;border:1px solid #d5e5ee}
 .hero-copy{margin-bottom:4px}
 @media (max-width:410px){.king-shell-header{padding:18px 10px 22px}.king-shell-header .king-logo-link{font-size:14px}.king-sync-line{gap:7px}.hero-actions .link{font-size:13px}}
+
+/* Rubrica: correzione presentazione (no duplicazione del titolo e meno spazio sprecato). */
+.king-rubrica-info{margin:0 0 15px;border:1px solid #cbdde8;border-radius:13px;background:#f8fbfd;padding:10px 12px;color:#527085}
+.king-rubrica-info summary{font-size:13px;color:#285f81;font-weight:750}
+.king-rubrica-info p{margin:10px 0 2px;font-size:13px;line-height:1.55}
+.client-main{padding:0 0 2px;min-width:0}
+.client-main>.stat{margin:0 0 14px}
+.client-main>.toolbar{margin:0 0 13px}
+.client-main>.client-lead{margin:10px 0 14px}
+@media (max-width:560px){
+ .king-page-backbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+ .king-page-backbar a{min-width:0;text-align:center;padding:11px 8px;line-height:1.3;font-size:12px}
+ .king-sync-line{margin:10px 0 13px;row-gap:7px;line-height:1.35}
+ .king-sync-line a{font-size:12px;padding:7px 10px}
+ .king-shortcuts{margin:0 0 12px}
+ .client-main>.stat{gap:9px}
+ .client-main>.stat span{min-width:0;flex:1 1 calc(50% - 5px);padding:11px 7px;font-size:13px;line-height:1.4}
+ .client-main>.stat b{font-size:26px}
+}
 </style></head><body>
 <header class="king-shell-header" aria-label="Intestazione KING EUROPE">
  <div class="king-shell-header-inner">
@@ -91,7 +110,8 @@
 <div class="king-sync-line"><span>🛡️ KING EURO BACKUP · Questo dispositivo</span><a href="./index.html?page=home#kingSyncOrdersCard" aria-label="Apri backup e impostazioni nella Home">↗ Backup e impostazioni</a></div>
 <nav class="king-page-backbar" aria-label="Navigazione principale"><a href="./index.html?page=home">⌂ Torna alla Home</a><a href="./centro-ordini-ebay.html">📦 Centro vendite eBay</a></nav>
 <details class="king-shortcuts"><summary>☰ Collegamenti rapidi · Ordini, Prodotti, Bestseller, Scorte</summary><nav class="quicklinks" aria-label="Collegamenti a tutte le funzioni"><a href="./ordine-rapido.html#historySection">📋 Ordini registrati</a><a href="./centro-ordini-ebay.html">📦 Centro vendite eBay</a><a href="./index.html?page=bestseller">🏆 Bestseller</a><a href="./index.html?page=prodotti">🔗 Prodotti</a><a href="./index.html?page=strategiche">🛡️ Riordino e Scorte Strategiche</a></nav></details>
-<section class="card hero"><div class="eyebrow">KING EUROPE · VENDITE E RELAZIONI</div><h2>👥 Rubrica Clienti KING EUROPE</h2><p class="sub hero-copy">Elenco generato dagli ordini già salvati nel BACKUP. La Rubrica non modifica vendite né scorte. Eventuali informazioni aggiuntive rimangono solo su questo dispositivo, senza invio a GitHub.</p><div class="hero-actions"><a class="link" href="./ordine-rapido.html#historySection">← Ordini registrati</a><a class="link" href="./centro-ordini-ebay.html">📦 Centro vendite eBay</a></div></section><section class="card"><div class="stat"><span><b id="countClients">—</b>Clienti distinti</span><span><b id="countOrders">—</b>Ordini analizzati</span><span><b id="countRepeat">—</b>Clienti abituali confermati</span><span><b id="countUnits">—</b>Pezzi acquistati</span></div>
+<details class="king-rubrica-info"><summary>ℹ️ Informazioni sulla Rubrica</summary><p>Elenco generato dagli ordini salvati nel BACKUP. La Rubrica non modifica vendite né scorte. Email, note e altri dati aggiuntivi rimangono solo su questo dispositivo e non vengono inviati a GitHub.</p></details>
+<section class="client-main" aria-label="Clienti, statistiche e ricerca"><div class="stat"><span><b id="countClients">—</b>Clienti distinti</span><span><b id="countOrders">—</b>Ordini analizzati</span><span><b id="countRepeat">—</b>Clienti abituali confermati</span><span><b id="countUnits">—</b>Pezzi acquistati</span></div>
 <div class="toolbar"><input id="search" type="search" placeholder="Cerca nome, numero o email…" aria-label="Cerca clienti"><select id="filter" aria-label="Filtra clienti"><option value="all">Tutti i clienti</option><option value="repeat">Abituali (almeno 2 ordini)</option><option value="volume">Acquisti consistenti (5+ pezzi)</option><option value="phone">Con numero di telefono</option><option value="review">Da verificare</option></select><select id="sort" aria-label="Ordina clienti"><option value="units">🏆 Più pezzi acquistati</option><option value="orders">🔁 Più ordini</option><option value="recent">📅 Acquisti recenti</option><option value="name">🔤 Nome A–Z</option></select><button id="refresh">↻ Aggiorna</button></div>
 <p class="client-lead">La classifica distingue la <b>quantità acquistata</b> (pezzi) dalla <b>fedeltà</b> (ordini distinti). Un ordine con 6 confezioni vale 6 pezzi, ma rimane 1 ordine.</p><p id="status" class="notice" role="status">Lettura ordini locali…</p><div id="list"></div></section>
 <div class="card" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="link" href="./index.html?page=home">⌂ Torna alla Home</a><a class="link" href="./ordine-rapido.html#historySection">📋 Apri Ordini registrati</a></div>
