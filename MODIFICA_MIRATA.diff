@@ -1,200 +1,63 @@
---- index.html-originale
-+++ index.html-mondo-vendite
-@@ -600,6 +600,27 @@
-  #productList .king-prod-bottom{gap:6px}
+--- index.html originale con mappa mondiale
++++ index.html con foto account
+@@ -482,8 +482,26 @@
+  .king-ebay-card .king-ebay-pieces{font-size:11px}.king-ebay-two{grid-template-columns:1fr}
  }
- @media (prefers-reduced-motion:reduce){#productList .king-product-card{scroll-behavior:auto}}
-+</style>
-+<style id="king-world-sales-map-2026">
-+/* Add-on: mappa vendite mondiale. La mappa europea originale rimane intatta. */
-+.king-world-mode{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 11px}
-+.king-world-mode button{font:inherit;font-weight:750;font-size:12px;line-height:1.3;padding:9px 12px;border:1px solid #c9dce8;border-radius:12px;background:#f2f7fa;color:#346780;cursor:pointer}
-+.king-world-mode button[aria-pressed="true"]{background:#327da2;color:#fff;border-color:#327da2}
-+.king-world-panel[hidden],.king-world-ui-hidden{display:none!important}
-+.king-world-map svg{max-height:420px;touch-action:none}
-+.king-world-country{fill:#c4d2df;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
-+.king-world-country.king-world-sold{fill:#a8c8d6}
-+.king-world-dot circle{fill:#3287aa;stroke:#fff;stroke-width:2.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 3px #153d5966)}
-+.king-world-dot .king-world-hit{fill:transparent;stroke:none;filter:none}
-+.king-world-dot:focus-visible circle:not(.king-world-hit),.king-world-dot:hover circle:not(.king-world-hit){fill:#e2ae42;stroke:#173f60;stroke-width:3}
-+.king-world-dot text{fill:white;font-size:22px;font-weight:850;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
-+.king-world-map-detail{padding:10px 12px;margin:11px 0;border:1px solid #c9deeb;background:#f4f9fc;border-radius:13px;font-size:13px;line-height:1.55}
-+.king-world-facts{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;color:#365f76}
-+.king-world-facts span{background:#e5f1f8;border-radius:10px;padding:7px 10px;font-size:12px}
-+.king-world-country-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
-+.king-world-country-list button{border:1px solid #c9deea;background:#fff;border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;color:#226b91;cursor:pointer}
-+.king-world-maps-note{font-size:11px;color:#6b8291;line-height:1.45;margin:7px 0 0}
-+@media (max-width:380px){.king-world-mode button{padding:7px 8px;font-size:11px}.king-world-map svg{max-height:320px}}
+ 
  </style>
- </head>
- <body>
-@@ -3337,6 +3358,7 @@
-  reorderSummary.textContent=`🔴 ${empty} esauriti · 🟡 ${last} con 1 pezzo · Apri la lista`;
++<style id="king-ebay-product-photo-2026">
++/* Miniature SOLO in Account eBay > Prodotti più venduti. La classifica non cambia. */
++.king-ebay-products{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:7px}
++.king-ebay-product{min-width:0;margin:0!important}
++.king-ebay-product-row{display:flex;align-items:center;gap:10px;min-width:0;min-height:62px;padding:7px 9px;background:#f1f7fb;border:1px solid #d5e5ee;border-radius:12px;color:#245f80;text-decoration:none;box-sizing:border-box}
++a.king-ebay-product-row:hover{background:#e8f3fa;border-color:#96bfd6}
++a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2px}
++.king-ebay-product-photo{position:relative;display:grid;place-items:center;flex:0 0 49px;width:49px;height:53px;border:1px solid #d4e4ee;border-radius:9px;background:white;overflow:visible}
++.king-ebay-product-photo img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;border-radius:8px}
++.king-ebay-product-placeholder{display:grid;place-items:center;width:100%;height:100%;border-radius:8px;color:#879fae;font-size:21px}
++.king-ebay-product-placeholder[hidden],.king-ebay-product-photo img[hidden]{display:none!important}
++.king-ebay-product .king-ebay-product-crown{position:absolute;top:-8px;right:-7px;font-size:16px;line-height:1;background:#fff9e7;border-radius:7px;padding:2px}
++.king-ebay-product-title{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.35;font-size:12px;font-weight:750}
++.king-ebay-product-qty{flex:0 0 auto;white-space:nowrap;align-self:center;background:#dcebf5;color:#226e93;border-radius:9px;padding:5px 7px;font-weight:850;font-size:12px}
++.king-ebay-product-unlinked .king-ebay-product-title{color:#607887}
++@media(max-width:360px){.king-ebay-product-row{gap:7px;padding:6px}.king-ebay-product-title{font-size:11px}.king-ebay-product-photo{width:43px;height:48px;flex-basis:43px}.king-ebay-product-qty{font-size:11px;padding:4px 5px}}
++</style>
++
+ <style id="king-inline-qty-style">
+ .king-inline-qty{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;white-space:nowrap}
+ .king-inline-qty b{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+ .king-inline-qty .btn{min-width:34px;min-height:34px;padding:5px 9px;font-size:19px;line-height:1}
+@@ -3260,8 +3278,22 @@
+ function kingEbaySelect(name){
+  kingEbaySelected=kingEbaySelected===name?'':name;
+  kingEbaySummaryRender();
  }
- kingEbaySummaryRender();
-+kingWorldSalesRefresh();
- 
- const knownPoints=displayAccounts.filter(x=>
- x.pointsKnown!==false
-@@ -3721,6 +3743,142 @@
- e.target.value="";
- });
- 
-+
-+/* Mondo & clienti: layer SOLO lettura degli ordini esistenti. */
-+const KING_WORLD_COUNTRY_POINTS = {"AF":[65.0,33.0],"AL":[20.0,41.0],"DZ":[3.0,28.0],"AS":[-170.0,-14.3333],"AO":[18.5,-12.5],"AI":[-63.1667,18.25],"AG":[-61.8,17.05],"AR":[-64.0,-34.0],"AM":[45.0,40.0],"AW":[-69.9667,12.5],"AU":[133.0,-27.0],"AT":[13.3333,47.3333],"AZ":[47.5,40.5],"BS":[-76.0,24.25],"BH":[50.55,26.0],"BD":[90.0,24.0],"BB":[-59.5333,13.1667],"BY":[28.0,53.0],"BE":[4.0,50.8333],"BZ":[-88.75,17.25],"BJ":[2.25,9.5],"BM":[-64.75,32.3333],"BT":[90.5,27.5],"BO":[-65.0,-17.0],"BA":[18.0,44.0],"BW":[24.0,-22.0],"BR":[-55.0,-10.0],"IO":[71.5,-6.0],"BN":[114.6667,4.5],"BG":[25.0,43.0],"BF":[-2.0,13.0],"BI":[30.0,-3.5],"KH":[105.0,13.0],"CM":[12.0,6.0],"CA":[-95.0,60.0],"CV":[-24.0,16.0],"KY":[-80.5,19.5],"CF":[21.0,7.0],"TD":[19.0,15.0],"CL":[-71.0,-30.0],"CN":[105.0,35.0],"CX":[105.6667,-10.5],"CC":[96.8333,-12.5],"CO":[-72.0,4.0],"KM":[44.25,-12.1667],"CG":[15.0,-1.0],"CD":[25.0,0.0],"CK":[-159.7667,-21.2333],"CR":[-84.0,10.0],"CI":[-5.0,8.0],"HR":[15.5,45.1667],"CU":[-80.0,21.5],"CY":[33.0,35.0],"CZ":[15.5,49.75],"DK":[10.0,56.0],"DJ":[43.0,11.5],"DM":[-61.3333,15.4167],"DO":[-70.6667,19.0],"EC":[-77.5,-2.0],"EG":[30.0,27.0],"SV":[-88.9167,13.8333],"GQ":[10.0,2.0],"ER":[39.0,15.0],"EE":[26.0,59.0],"ET":[38.0,8.0],"FK":[-59.0,-51.75],"FO":[-7.0,62.0],"FJ":[175.0,-18.0],"FI":[26.0,64.0],"FR":[2.0,46.0],"GF":[-53.0,4.0],"PF":[-140.0,-15.0],"TF":[69.167,-49.25],"GA":[11.75,-1.0],"GM":[-16.5667,13.4667],"GE":[43.5,42.0],"DE":[9.0,51.0],"GH":[-2.0,8.0],"GI":[-5.35,36.1333],"GR":[22.0,39.0],"GL":[-40.0,72.0],"GD":[-61.6667,12.1167],"GP":[-61.5833,16.25],"GU":[144.7833,13.4667],"GT":[-90.25,15.5],"GG":[-2.5833,49.4667],"GN":[-10.0,11.0],"GW":[-15.0,12.0],"GY":[-59.0,5.0],"HT":[-72.4167,19.0],"HM":[72.5167,-53.1],"HN":[-86.5,15.0],"HK":[114.1667,22.25],"HU":[20.0,47.0],"IS":[-18.0,65.0],"IN":[77.0,20.0],"ID":[120.0,-5.0],"IR":[53.0,32.0],"IQ":[44.0,33.0],"IE":[-8.0,53.0],"IL":[34.75,31.5],"IT":[12.8333,42.8333],"JM":[-77.5,18.25],"JP":[138.0,36.0],"JE":[-2.1667,49.25],"JO":[36.0,31.0],"KZ":[68.0,48.0],"KE":[38.0,1.0],"KI":[173.0,1.4167],"KP":[127.0,40.0],"KR":[127.5,37.0],"KW":[45.75,29.5],"KG":[75.0,41.0],"LA":[105.0,18.0],"LV":[25.0,57.0],"LB":[35.8333,33.8333],"LS":[28.5,-29.5],"LR":[-9.5,6.5],"LY":[17.0,25.0],"LI":[9.5333,47.2667],"LT":[24.0,56.0],"LU":[6.1667,49.75],"MO":[113.55,22.1667],"MK":[22.0,41.8333],"MG":[47.0,-20.0],"MW":[34.0,-13.5],"MY":[112.5,2.5],"MV":[73.0,3.25],"ML":[-4.0,17.0],"MT":[14.3754,35.9375],"IM":[-4.5,54.25],"MH":[168.0,9.0],"MQ":[-61.0,14.6667],"MR":[-12.0,20.0],"MU":[57.55,-20.2833],"YT":[45.1667,-12.8333],"MX":[-102.0,23.0],"FM":[158.25,6.9167],"MD":[29.0,47.0],"MC":[7.424,43.738],"MN":[105.0,46.0],"MS":[-62.2,16.75],"MA":[-5.0,32.0],"MZ":[35.0,-18.25],"NA":[17.0,-22.0],"NR":[166.9167,-0.5333],"NP":[84.0,28.0],"NL":[5.75,52.5],"NC":[165.5,-21.5],"NZ":[174.0,-41.0],"NI":[-85.0,13.0],"NE":[8.0,16.0],"NG":[8.0,10.0],"NU":[-169.8667,-19.0333],"NF":[167.95,-29.0333],"MP":[145.75,15.2],"NO":[10.0,62.0],"OM":[57.0,21.0],"PK":[70.0,30.0],"PW":[134.5,7.5],"PA":[-80.0,9.0],"PG":[147.0,-6.0],"PY":[-58.0,-23.0],"PE":[-76.0,-10.0],"PH":[122.0,13.0],"PN":[-130.1,-25.0667],"PL":[20.0,52.0],"PT":[-8.0,39.5],"PR":[-66.5,18.25],"QA":[51.25,25.5],"RE":[55.5,-21.15],"RO":[25.0,46.0],"RU":[100.0,60.0],"RW":[30.0,-2.0],"SH":[-5.7,-15.95],"KN":[-62.75,17.3333],"LC":[-60.9667,13.8833],"PM":[-56.3333,46.8333],"VC":[-61.2,13.25],"WS":[-172.3333,-13.5833],"SM":[12.4578,43.9424],"ST":[7.0,1.0],"SA":[45.0,25.0],"SN":[-14.0,14.0],"RS":[16.4284,44.1305],"SC":[55.6667,-4.5833],"SL":[-11.5,8.5],"SG":[103.8198,1.3521],"SK":[19.5,48.6667],"SI":[14.8167,46.1167],"SB":[159.0,-8.0],"SO":[49.0,10.0],"ZA":[24.0,-29.0],"GS":[-37.0,-54.5],"SS":[30.0,7.0],"ES":[-4.0,40.0],"LK":[81.0,7.0],"SD":[30.0,15.0],"SR":[-56.0,4.0],"SJ":[20.0,78.0],"SZ":[31.5,-26.5],"SE":[15.0,62.0],"CH":[8.0,47.0],"SY":[38.0,35.0],"TW":[121,23.5],"TJ":[71.0,39.0],"TZ":[35.0,-6.0],"TH":[100.0,15.0],"TL":[125.9167,-8.8333],"TG":[1.1667,8.0],"TK":[-172.0,-9.0],"TO":[-175.0,-20.0],"TT":[-61.0,11.0],"TN":[9.0,34.0],"TR":[35.0,39.0],"TM":[60.0,40.0],"TV":[178.0,-8.0],"UG":[32.0,1.0],"UA":[32.0,49.0],"AE":[54.0,24.0],"GB":[-2.0,54.0],"US":[-97.0,38.0],"UY":[-56.0,-33.0],"UZ":[64.0,41.0],"VU":[167.0,-16.0],"VE":[-66.0,8.0],"VN":[107.8333,16.1667],"WF":[-176.2,-13.3],"EH":[-13.0,24.5],"YE":[48.0,15.0],"ZM":[30.0,-15.0],"ZW":[30.0,-20.0],"XK":[20.9,42.6],"VA":[12.4534,41.9029]};
-+const KING_WORLD_COUNTRY_NAMES = {"afghanistan":"AF","afġānistān":"AF","albania":"AL","shqipëri":"AL","shqipëria":"AL","shqipnia":"AL","algeria":"DZ","dzayer":"DZ","algérie":"DZ","american samoa":"AS","amerika sāmoa":"AS","amelika sāmoa":"AS","sāmoa amelika":"AS","angola":"AO","república de angola":"AO","ʁɛpublika de an'ɡɔla":"AO","anguilla":"AI","antigua and barbuda":"AG","argentina":"AR","argentine republic":"AR","república argentina":"AR","armenia":"AM","hayastan":"AM","republic of armenia":"AM","հայաստանի հանրապետություն":"AM","aruba":"AW","australia":"AU","austria":"AT","österreich":"AT","osterreich":"AT","oesterreich":"AT","azerbaijan":"AZ","republic of azerbaijan":"AZ","azərbaycan respublikası":"AZ","the bahamas":"BS","commonwealth of the bahamas":"BS","bahrain":"BH","kingdom of bahrain":"BH","mamlakat al-baḥrayn":"BH","bangladesh":"BD","people's republic of bangladesh":"BD","gônôprôjatôntri bangladesh":"BD","barbados":"BB","belarus":"BY","bielaruś":"BY","republic of belarus":"BY","белоруссия":"BY","республика беларусь":"BY","belorussiya":"BY","respublika belarus’":"BY","belgium":"BE","belgië":"BE","belgie":"BE","belgien":"BE","belgique":"BE","kingdom of belgium":"BE","koninkrijk belgië":"BE","royaume de belgique":"BE","königreich belgien":"BE","belize":"BZ","benin":"BJ","republic of benin":"BJ","république du bénin":"BJ","bermuda":"BM","the islands of bermuda":"BM","the bermudas":"BM","somers isles":"BM","bhutan":"BT","kingdom of bhutan":"BT","bolivia":"BO","buliwya":"BO","wuliwya":"BO","plurinational state of bolivia":"BO","estado plurinacional de bolivia":"BO","buliwya mamallaqta":"BO","wuliwya suyu":"BO","tetã volívia":"BO","bosnia and herzegovina":"BA","bosnia-herzegovina":"BA","босна и херцеговина":"BA","botswana":"BW","republic of botswana":"BW","lefatshe la botswana":"BW","brazil":"BR","brasil":"BR","federative republic of brazil":"BR","república federativa do brasil":"BR","british indian ocean territory":"IO","brunei":"BN","nation of brunei":"BN"," the abode of peace":"BN","bulgaria":"BG","republic of bulgaria":"BG","република българия":"BG","burkina faso":"BF","burundi":"BI","republic of burundi":"BI","republika y'uburundi":"BI","république du burundi":"BI","cambodia":"KH","kingdom of cambodia":"KH","cameroon":"CM","republic of cameroon":"CM","république du cameroun":"CM","canada":"CA","cape verde":"CV","republic of cabo verde":"CV","república de cabo verde":"CV","cayman islands":"KY","central african republic":"CF","république centrafricaine":"CF","chad":"TD","tchad":"TD","republic of chad":"TD","république du tchad":"TD","chile":"CL","republic of chile":"CL","república de chile":"CL","china":"CN","zhōngguó":"CN","zhongguo":"CN","zhonghua":"CN","people's republic of china":"CN","中华人民共和国":"CN","zhōnghuá rénmín gònghéguó":"CN","christmas island":"CX","territory of christmas island":"CX","cocos (keeling) islands":"CC","territory of the cocos (keeling) islands":"CC","keeling islands":"CC","colombia":"CO","republic of colombia":"CO","república de colombia":"CO","comoros":"KM","union of the comoros":"KM","union des comores":"KM","udzima wa komori":"KM","al-ittiḥād al-qumurī":"KM","republic of the congo":"CG","congo-brazzaville":"CG","democratic republic of the congo":"CD","dr congo":"CD","congo-kinshasa":"CD","cook islands":"CK","kūki 'āirani":"CK","costa rica":"CR","republic of costa rica":"CR","república de costa rica":"CR","ivory coast":"CI","republic of côte d'ivoire":"CI","république de côte d'ivoire":"CI","croatia":"HR","hrvatska":"HR","republic of croatia":"HR","republika hrvatska":"HR","cuba":"CU","republic of cuba":"CU","república de cuba":"CU","cyprus":"CY","kýpros":"CY","kıbrıs":"CY","republic of cyprus":"CY","κυπριακή δημοκρατία":"CY","kıbrıs cumhuriyeti":"CY","czech republic":"CZ","česká republika":"CZ","česko":"CZ","denmark":"DK","danmark":"DK","kingdom of denmark":"DK","kongeriget danmark":"DK","djibouti":"DJ","jabuuti":"DJ","gabuuti":"DJ","republic of djibouti":"DJ","république de djibouti":"DJ","gabuutih ummuuno":"DJ","jamhuuriyadda jabuuti":"DJ","dominica":"DM","dominique":"DM","wai‘tu kubuli":"DM","commonwealth of dominica":"DM","dominican republic":"DO","ecuador":"EC","republic of ecuador":"EC","república del ecuador":"EC","egypt":"EG","arab republic of egypt":"EG","el salvador":"SV","republic of el salvador":"SV","república de el salvador":"SV","equatorial guinea":"GQ","republic of equatorial guinea":"GQ","república de guinea ecuatorial":"GQ","république de guinée équatoriale":"GQ","república da guiné equatorial":"GQ","eritrea":"ER","state of eritrea":"ER","ሃገረ ኤርትራ":"ER","dawlat iritriyá":"ER","ʾertrā":"ER","iritriyā":"ER","estonia":"EE","eesti":"EE","republic of estonia":"EE","eesti vabariik":"EE","ethiopia":"ET","ʾītyōṗṗyā":"ET","federal democratic republic of ethiopia":"ET","የኢትዮጵያ ፌዴራላዊ ዲሞክራሲያዊ ሪፐብሊክ":"ET","falkland islands":"FK","islas malvinas":"FK","faroe islands":"FO","føroyar":"FO","færøerne":"FO","fiji":"FJ","viti":"FJ","republic of fiji":"FJ","matanitu ko viti":"FJ","fijī gaṇarājya":"FJ","finland":"FI","suomi":"FI","republic of finland":"FI","suomen tasavalta":"FI","republiken finland":"FI","france":"FR","french republic":"FR","république française":"FR","french guiana":"GF","guiana":"GF","guyane":"GF","french polynesia":"PF","polynésie française":"PF","pōrīnetia farāni":"PF","french southern and antarctic lands":"TF","gabon":"GA","gabonese republic":"GA","république gabonaise":"GA","the gambia":"GM","republic of the gambia":"GM","georgia":"GE","sakartvelo":"GE","germany":"DE","federal republic of germany":"DE","bundesrepublik deutschland":"DE","ghana":"GH","gibraltar":"GI","greece":"GR","elláda":"GR","hellenic republic":"GR","ελληνική δημοκρατία":"GR","greenland":"GL","grønland":"GL","grenada":"GD","guadeloupe":"GP","gwadloup":"GP","guam":"GU","guåhån":"GU","guatemala":"GT","guernsey":"GG","bailiwick of guernsey":"GG","bailliage de guernesey":"GG","guinea":"GN","republic of guinea":"GN","république de guinée":"GN","guinea-bissau":"GW","republic of guinea-bissau":"GW","república da guiné-bissau":"GW","guyana":"GY","co-operative republic of guyana":"GY","haiti":"HT","republic of haiti":"HT","république d'haïti":"HT","repiblik ayiti":"HT","heard island and mcdonald islands":"HM","honduras":"HN","republic of honduras":"HN","república de honduras":"HN","hong kong":"HK","hungary":"HU","iceland":"IS","island":"IS","republic of iceland":"IS","lýðveldið ísland":"IS","india":"IN","bhārat":"IN","republic of india":"IN","bharat ganrajya":"IN","indonesia":"ID","republic of indonesia":"ID","republik indonesia":"ID","iran":"IR","islamic republic of iran":"IR","jomhuri-ye eslāmi-ye irān":"IR","iraq":"IQ","republic of iraq":"IQ","jumhūriyyat al-‘irāq":"IQ","ireland":"IE","éire":"IE","republic of ireland":"IE","poblacht na héireann":"IE","israel":"IL","state of israel":"IL","medīnat yisrā'el":"IL","italy":"IT","italian republic":"IT","repubblica italiana":"IT","jamaica":"JM","japan":"JP","nippon":"JP","nihon":"JP","jersey":"JE","bailiwick of jersey":"JE","bailliage de jersey":"JE","bailliage dé jèrri":"JE","jordan":"JO","hashemite kingdom of jordan":"JO","al-mamlakah al-urdunīyah al-hāshimīyah":"JO","kazakhstan":"KZ","qazaqstan":"KZ","казахстан":"KZ","republic of kazakhstan":"KZ","қазақстан республикасы":"KZ","qazaqstan respublïkası":"KZ","республика казахстан":"KZ","respublika kazakhstan":"KZ","kenya":"KE","republic of kenya":"KE","jamhuri ya kenya":"KE","kiribati":"KI","republic of kiribati":"KI","ribaberiki kiribati":"KI","north korea":"KP","democratic people's republic of korea":"KP","조선민주주의인민공화국":"KP","chosŏn minjujuŭi inmin konghwaguk":"KP","south korea":"KR","republic of korea":"KR","kuwait":"KW","state of kuwait":"KW","dawlat al-kuwait":"KW","kyrgyzstan":"KG","киргизия":"KG","kyrgyz republic":"KG","кыргыз республикасы":"KG","kyrgyz respublikasy":"KG","laos":"LA","lao people's democratic republic":"LA","sathalanalat paxathipatai paxaxon lao":"LA","latvia":"LV","republic of latvia":"LV","latvijas republika":"LV","lebanon":"LB","lebanese republic":"LB","al-jumhūrīyah al-libnānīyah":"LB","lesotho":"LS","kingdom of lesotho":"LS","muso oa lesotho":"LS","liberia":"LR","republic of liberia":"LR","libya":"LY","state of libya":"LY","dawlat libya":"LY","liechtenstein":"LI","principality of liechtenstein":"LI","fürstentum liechtenstein":"LI","lithuania":"LT","republic of lithuania":"LT","lietuvos respublika":"LT","luxembourg":"LU","grand duchy of luxembourg":"LU","grand-duché de luxembourg":"LU","großherzogtum luxemburg":"LU","groussherzogtum lëtzebuerg":"LU","macau":"MO","macao special administrative region of the people's republic of china":"MO","中華人民共和國澳門特別行政區":"MO","região administrativa especial de macau da república popular da china":"MO","republic of macedonia":"MK","република македонија":"MK","madagascar":"MG","republic of madagascar":"MG","repoblikan'i madagasikara":"MG","république de madagascar":"MG","malawi":"MW","republic of malawi":"MW","malaysia":"MY","maldives":"MV","maldive islands":"MV","republic of the maldives":"MV","dhivehi raajjeyge jumhooriyya":"MV","mali":"ML","republic of mali":"ML","république du mali":"ML","malta":"MT","republic of malta":"MT","repubblika ta' malta":"MT","isle of man":"IM","ellan vannin":"IM","mann":"IM","mannin":"IM","marshall islands":"MH","republic of the marshall islands":"MH","aolepān aorōkin m̧ajeļ":"MH","martinique":"MQ","mauritania":"MR","islamic republic of mauritania":"MR","al-jumhūriyyah al-ʾislāmiyyah al-mūrītāniyyah":"MR","mauritius":"MU","republic of mauritius":"MU","république de maurice":"MU","mayotte":"YT","department of mayotte":"YT","département de mayotte":"YT","mexico":"MX","mexicanos":"MX","united mexican states":"MX","estados unidos mexicanos":"MX","federated states of micronesia":"FM","moldova":"MD","republic of moldova":"MD","republica moldova":"MD","monaco":"MC","principality of monaco":"MC","principauté de monaco":"MC","mongolia":"MN","montserrat":"MS","morocco":"MA","kingdom of morocco":"MA","al-mamlakah al-maġribiyah":"MA","mozambique":"MZ","republic of mozambique":"MZ","república de moçambique":"MZ","namibia":"NA","namibië":"NA","republic of namibia":"NA","nauru":"NR","naoero":"NR","pleasant island":"NR","republic of nauru":"NR","ripublik naoero":"NR","nepal":"NP","federal democratic republic of nepal":"NP","loktāntrik ganatantra nepāl":"NP","netherlands":"NL","holland":"NL","nederland":"NL","new caledonia":"NC","new zealand":"NZ","aotearoa":"NZ","nicaragua":"NI","republic of nicaragua":"NI","república de nicaragua":"NI","niger":"NE","nijar":"NE","republic of niger":"NE","république du niger":"NE","nigeria":"NG","nijeriya":"NG","naíjíríà":"NG","federal republic of nigeria":"NG","niue":"NU","norfolk island":"NF","territory of norfolk island":"NF","teratri of norf'k ailen":"NF","northern mariana islands":"MP","commonwealth of the northern mariana islands":"MP","sankattan siha na islas mariånas":"MP","norway":"NO","norge":"NO","noreg":"NO","kingdom of norway":"NO","kongeriket norge":"NO","kongeriket noreg":"NO","oman":"OM","sultanate of oman":"OM","salṭanat ʻumān":"OM","pakistan":"PK","pākistān":"PK","islamic republic of pakistan":"PK","islāmī jumhūriya'eh pākistān":"PK","palau":"PW","republic of palau":"PW","beluu er a belau":"PW","panama":"PA","republic of panama":"PA","república de panamá":"PA","papua new guinea":"PG","independent state of papua new guinea":"PG","independen stet bilong papua niugini":"PG","paraguay":"PY","republic of paraguay":"PY","república del paraguay":"PY","tetã paraguái":"PY","peru":"PE","republic of peru":"PE"," república del perú":"PE","philippines":"PH","republic of the philippines":"PH","repúblika ng pilipinas":"PH","pitcairn islands":"PN","pitcairn henderson ducie and oeno islands":"PN","poland":"PL","republic of poland":"PL","rzeczpospolita polska":"PL","portugal":"PT","portuguesa":"PT","portuguese republic":"PT","república portuguesa":"PT","puerto rico":"PR","commonwealth of puerto rico":"PR","estado libre asociado de puerto rico":"PR","qatar":"QA","state of qatar":"QA","dawlat qaṭar":"QA","réunion":"RE","reunion":"RE","romania":"RO","rumania":"RO","roumania":"RO","românia":"RO","russia":"RU","rossiya":"RU","russian federation":"RU","российская федерация":"RU","rossiyskaya federatsiya":"RU","rwanda":"RW","republic of rwanda":"RW","repubulika y'u rwanda":"RW","république du rwanda":"RW","saint helena":"SH","saint kitts and nevis":"KN","federation of saint christopher and nevis":"KN","saint lucia":"LC","saint pierre and miquelon":"PM","collectivité territoriale de saint-pierre-et-miquelon":"PM","saint vincent and the grenadines":"VC","samoa":"WS","independent state of samoa":"WS","malo saʻoloto tutoʻatasi o sāmoa":"WS","san marino":"SM","republic of san marino":"SM","repubblica di san marino":"SM","são tomé and príncipe":"ST","democratic republic of são tomé and príncipe":"ST","república democrática de são tomé e príncipe":"ST","saudi arabia":"SA","kingdom of saudi arabia":"SA","al-mamlakah al-‘arabiyyah as-su‘ūdiyyah":"SA","senegal":"SN","republic of senegal":"SN","république du sénégal":"SN","serbia":"RS","srbija":"RS","republic of serbia":"RS","republika srbija":"RS","seychelles":"SC","republic of seychelles":"SC","repiblik sesel":"SC","république des seychelles":"SC","sierra leone":"SL","republic of sierra leone":"SL","singapore":"SG","singapura":"SG","republik singapura":"SG","新加坡共和国":"SG","slovakia":"SK","slovak republic":"SK","slovenská republika":"SK","slovenia":"SI","republic of slovenia":"SI","republika slovenija":"SI","solomon islands":"SB","somalia":"SO","aṣ-ṣūmāl":"SO","federal republic of somalia":"SO","jamhuuriyadda federaalka soomaaliya":"SO","jumhūriyyat aṣ-ṣūmāl al-fiderāliyya":"SO","south africa":"ZA","suid-afrika":"ZA","republic of south africa":"ZA","south georgia":"GS","south georgia and the south sandwich islands":"GS","south sudan":"SS","spain":"ES","kingdom of spain":"ES","reino de españa":"ES","sri lanka":"LK","ilaṅkai":"LK","democratic socialist republic of sri lanka":"LK","sudan":"SD","republic of the sudan":"SD","jumhūrīyat as-sūdān":"SD","suriname":"SR","sarnam":"SR","sranangron":"SR","republic of suriname":"SR","republiek suriname":"SR","svalbard and jan mayen":"SJ","svalbard and jan mayen islands":"SJ","swaziland":"SZ","weswatini":"SZ","swatini":"SZ","ngwane":"SZ","kingdom of swaziland":"SZ","umbuso waseswatini":"SZ","sweden":"SE","kingdom of sweden":"SE","konungariket sverige":"SE","switzerland":"CH","swiss confederation":"CH","schweiz":"CH","suisse":"CH","svizzera":"CH","svizra":"CH","syria":"SY","syrian arab republic":"SY","al-jumhūrīyah al-ʻarabīyah as-sūrīyah":"SY","taiwan":"TW","táiwān":"TW","republic of china":"TW","中華民國":"TW","zhōnghuá mínguó":"TW","tajikistan":"TJ","toçikiston":"TJ","republic of tajikistan":"TJ","ҷумҳурии тоҷикистон":"TJ","çumhuriyi toçikiston":"TJ","tanzania":"TZ","united republic of tanzania":"TZ","jamhuri ya muungano wa tanzania":"TZ","thailand":"TH","prathet":"TH","thai":"TH","kingdom of thailand":"TH","ราชอาณาจักรไทย":"TH","ratcha anachak thai":"TH","east timor":"TL","democratic republic of timor-leste":"TL","república democrática de timor-leste":"TL","repúblika demokrátika timór-leste":"TL","togo":"TG","togolese":"TG","togolese republic":"TG","république togolaise":"TG","tokelau":"TK","tonga":"TO","trinidad and tobago":"TT","republic of trinidad and tobago":"TT","tunisia":"TN","republic of tunisia":"TN","al-jumhūriyyah at-tūnisiyyah":"TN","turkey":"TR","turkiye":"TR","republic of turkey":"TR","türkiye cumhuriyeti":"TR","turkmenistan":"TM","tuvalu":"TV","uganda":"UG","republic of uganda":"UG","jamhuri ya uganda":"UG","ukraine":"UA","ukrayina":"UA","united arab emirates":"AE","united kingdom":"GB","great britain":"GB","united states":"US","united states of america":"US","uruguay":"UY","oriental republic of uruguay":"UY","república oriental del uruguay":"UY","uzbekistan":"UZ","republic of uzbekistan":"UZ","o‘zbekiston respublikasi":"UZ","ўзбекистон республикаси":"UZ","vanuatu":"VU","republic of vanuatu":"VU","ripablik blong vanuatu":"VU","république de vanuatu":"VU","venezuela":"VE","bolivarian republic of venezuela":"VE","república bolivariana de venezuela":"VE","vietnam":"VN","socialist republic of vietnam":"VN","cộng hòa xã hội chủ nghĩa việt nam":"VN","wales":"GB","wallis and futuna":"WF","territory of the wallis and futuna islands":"WF","territoire des îles wallis et futuna":"WF","western sahara":"EH","taneẓroft tutrimt":"EH","yemen":"YE","yemeni republic":"YE","al-jumhūriyyah al-yamaniyyah":"YE","zambia":"ZM","republic of zambia":"ZM","zimbabwe":"ZW","republic of zimbabwe":"ZW","islamic republic of afghanistan":"AF","republic of angola":"AO","åland islands":"AX","republic of albania":"AL","andorra":"AD","principality of andorra":"AD","antarctica":"AQ","french southern territories":"TF","republic of austria":"AT","bonaire, sint eustatius and saba":"BQ","bahamas":"BS","republic of bosnia and herzegovina":"BA","saint barthélemy":"BL","bolivia, plurinational state of":"BO","brunei darussalam":"BN","bouvet island":"BV","côte d'ivoire":"CI","congo, the democratic republic of the":"CD","congo":"CG","cabo verde":"CV","curaçao":"CW","czechia":"CZ","people's democratic republic of algeria":"DZ","the state of eritrea":"ER","falkland islands (malvinas)":"FK","micronesia, federated states of":"FM","united kingdom of great britain and northern ireland":"GB","republic of ghana":"GH","gambia":"GM","republic of guatemala":"GT","republic of guyana":"GY","hong kong special administrative region of china":"HK","iran, islamic republic of":"IR","korea, republic of":"KR","macao":"MO","macao special administrative region of china":"MO","saint martin (french part)":"MF","moldova, republic of":"MD","republic of maldives":"MV","north macedonia":"MK","republic of north macedonia":"MK","myanmar":"MM","republic of myanmar":"MM","montenegro":"ME","republic of the niger":"NE","kingdom of the netherlands":"NL","pitcairn":"PN","korea, democratic people's republic of":"KP","palestine, state of":"PS","the state of palestine":"PS","rwandese republic":"RW","republic of singapore":"SG","saint helena, ascension and tristan da cunha":"SH","republic of south sudan":"SS","sao tome and principe":"ST","democratic republic of sao tome and principe":"ST","eswatini":"SZ","kingdom of eswatini":"SZ","sint maarten (dutch part)":"SX","turks and caicos islands":"TC","timor-leste":"TL","kingdom of tonga":"TO","türkiye":"TR","republic of türkiye":"TR","taiwan, province of china":"TW","tanzania, united republic of":"TZ","united states minor outlying islands":"UM","eastern republic of uruguay":"UY","holy see (vatican city state)":"VA","venezuela, bolivarian republic of":"VE","virgin islands, british":"VG","british virgin islands":"VG","virgin islands, u.s.":"VI","virgin islands of the united states":"VI","viet nam":"VN","socialist republic of viet nam":"VN","republic of yemen":"YE","usa":"US","uk":"GB","england":"GB","scotland":"GB","italia":"IT","germania":"DE","francia":"FR","spagna":"ES","polonia":"PL","repubblica ceca":"CZ","belgio":"BE","olanda":"NL","paesi bassi":"NL","turchia":"TR","corea del sud":"KR","sud africa":"ZA","marocco":"MA","brasile":"BR","giappone":"JP","cina":"CN","emirati arabi uniti":"AE","kosovo":"XK","cote d ivoire":"CI","palestine":"PS"};
-+const kingWorldSalesViews=['homeMap','countriesMap'];
-+let kingWorldSalesGeo=null;
-+const kingWorldSalesNS='http://www.w3.org/2000/svg';
-+function kingWorldCode(raw){
-+ const value=String(raw??'').trim();if(!value)return '';
-+ if(/^[a-z]{2}$/i.test(value))return value.toUpperCase();
-+ const normalized=value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
-+ return KING_WORLD_COUNTRY_NAMES[normalized]||KING_WORLD_COUNTRY_NAMES[value.toLowerCase()]||'';
++/* KING Account eBay: le stesse foto dei Prodotti/BEST SELLER, senza cambiare vendite o database. */
++function kingEbayProductRowMarkup(item,index){
++ const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
++ const key=norm(item.name);
++ const p=(db.products||[]).find(x=>norm(x.name)===key)||null;
++ const stock=(db.stock||[]).find(x=>norm(x.name)===key)||null;
++ const source=p||stock;
++ const url=p?'?page=prodotti&find='+encodeURIComponent(p.name):stock?'?page=magazzino&find='+encodeURIComponent(stock.name):'';
++ const photo=source?(kingImageSource(kingPhotoFor(source))||kingImageSource(source.imageUrl)||''):'';
++ const missing='<span class="king-ebay-product-placeholder" aria-hidden="true">📦</span>';
++ const picture=photo?`<img src="${esc(photo)}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="king-ebay-product-placeholder" hidden aria-hidden="true">📦</span>`:missing;
++ const content=`<span class="king-ebay-product-photo">${picture}${index===0?'<span class="king-ebay-product-crown" aria-hidden="true">👑</span>':''}</span><span class="king-ebay-product-title">${esc(item.name)}${url?' ↗':''}</span><span class="king-ebay-product-qty">${Number(item.qty)||0} pz</span>`;
++ return `<li class="king-ebay-product">${url?`<a class="king-ebay-product-row" href="${esc(url)}" aria-label="Apri la scheda prodotto di ${esc(item.name)}: ${Number(item.qty)||0} pezzi venduti">${content}</a>`:`<div class="king-ebay-product-row king-ebay-product-unlinked" title="Prodotto non collegato al catalogo KING">${content}</div>`}</li>`;
 +}
-+/* Solo per ordini storici con paese OTHER: riconoscimento prudente di nomi di paesi presenti nel riferimento. Nessuna chiamata a servizi esterni. */
-+function kingWorldSalesOrderCode(o){
-+ const direct=kingWorldCode(o.country||o.deliveryCountry||o.shippingCountry||'');
-+ if(KING_WORLD_COUNTRY_POINTS[direct])return direct;
-+ const address=String(o.ref||o.shippingAddress||o.deliveryAddress||'').slice(-260);
-+ const words=[['IT',['Italia','Italy']],['MT',['Malta']],['GB',['United Kingdom','Great Britain','Regno Unito']],['US',['United States','Stati Uniti','USA']],['FR',['France','Francia']],['DE',['Germany','Germania']],['ES',['Spain','Spagna']],['PL',['Poland','Polonia']],['CZ',['Czech Republic','Czechia','Repubblica Ceca']],['AT',['Austria']],['CH',['Switzerland','Svizzera']],['NL',['Netherlands','Paesi Bassi']],['BE',['Belgium','Belgio']],['PT',['Portugal','Portogallo']],['IE',['Ireland','Irlanda']],['GR',['Greece','Grecia']],['HR',['Croatia','Croazia']],['SI',['Slovenia']],['RO',['Romania']],['BG',['Bulgaria']],['SK',['Slovakia','Slovacchia']],['DK',['Denmark','Danimarca']],['SE',['Sweden','Svezia']],['NO',['Norway','Norvegia']],['FI',['Finland','Finlandia']],['HU',['Hungary','Ungheria']],['CY',['Cyprus','Cipro']],['AU',['Australia']],['CA',['Canada']],['JP',['Japan','Giappone']],['CN',['China','Cina']],['BR',['Brazil','Brasile']],['AE',['United Arab Emirates','Emirati Arabi Uniti']]];
-+ const match=[];
-+ for(const [code,aliases] of words){
-+  for(const name of aliases){
-+   const escaped=name;
-+   if(new RegExp('(^|[^A-Za-zÀ-ÿ])'+escaped+'(?=$|[^A-Za-zÀ-ÿ])','i').test(address)){match.push(code);break;}
-+  }
-+ }
-+ return new Set(match).size===1?match[0]:'';
-+}
-+function kingWorldSalesSummaryData(){
-+ const groups=new Map();let missingOrders=0,missingPieces=0;
-+ for(const o of (Array.isArray(db.orders)?db.orders:[])){
-+  if(!o||typeof o!=='object')continue;
-+  const lines=Array.isArray(o.items)&&o.items.length?o.items:[o];
-+  const pieces=lines.reduce((n,x)=>{const a=Number(x?.qty??x?.quantity??x?.units??0);return n+(Number.isFinite(a)&&a>0?a:0)},0);
-+  const code=kingWorldSalesOrderCode(o);
-+  if(!code||!KING_WORLD_COUNTRY_POINTS[code]){missingOrders++;missingPieces+=pieces;continue;}
-+  if(!groups.has(code))groups.set(code,{code,orders:0,pieces:0,channels:new Map()});
-+  const item=groups.get(code);item.orders++;item.pieces+=pieces;
-+  const channel=String(o.platform||'Canale non indicato');
-+  item.channels.set(channel,(item.channels.get(channel)||0)+1);
-+ }
-+ return {items:[...groups.values()].sort((a,b)=>b.orders-a.orders||b.pieces-a.pieces),missingOrders,missingPieces};
-+}
-+function kingWorldSalesCountryName(code){
-+ try{return new Intl.DisplayNames(['it'],{type:'region'}).of(code)||code;}catch{return code;}
-+}
-+function kingWorldSalesSVG(tag,attrs){const el=document.createElementNS(kingWorldSalesNS,tag);for(const [k,v] of Object.entries(attrs||{}))el.setAttribute(k,String(v));return el;}
-+function kingWorldSalesPoint(lon,lat){return [(Number(lon)+180)*2.5,(90-Number(lat))*600/180];}
-+function kingWorldSalesRing(points){return (points||[]).map((p,i)=>{const xy=kingWorldSalesPoint(p[0],p[1]);return (i?'L':'M')+xy.map(x=>x.toFixed(2)).join(',')}).join('')+'Z';}
-+function kingWorldSalesPath(g){if(!g)return '';if(g.type==='Polygon')return (g.coordinates||[]).map(kingWorldSalesRing).join('');if(g.type==='MultiPolygon')return (g.coordinates||[]).flatMap(poly=>poly.map(kingWorldSalesRing)).join('');return '';}
-+function kingWorldSalesBuildUI(){
-+ for(const id of kingWorldSalesViews){
-+  const europe=document.getElementById(id);if(!europe||europe.dataset.kingWorldReady)return;
-+  europe.dataset.kingWorldReady='1';
-+  const key=id==='homeMap'?'kingWorldSalesHome':'kingWorldSalesPaesi';
-+  const parent=europe.parentElement;
-+  const heading=id==='homeMap'?parent.querySelector('h3'):parent.querySelector('h2');
-+  const intro=heading?.nextElementSibling;
-+  const tabs=document.createElement('div');tabs.className='king-world-mode';tabs.innerHTML='<button type="button" data-king-world="europe" aria-pressed="true">🇪🇺 Fornitori · Europa</button><button type="button" data-king-world="world" aria-pressed="false">🌍 Vendite · Mondo</button>';
-+  europe.before(tabs);
-+  const region=document.createElement('div');region.id=key;region.className='king-world-panel';region.hidden=true;
-+  region.innerHTML='<div class="king-world-facts" data-king-world-facts></div><div class="mapframe king-world-map"><svg viewBox="0 0 900 600" aria-label="Mappa mondiale delle vendite, per paese"></svg></div><div class="king-world-map-detail" data-king-world-detail aria-live="polite">Tocca un punto per vedere il riepilogo delle vendite.</div><div class="king-world-country-list" data-king-world-list></div><p class="king-world-maps-note">Punti approssimativi al centro della nazione. Non sono indirizzi dei clienti. Si leggono solo gli ordini già registrati; nessuna geolocalizzazione esterna.</p>';
-+  const after=europe.nextElementSibling?.classList.contains('map-zoom-help')?europe.nextElementSibling:europe;
-+  after.after(region);
-+  const worldFrame=region.querySelector('.king-world-map');worldFrame.id=key+'Frame';
-+  mapMakeControls(worldFrame.id);
-+  const originalHeading=heading?.textContent||'',originalIntro=intro?.textContent||'';
-+  const extras=[...parent.querySelectorAll('.maplegend'),document.getElementById(id==='homeMap'?'homeCountryDetail':'countriesMapDetail')].filter(Boolean);
-+  const europeHelp=europe.nextElementSibling?.classList.contains('map-zoom-help')?europe.nextElementSibling:null;
-+  // Extra: un controllo compatto. Nessun bottone o mappa originale viene modificato.
-+  tabs.addEventListener('click',event=>{
-+   const b=event.target.closest('button[data-king-world]');if(!b)return;
-+   const world=b.dataset.kingWorld==='world';
-+   europe.classList.toggle('king-world-ui-hidden',world);
-+   region.hidden=!world;
-+   if(europeHelp)europeHelp.classList.toggle('king-world-ui-hidden',world);
-+   extras.forEach(x=>x.classList.toggle('king-world-ui-hidden',world));
-+   if(heading)heading.textContent=world?'🌍 Clienti e vendite nel mondo':originalHeading;
-+   if(intro)intro.textContent=world?'Mappa costruita dagli ordini registrati. Tocca i punti blu per i dettagli per paese.':originalIntro;
-+   tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-+   if(world){kingWorldSalesRefresh();if(kingWorldSalesGeo)kingWorldSalesRenderMap(key);}
-+  });
-+ }
-+}
-+function kingWorldSalesRenderMap(key){
-+ const area=document.getElementById(key);if(!area)return;
-+ const svg=area.querySelector('svg');if(!svg||!kingWorldSalesGeo)return;
-+ const data=kingWorldSalesSummaryData();const countries=new Set(data.items.map(x=>x.code));
-+ svg.replaceChildren();svg.appendChild(kingWorldSalesSVG('rect',{width:900,height:600,fill:'#e5edf3'}));
-+ for(const feature of kingWorldSalesGeo.features||[]){
-+  const d=kingWorldSalesPath(feature.geometry);if(!d)continue;
-+  const p=kingWorldSalesSVG('path',{d,'class':'king-world-country', 'fill-rule':'evenodd'});
-+  const code=kingWorldCode(feature.properties?.name||'');
-+  if(countries.has(code))p.classList.add('king-world-sold');
-+  svg.appendChild(p);
-+ }
-+ for(const item of data.items){
-+  const coords=KING_WORLD_COUNTRY_POINTS[item.code];if(!coords)continue;
-+  const xy=kingWorldSalesPoint(coords[0],coords[1]);const r=Math.min(23,14+Math.sqrt(item.orders)*1.5);
-+  const group=kingWorldSalesSVG('g',{'class':'king-world-dot',tabindex:'0',role:'button','aria-label':kingWorldSalesCountryName(item.code)+', '+item.orders+' ordini'});
-+  group.appendChild(kingWorldSalesSVG('circle',{cx:xy[0],cy:xy[1],r:29,'class':'king-world-hit'}));
-+  group.appendChild(kingWorldSalesSVG('circle',{cx:xy[0],cy:xy[1],r}));
-+  const text=kingWorldSalesSVG('text',{x:xy[0],y:xy[1]});text.textContent=String(item.orders);group.appendChild(text);
-+  const title=kingWorldSalesSVG('title');title.textContent=kingWorldSalesCountryName(item.code)+' · '+item.orders+' ordini · '+item.pieces+' pezzi';group.appendChild(title);
-+  group.addEventListener('click',()=>kingWorldSalesSelect(key,item.code));
-+  group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();kingWorldSalesSelect(key,item.code);}});
-+  svg.appendChild(group);
-+ }
-+ if(!data.items.length){const message=kingWorldSalesSVG('text',{x:450,y:280,'text-anchor':'middle',fill:'#51758b','font-size':24});message.textContent='Nessuna destinazione ancora disponibile';svg.appendChild(message);}
-+ // Ritiene lo zoom/drag dopo l'aggiornamento degli ordini.
-+}
-+function kingWorldSalesSelect(key,code){
-+ const area=document.getElementById(key);if(!area)return;
-+ const data=kingWorldSalesSummaryData().items.find(x=>x.code===code);if(!data)return;
-+ const destination=area.querySelector('[data-king-world-detail]');
-+ if(!destination)return;
-+ destination.replaceChildren();
-+ const title=document.createElement('strong');title.textContent='📍 '+kingWorldSalesCountryName(code);destination.appendChild(title);
-+ const summary=document.createElement('div');summary.textContent=`${data.orders} ${data.orders===1?'ordine':'ordini'} · ${data.pieces} ${data.pieces===1?'pezzo':'pezzi'} venduti`;destination.appendChild(summary);
-+ const channels=document.createElement('div');channels.textContent=[...data.channels.entries()].map(([a,b])=>`${a}: ${b}`).join(' · ');destination.appendChild(channels);
-+ const link=document.createElement('a');link.href='./clienti.html';link.textContent='Apri Rubrica Clienti ↗';link.style.cssText='display:inline-block;margin-top:5px;color:#24749c;font-weight:750';destination.appendChild(link);
-+}
-+function kingWorldSalesRefresh(){
-+ const data=kingWorldSalesSummaryData();const sum=data.items.reduce((s,x)=>({orders:s.orders+x.orders,pieces:s.pieces+x.pieces}),{orders:0,pieces:0});
-+ for(const id of kingWorldSalesViews){
-+  const key=id==='homeMap'?'kingWorldSalesHome':'kingWorldSalesPaesi';
-+  const area=document.getElementById(key);if(!area)continue;
-+  const facts=area.querySelector('[data-king-world-facts]');if(facts)facts.innerHTML=`<span>🌐 <b>${data.items.length}</b> ${data.items.length===1?'paese':'paesi'}</span><span>📦 <b>${sum.orders}</b> ${sum.orders===1?'ordine':'ordini'}</span><span>🛍️ <b>${sum.pieces}</b> ${sum.pieces===1?'pezzo':'pezzi'}</span>${data.missingOrders?`<span>⚠️ <b>${data.missingOrders}</b> ${data.missingOrders===1?'ordine':'ordini'} senza paese riconosciuto</span>`:''}`;
-+  const list=area.querySelector('[data-king-world-list]');if(list){list.replaceChildren();for(const item of data.items){const btn=document.createElement('button');btn.type='button';btn.textContent=kingWorldSalesCountryName(item.code)+' · '+item.orders+' ord.';btn.addEventListener('click',()=>kingWorldSalesSelect(key,item.code));list.appendChild(btn);}}
-+  if(!area.hidden&&kingWorldSalesGeo)kingWorldSalesRenderMap(key);
-+ }
-+}
-+function kingWorldSalesSetGeo(geo){kingWorldSalesGeo=geo;kingWorldSalesBuildUI();kingWorldSalesRefresh();}
-+function kingWorldSalesError(){for(const id of kingWorldSalesViews){const key=id==='homeMap'?'kingWorldSalesHome':'kingWorldSalesPaesi';const a=document.getElementById(key);if(!a)continue;const svg=a.querySelector('svg');if(svg)svg.innerHTML='<rect width="900" height="600" fill="#e5edf3"/><text x="450" y="300" text-anchor="middle" fill="#587990" font-size="23">Cartografia mondiale non disponibile</text>';}}
-+
-+
- /* CARTOGRAFIA EUROPEA */
- 
- const geoCodes={
-@@ -3877,6 +4035,7 @@
- const mapIds=["homeMap","countriesMap"];
- const ns="http://www.w3.org/2000/svg";
- for(const id of mapIds)mapMakeControls(id);
-+kingWorldSalesBuildUI();
- 
- try{
- const res=await fetch(
-@@ -3939,8 +4098,10 @@
+ function kingEbaySummaryRender(){
+  const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
+  if(!root||!cards||!totalEl||!details||!unassigned)return;
+  const groups=kingEbayAggregate(),names=['Giancarla','Vania','Serghei'];
+@@ -3280,9 +3312,9 @@
+  const g=groups[kingEbaySelected];details.hidden=false;
+  const top=[...g.items.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it')).slice(0,6);
+  const recent=g.recent.slice(0,5);
+  const latest=g.recent.length?g.recent[0].date:'—';
+- details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul>${top.length?top.map(x=>`<li>${esc(x.name)} · <b>${x.qty} pz</b></li>`).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul>${recent.length?recent.map(o=>`<li><b>${esc(o.date)}</b> · ${esc(o.lines.map(x=>x.name+' × '+(x.qty||'?')).join('; '))}</li>`).join(''):'<li>Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small" href="./ordine-rapido.html#historySection">📋 Apri ordini registrati →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
++ details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul class="king-ebay-products">${top.length?top.map((x,i)=>kingEbayProductRowMarkup(x,i)).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul>${recent.length?recent.map(o=>`<li><b>${esc(o.date)}</b> · ${esc(o.lines.map(x=>x.name+' × '+(x.qty||'?')).join('; '))}</li>`).join(''):'<li>Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small" href="./ordine-rapido.html#historySection">📋 Apri ordini registrati →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
  }
  
- colorMap();
-+kingWorldSalesSetGeo(geo);
  
- }catch(error){
-+kingWorldSalesError();
- for(const mapId of mapIds){
- const box=$(mapId);
- if(!box)continue;
+ /* KING Product Sales v1 - sola lettura, stesso archivio db.orders usato dal BEST SELLER. */

@@ -483,6 +483,24 @@ body.cloud-ready #cloudGate{display:none}
 }
 
 </style>
+<style id="king-ebay-product-photo-2026">
+/* Miniature SOLO in Account eBay > Prodotti più venduti. La classifica non cambia. */
+.king-ebay-products{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:7px}
+.king-ebay-product{min-width:0;margin:0!important}
+.king-ebay-product-row{display:flex;align-items:center;gap:10px;min-width:0;min-height:62px;padding:7px 9px;background:#f1f7fb;border:1px solid #d5e5ee;border-radius:12px;color:#245f80;text-decoration:none;box-sizing:border-box}
+a.king-ebay-product-row:hover{background:#e8f3fa;border-color:#96bfd6}
+a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2px}
+.king-ebay-product-photo{position:relative;display:grid;place-items:center;flex:0 0 49px;width:49px;height:53px;border:1px solid #d4e4ee;border-radius:9px;background:white;overflow:visible}
+.king-ebay-product-photo img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;border-radius:8px}
+.king-ebay-product-placeholder{display:grid;place-items:center;width:100%;height:100%;border-radius:8px;color:#879fae;font-size:21px}
+.king-ebay-product-placeholder[hidden],.king-ebay-product-photo img[hidden]{display:none!important}
+.king-ebay-product .king-ebay-product-crown{position:absolute;top:-8px;right:-7px;font-size:16px;line-height:1;background:#fff9e7;border-radius:7px;padding:2px}
+.king-ebay-product-title{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.35;font-size:12px;font-weight:750}
+.king-ebay-product-qty{flex:0 0 auto;white-space:nowrap;align-self:center;background:#dcebf5;color:#226e93;border-radius:9px;padding:5px 7px;font-weight:850;font-size:12px}
+.king-ebay-product-unlinked .king-ebay-product-title{color:#607887}
+@media(max-width:360px){.king-ebay-product-row{gap:7px;padding:6px}.king-ebay-product-title{font-size:11px}.king-ebay-product-photo{width:43px;height:48px;flex-basis:43px}.king-ebay-product-qty{font-size:11px;padding:4px 5px}}
+</style>
+
 <style id="king-inline-qty-style">
 .king-inline-qty{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;white-space:nowrap}
 .king-inline-qty b{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
@@ -3261,6 +3279,20 @@ function kingEbaySelect(name){
  kingEbaySelected=kingEbaySelected===name?'':name;
  kingEbaySummaryRender();
 }
+/* KING Account eBay: le stesse foto dei Prodotti/BEST SELLER, senza cambiare vendite o database. */
+function kingEbayProductRowMarkup(item,index){
+ const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+ const key=norm(item.name);
+ const p=(db.products||[]).find(x=>norm(x.name)===key)||null;
+ const stock=(db.stock||[]).find(x=>norm(x.name)===key)||null;
+ const source=p||stock;
+ const url=p?'?page=prodotti&find='+encodeURIComponent(p.name):stock?'?page=magazzino&find='+encodeURIComponent(stock.name):'';
+ const photo=source?(kingImageSource(kingPhotoFor(source))||kingImageSource(source.imageUrl)||''):'';
+ const missing='<span class="king-ebay-product-placeholder" aria-hidden="true">📦</span>';
+ const picture=photo?`<img src="${esc(photo)}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="king-ebay-product-placeholder" hidden aria-hidden="true">📦</span>`:missing;
+ const content=`<span class="king-ebay-product-photo">${picture}${index===0?'<span class="king-ebay-product-crown" aria-hidden="true">👑</span>':''}</span><span class="king-ebay-product-title">${esc(item.name)}${url?' ↗':''}</span><span class="king-ebay-product-qty">${Number(item.qty)||0} pz</span>`;
+ return `<li class="king-ebay-product">${url?`<a class="king-ebay-product-row" href="${esc(url)}" aria-label="Apri la scheda prodotto di ${esc(item.name)}: ${Number(item.qty)||0} pezzi venduti">${content}</a>`:`<div class="king-ebay-product-row king-ebay-product-unlinked" title="Prodotto non collegato al catalogo KING">${content}</div>`}</li>`;
+}
 function kingEbaySummaryRender(){
  const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
  if(!root||!cards||!totalEl||!details||!unassigned)return;
@@ -3281,7 +3313,7 @@ function kingEbaySummaryRender(){
  const top=[...g.items.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it')).slice(0,6);
  const recent=g.recent.slice(0,5);
  const latest=g.recent.length?g.recent[0].date:'—';
- details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul>${top.length?top.map(x=>`<li>${esc(x.name)} · <b>${x.qty} pz</b></li>`).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul>${recent.length?recent.map(o=>`<li><b>${esc(o.date)}</b> · ${esc(o.lines.map(x=>x.name+' × '+(x.qty||'?')).join('; '))}</li>`).join(''):'<li>Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small" href="./ordine-rapido.html#historySection">📋 Apri ordini registrati →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
+ details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul class="king-ebay-products">${top.length?top.map((x,i)=>kingEbayProductRowMarkup(x,i)).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul>${recent.length?recent.map(o=>`<li><b>${esc(o.date)}</b> · ${esc(o.lines.map(x=>x.name+' × '+(x.qty||'?')).join('; '))}</li>`).join(''):'<li>Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small" href="./ordine-rapido.html#historySection">📋 Apri ordini registrati →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
 }
 
 
