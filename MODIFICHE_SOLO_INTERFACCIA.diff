@@ -1,0 +1,90 @@
+--- index.html_SU_GITHUB
++++ index.html_MODIFICATO
+@@ -617,6 +617,9 @@
+ <div class="stat"><b id="totalOrders">0</b><small>Ordini</small></div>
+ </div>
+ </div>
++<!-- KING EXTRA: secondo ingresso al RIORDINO INTELLIGENTE, stessa lista originale -->
++<a class="king-bestseller-tile" href="?page=centro&focus=riordino" aria-label="Apri Riordino intelligente"><span class="king-bestseller-trophy">🛒</span><span class="king-bestseller-copy"><strong>RIORDINO INTELLIGENTE</strong><small id="kingHomeReorderCounts">Controlla prodotti esauriti e ultimi pezzi</small></span><span class="king-bestseller-arrow">❯</span></a>
++
+ 
+ 
+ <!-- KING HOME ACCOUNT PANORAMA v1: le vendite restano nell'archivio ordini esistente -->
+@@ -962,12 +965,11 @@
+ 
+ <section id="centro" class="page">
+ <div class="card hero"><div class="eyebrow">KING SMART OPERATIONS · TEST</div><h2>✈️ Centro ordini intelligente</h2><p>Valuta scorte, costi reali e tariffe. Le liste sono proposte operative: nessun acquisto viene effettuato automaticamente.</p></div>
+-<div class="card"><h3>🛍️ I nostri negozi</h3><div class="king-lab-grid" id="kingLabShops"></div><div class="actions"><button class="btn primary" type="button" onclick="kingAddLabShop()">＋ Aggiungi negozio</button></div><p>Apri il negozio o la pagina degli ordini nel browser. Le vendite eBay non vengono importate automaticamente senza autorizzazione API.</p></div>
+-<div class="card"><h3>🏭 Fornitori di acquisto collegati</h3><p>Elenco sincronizzato con Account fornitori e Paesi. I negozi eBay/Etsy sopra sono invece canali di vendita.</p><div id="kingLabSuppliers" class="king-lab-grid"></div></div>
++<div class="card"><h3>🏭 Fornitori di acquisto collegati</h3><p>Elenco sincronizzato con Account fornitori e Paesi. I negozi eBay/Etsy sono canali di vendita e si gestiscono nella sezione Marketing e negozi.</p><div id="kingLabSuppliers" class="king-lab-grid"></div></div>
+ <div class="card"><h3>🚚 Tariffe spedizione per destinazione</h3><p>Tariffe iniziali per l'Italia: 5 € dal tuo magazzino e 4,50 € dal fornitore. Le altre nazioni vanno compilate. Sono valori modificabili, non preventivi dei corrieri.</p><div class="half"><div><label>Paese</label><select id="kingShipCountry"></select></div><div><label>Fornitore</label><select id="kingShipSupplier"><option>OstroVit</option><option>Bulk</option><option>Altro</option></select></div></div><div class="half"><div><label>Spedizione dal magazzino (€)</label><input id="kingShipOwn" type="number" min="0" step=".01" placeholder="Da verificare"></div><div><label>Spedizione dal fornitore al cliente (€)</label><input id="kingShipDirect" type="number" min="0" step=".01" placeholder="Da verificare"></div></div><div class="actions"><button class="btn primary" onclick="kingSaveShipping()">💾 Salva tariffe</button></div><small id="kingShipMessage"></small></div>
+ <div class="card"><h3>🧮 Valuta un ordine</h3><label>Prodotto (dal magazzino)</label><select id="kingDecisionProduct"></select><div class="half"><div><label>Quantità richiesta</label><input id="kingDecisionQty" type="number" min="1" step="1" value="1"></div><div><label>Paese del cliente</label><select id="kingDecisionCountry"></select></div></div><div class="half"><div><label>Prezzo acquisto fornitore (€ / pezzo)</label><input id="kingDecisionSupplierPrice" type="number" min="0" step=".01" placeholder="Da inserire"></div><div><label>Prezzo vendita (€ / ordine, facoltativo)</label><input id="kingDecisionSalePrice" type="number" min="0" step=".01" placeholder="Per margine"></div></div><div class="actions"><button class="btn primary" onclick="kingEvaluate()">🧠 Calcola convenienza</button><button class="btn" onclick="kingAddPlan()">＋ Aggiungi alla lista operativa</button></div><div id="kingDecisionResult" class="king-lab-result" role="status">Seleziona un prodotto e calcola.</div></div>
+ <div class="card"><h3>📋 Lista ordini da preparare</h3><p>Puoi creare una richiesta da un prodotto e decidere in seguito se prelevarlo, acquistarlo o verificarne il prezzo.</p><div id="kingPlanList" class="king-lab-list"></div></div>
+-<div class="card"><h3>🛒 Riordino intelligente · Magazzino</h3><p>🔴 Zero pezzi: urgente. 🟡 Un pezzo: prossimo riordino. Le liste leggono le quantità sincronizzate del magazzino; nessun acquisto è automatico.</p><div id="kingReorderList" class="king-lab-list"></div></div>
++<div class="card" id="kingReorderCard"><h3>🛒 Riordino intelligente · Magazzino</h3><p>🔴 Zero pezzi: urgente. 🟡 Un pezzo: prossimo riordino. Le liste leggono le quantità sincronizzate del magazzino; nessun acquisto è automatico.</p><div id="kingReorderList" class="king-lab-list"></div></div>
+ <div class="card"><h3>📦 Carrello acquisti e ordini in arrivo</h3><p>Aggiungi prodotti, scegli la quantità, poi conferma «Ordine inviato». Quando il pacco arriva, premi «Ricevuto»: le quantità vengono aggiunte al magazzino una sola volta. Controlla sempre la conferma della sincronizzazione.</p><div id="kingPurchaseList" class="king-lab-list"></div></div>
+ <div class="card"><h3>🖼️ Miniature leggere dei prodotti</h3><p>Seleziona un prodotto e incolla un link HTTPS a una sua immagine. Il sito mostra una miniatura 52 × 52 px con caricamento ritardato. Per immagini caricate dal telefono, usa il convertitore WebP: genera un file piccolo senza inserirlo nel codice HTML.</p><label>Prodotto</label><select id="kingImageProduct"></select><label>URL HTTPS immagine già online</label><input id="kingImageUrl" type="url" placeholder="https://.../foto.webp"><div class="actions"><button class="btn primary" onclick="kingSaveImageUrl()">💾 Associa immagine</button></div><hr class="section-separator"><label>Comprimi una fotografia dal telefono (WebP, massimo 240 px)</label><input id="kingImageFile" type="file" accept="image/*"><div class="actions"><button class="btn" onclick="kingCompressImage()">🖼️ Crea miniatura WebP</button></div><div id="kingImageMessage" class="note-status">La miniatura scaricata andrà caricata su uno spazio web prima di poter essere condivisa tra tutti i dispositivi.</div></div>
+ </section>
+@@ -983,6 +985,7 @@
+ <div class="card">
+ <h2>🛒 Ordini eBay / Etsy</h2>
+ <p>Registra gli ordini senza inserire dati personali dei clienti.</p>
++<div class="actions" style="margin:12px 0"><a class="btn" href="?page=centro&focus=riordino">🛒 Apri Riordino intelligente →</a></div>
+ <label>Riferimento anonimo ordine</label>
+ <input id="oRef">
+ <div class="half">
+@@ -1061,6 +1064,12 @@
+ <section id="marketing" class="page">
+ <div class="card hero"><div class="eyebrow">MARKETING WORKSPACE</div><h2 style="margin-top:10px">📣 Marketing e negozi</h2>
+ <p>Registra i tuoi account e le attività di marketing per eBay, Etsy, OstroVit e altri siti. Le visite, i preferiti e i mi piace sono valori annotati da te, non azioni automatiche sulle piattaforme.</p></div>
++<details class="card" id="kingShopManageDetails">
++<summary style="cursor:pointer;font-size:16px;font-weight:750;color:#286e94;padding:4px 0">🛍️ Gestisci negozi eBay / Etsy (facoltativo)</summary>
++<div style="margin-top:14px">
++<div class="card"><h3>🛍️ I nostri negozi</h3><div class="king-lab-grid" id="kingLabShops"></div><div class="actions"><button class="btn primary" type="button" onclick="kingAddLabShop()">＋ Aggiungi negozio</button></div><p>Apri il negozio o la pagina degli ordini nel browser. Le vendite eBay non vengono importate automaticamente senza autorizzazione API.</p></div>
++</div>
++</details>
+ <div class="card" id="kingMarketingCenterAccess"><div class="eyebrow">KING EUROPE · CAMPAGNE SOCIAL</div><h3>👑 KING MARKETING CENTER</h3><p>Apri il pannello campagne social (prototipo locale con esportazione JSON; le statistiche automatiche richiederanno un Worker dedicato).</p><a class="btn primary" href="./KING_MARKETING_CENTER.html?v=20261101fix" style="display:inline-block;padding:12px;text-decoration:none">📣 Apri KING MARKETING CENTER</a></div>
+ <div class="card" id="kingMarketingTests">
+  <div class="eyebrow">KING WELLBEING · PERCORSO PUBBLICO</div>
+@@ -1444,6 +1453,13 @@
+ }
+ 
+ showPage(currentPage);
++// Apertura da URL diretto: il pannello RIORDINO è già esistente e rimane unico.
++if(currentPage==='centro' && params.get('focus')==='riordino'){
++ window.addEventListener('load',()=>{
++  const target=document.getElementById('kingReorderCard');
++  if(target)target.scrollIntoView({block:'start'});
++ },{once:true});
++}
+ // Unico ritorno Home per i comandi del documento principale.
+ function kingGoHome(event){
+  if(event){event.preventDefault();event.stopPropagation();}
+@@ -1469,6 +1485,12 @@
+   if(product&&$("oProduct"))$("oProduct").value=product;
+  }
+  window.scrollTo(0,0);
++ if(page==='centro' && target.searchParams.get('focus')==='riordino'){
++  requestAnimationFrame(()=>{
++   const panel=document.getElementById('kingReorderCard');
++   if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
++  });
++ }
+  return true;
+ }
+ document.addEventListener("click",function(event){
+@@ -3142,6 +3164,14 @@
+ 
+ $("totalAlerts").textContent=low.length;
+ $("totalOrders").textContent=db.orders.length;
++// Solo visualizzazione: gli stessi dati del Riordino intelligente.
++const reorderSummary=document.getElementById('kingHomeReorderCounts');
++if(reorderSummary){
++ const stockRows=Array.isArray(db.stock)?db.stock:[];
++ const empty=stockRows.filter(x=>Math.max(0,Number(x.qty)||0)===0).length;
++ const last=stockRows.filter(x=>Math.max(0,Number(x.qty)||0)===1).length;
++ reorderSummary.textContent=`🔴 ${empty} esauriti · 🟡 ${last} con 1 pezzo · Apri la lista`;
++}
+ kingEbaySummaryRender();
+ 
+ const knownPoints=displayAccounts.filter(x=>
