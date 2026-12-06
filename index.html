@@ -486,13 +486,26 @@ body.cloud-ready #cloudGate{display:none}
 .king-ebay-order-line{display:flex;align-items:center;gap:9px;min-width:0;padding:7px 8px;background:#eef6fb;border:1px solid #d5e6ef;border-radius:11px;color:#245f80;text-decoration:none;box-sizing:border-box}
 .king-ebay-order-line:hover{background:#e7f2fa;border-color:#96bfd6}
 .king-ebay-order-line:focus-visible{outline:3px solid #2b81aa;outline-offset:2px}
-.king-ebay-order-thumb{display:grid;place-items:center;flex:0 0 44px;width:44px;height:48px;border:1px solid #d4e4ee;border-radius:9px;background:white;overflow:hidden}
-.king-ebay-order-thumb img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:8px}
+.king-ebay-order-thumb{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:48px;min-width:44px;min-height:48px;max-width:44px;max-height:48px;box-sizing:border-box;border:1px solid #d4e4ee;border-radius:9px;background:white;overflow:hidden}
+.king-ebay-order-thumb>img{position:absolute!important;inset:3px!important;display:block;width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;max-width:calc(100% - 6px)!important;max-height:calc(100% - 6px)!important;min-width:0!important;min-height:0!important;object-fit:contain!important;object-position:center!important;border-radius:7px;box-sizing:border-box}
 .king-ebay-order-body{min-width:0;flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .king-ebay-order-title{min-width:0;font-size:12px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
 .king-ebay-order-line-qty{flex:0 0 auto;white-space:nowrap;background:#dcebf5;color:#226e93;border-radius:9px;padding:4px 7px;font-weight:850;font-size:11px}
 .king-ebay-order-empty{color:#607887}
-@media(max-width:360px){.king-ebay-order-line{gap:7px;padding:6px}.king-ebay-order-title{font-size:11px}.king-ebay-order-thumb{width:40px;height:44px;flex-basis:40px}.king-ebay-order-line-qty{font-size:10px;padding:4px 6px}}
+.king-ebay-order{list-style:none!important;display:block}
+.king-ebay-order::marker{content:''}
+.king-ebay-order-client{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;line-height:1.35;color:#476679;margin:0 0 9px;min-width:0}
+.king-ebay-order-client strong{font-weight:750;color:#28566f;overflow-wrap:anywhere;min-width:0}
+.king-ebay-order-client a,.king-ebay-order-links a{color:#236e95;font-weight:800;text-decoration:none}
+.king-ebay-order-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;font-size:11px}
+.king-ebay-order-links a{display:inline-flex;align-items:center;gap:3px;border:1px solid #c9deeb;background:#e8f3fa;border-radius:8px;padding:5px 8px}
+.king-ebay-order-details{margin-top:8px;border-top:1px solid #e1edf3;padding-top:7px;font-size:11px;color:#567489}
+.king-ebay-order-details summary{cursor:pointer;list-style:auto;color:#2c6e91;font-weight:800;font-size:12px}
+.king-ebay-order-details dl{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);gap:4px 8px;margin:9px 0 2px;line-height:1.4}
+.king-ebay-order-details dt{font-weight:750;color:#516c7c}
+.king-ebay-order-details dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.king-ebay-order-links a:focus-visible,.king-ebay-order-details summary:focus-visible{outline:2px solid #358ab5;outline-offset:2px}
+@media(max-width:360px){.king-ebay-order-line{gap:7px;padding:6px}.king-ebay-order-title{font-size:11px}.king-ebay-order-thumb{width:40px;height:44px;min-width:40px;min-height:44px;max-width:40px;max-height:44px;flex-basis:40px}.king-ebay-order-line-qty{font-size:10px;padding:4px 6px}}
 @media (max-width:470px){
  .king-ebay-card{padding:10px 4px}.king-ebay-card .king-ebay-name{font-size:11px}.king-ebay-card .king-ebay-num{font-size:24px}
  .king-ebay-card .king-ebay-pieces{font-size:11px}.king-ebay-two{grid-template-columns:1fr}
@@ -503,18 +516,19 @@ body.cloud-ready #cloudGate{display:none}
 /* Miniature SOLO in Account eBay > Prodotti più venduti. La classifica non cambia. */
 .king-ebay-products{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:7px}
 .king-ebay-product{min-width:0;margin:0!important}
-.king-ebay-product-row{display:flex;align-items:center;gap:10px;min-width:0;min-height:62px;padding:7px 9px;background:#f1f7fb;border:1px solid #d5e5ee;border-radius:12px;color:#245f80;text-decoration:none;box-sizing:border-box}
+.king-ebay-product-row{display:flex;align-items:center;gap:10px;min-width:0;min-height:69px;padding:7px 9px;background:#f1f7fb;border:1px solid #d5e5ee;border-radius:12px;color:#245f80;text-decoration:none;box-sizing:border-box}
 a.king-ebay-product-row:hover{background:#e8f3fa;border-color:#96bfd6}
 a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2px}
-.king-ebay-product-photo{position:relative;display:grid;place-items:center;flex:0 0 49px;width:49px;height:53px;border:1px solid #d4e4ee;border-radius:9px;background:white;overflow:visible}
-.king-ebay-product-photo img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;border-radius:8px}
-.king-ebay-product-placeholder{display:grid;place-items:center;width:100%;height:100%;border-radius:8px;color:#879fae;font-size:21px}
+.king-ebay-product-photo{position:relative;display:block;flex:0 0 49px;width:49px;height:53px;min-width:49px;min-height:53px;max-width:49px;max-height:53px;box-sizing:border-box;border:1px solid #d4e4ee;border-radius:9px;background:#fff;overflow:visible;isolation:isolate}
+/* L'immagine e' fuori dal flusso: qualunque proporzione rimane nel suo riquadro. La corona puo' sporgere. */
+.king-ebay-product-photo>img{position:absolute!important;inset:3px!important;display:block;width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;max-width:calc(100% - 6px)!important;max-height:calc(100% - 6px)!important;min-width:0!important;min-height:0!important;object-fit:contain!important;object-position:center!important;border-radius:7px;box-sizing:border-box}
+.king-ebay-product-placeholder{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;border-radius:8px;color:#879fae;font-size:21px}
 .king-ebay-product-placeholder[hidden],.king-ebay-product-photo img[hidden]{display:none!important}
-.king-ebay-product .king-ebay-product-crown{position:absolute;top:-8px;right:-7px;font-size:16px;line-height:1;background:#fff9e7;border-radius:7px;padding:2px}
+.king-ebay-product .king-ebay-product-crown{position:absolute;z-index:2;top:-8px;right:-7px;font-size:16px;line-height:1;background:#fff9e7;border-radius:7px;padding:2px}
 .king-ebay-product-title{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.35;font-size:12px;font-weight:750}
 .king-ebay-product-qty{flex:0 0 auto;white-space:nowrap;align-self:center;background:#dcebf5;color:#226e93;border-radius:9px;padding:5px 7px;font-weight:850;font-size:12px}
 .king-ebay-product-unlinked .king-ebay-product-title{color:#607887}
-@media(max-width:360px){.king-ebay-product-row{gap:7px;padding:6px}.king-ebay-product-title{font-size:11px}.king-ebay-product-photo{width:43px;height:48px;flex-basis:43px}.king-ebay-product-qty{font-size:11px;padding:4px 5px}}
+@media(max-width:360px){.king-ebay-product-row{gap:7px;padding:6px;min-height:62px}.king-ebay-product-title{font-size:11px}.king-ebay-product-photo{width:43px;height:48px;min-width:43px;min-height:48px;max-width:43px;max-height:48px;flex-basis:43px}.king-ebay-product-qty{font-size:11px;padding:4px 5px}}
 </style>
 
 <style id="king-inline-qty-style">
@@ -3288,7 +3302,7 @@ function kingEbayAggregate(){
   }
   group.units+=pieces;
   const date=kingEbayDate(o);
-  group.recent.push({date:date.label,ts:date.ts,lines,pieces});
+  group.recent.push({date:date.label,ts:date.ts,lines,pieces,source:o});
  }
  for(const name of names)groups[name].recent.sort((a,b)=>b.ts-a.ts);
  return groups;
@@ -3321,9 +3335,37 @@ function kingEbayRecentOrderLineMarkup(line){
  const content=`<span class="king-ebay-order-thumb">${picture}</span><span class="king-ebay-order-body"><span class="king-ebay-order-title">${esc(line.name)}${ref.url?' ↗':''}</span><span class="king-ebay-order-line-qty">${Number(line.qty)||0} pz</span></span>`;
  return ref.url?`<a class="king-ebay-order-line" href="${esc(ref.url)}" aria-label="Apri la scheda prodotto di ${esc(line.name)}: ${Number(line.qty)||0} pezzi">${content}</a>`:`<div class="king-ebay-order-line king-ebay-order-empty">${content}</div>`;
 }
+/* Solo presentazione: il nominativo viene letto dai dati dell'ordine, senza modificarli. */
+function kingEbayClientOf(order){
+ const explicit=[order.customerName,order.buyerName,order.fullName].find(x=>typeof x==='string'&&x.trim());
+ let buyer=explicit?explicit.trim():String(order.ref||'');
+ buyer=buyer.replace(/(?:\+\s?39|0039)(?:[\s.\/-]*\d){8,12}/g,' ')
+   .replace(/\b(?:telefono|tel|phone)\b[\s:]*/ig,' ')
+   .split(/\b(?:via|viale|piazza|piazzale|corso|strada|vicolo|largo|contrada|regione|localit[aà]|loc\.|frazione|v\.le|v\.)\b/i)[0]
+   .replace(/\s+/g,' ').replace(/[.,;:–-]+$/,'').trim();
+ if(!/[a-zÀ-ÿ]/i.test(buyer)||buyer.length>75)buyer='Cliente da verificare';
+ const explicitPhone=[order.customerPhone,order.buyerPhone,order.phone,order.telephone].find(x=>typeof x==='string'&&x.trim());
+ const phoneMatch=String(order.ref||'').match(/(?:\+\s?39|0039)(?:[\s.\/-]*\d){8,12}|\b(?:3\d{2}|0\d{2,4})(?:[\s.\/-]*\d){6,9}\b/);
+ const phone=String(explicitPhone||phoneMatch?.[0]||'').trim();
+ const lookup=phone||((buyer!=='Cliente da verificare'&&buyer.split(/\s+/).length>=2)?buyer:'');
+ return {buyer,phone,lookup};
+}
 function kingEbayRecentOrderMarkup(order){
- const lines=(Array.isArray(order.lines)?order.lines:[]).filter(x=>x&&x.name);
- return `<li class="king-ebay-order"><div class="king-ebay-order-head"><span class="king-ebay-order-date">${esc(order.date||'Data da verificare')}</span><span class="king-ebay-order-pieces">${Number(order.pieces)||0} pz</span></div><div class="king-ebay-order-lines">${lines.length?lines.map(kingEbayRecentOrderLineMarkup).join(''):'<div class="king-ebay-order-line king-ebay-order-empty"><span class="king-ebay-order-title">Nessuna riga disponibile</span></div>'}</div></li>`;
+ const lines=(Array.isArray(order.lines)?order.lines:[]).filter(x=>x&&x.name),src=order.source||{};
+ const person=kingEbayClientOf(src);
+ const clientLink=person.lookup?'./clienti.html?cliente='+encodeURIComponent(person.lookup):'./clienti.html';
+ const seller=String(src.platform||src.accountName||src.sellerAccount||src.account||'eBay');
+ const fields=[
+  ['Riferimento / indirizzo',src.ref],
+  ['Account',seller],
+  ['Paese',src.country],
+  ['Gestione',src.fulfilment==='stock'?'Da magazzino':src.fulfilment],
+  ['Scorte',src.stockDeducted===true?'Scaricate':src.stockDeducted===false?'Non scaricate':null],
+  ['Stato',src.done===true?'Contrassegnato come completato':src.done===false?'Non contrassegnato come completato':null],
+  ['ID ordine',src.id]
+ ].filter(([label,value])=>value!==null&&value!==undefined&&value!=='');
+ const detailsMarkup=fields.map(([label,value])=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('');
+ return `<li class="king-ebay-order"><div class="king-ebay-order-head"><span class="king-ebay-order-date">${esc(order.date||'Data da verificare')} · ${esc(seller)}</span><span class="king-ebay-order-pieces">${Number(order.pieces)||0} pz</span></div><div class="king-ebay-order-client">👤 <strong>${esc(person.buyer)}</strong>${person.phone?`<span>· ${esc(person.phone)}</span>`:''}</div><div class="king-ebay-order-lines">${lines.length?lines.map(kingEbayRecentOrderLineMarkup).join(''):'<div class="king-ebay-order-line king-ebay-order-empty"><span class="king-ebay-order-title">Nessuna riga disponibile</span></div>'}</div><div class="king-ebay-order-links"><a href="${esc(clientLink)}">👤 Cliente · Rubrica ↗</a></div><details class="king-ebay-order-details"><summary>Dettagli completi dell'ordine</summary><dl>${detailsMarkup}</dl></details></li>`;
 }
 function kingEbaySummaryRender(){
  const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
