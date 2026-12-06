@@ -1,0 +1,94 @@
+--- index.html-prima
++++ index.html-dopo
+@@ -529,6 +529,21 @@
+ .king-sales-quantity{white-space:nowrap;flex-shrink:0}
+ .king-sales-visual-note{display:block;margin-top:3px;color:#69869a;font-size:11px}
+ @media(max-width:390px){.king-sales-product-head{gap:9px}.king-sales-picture-link,.king-sales-picture-static{width:58px;height:68px;flex-basis:58px}.king-sales-name{font-size:12px}}
++</style>
++
++<style id="king-product-sales-metrics-2026">
++/* Solo scheda Prodotti: riepilogo vendite derivato dallo storico, nessun salvataggio. */
++#productList .king-prod-sales{margin:8px 0 12px;padding:10px 12px;border:1px solid #d4e5ef;background:#f1f8fc;border-radius:13px;color:#294a60}
++#productList .king-prod-sales-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.35}
++#productList .king-prod-sales-title{font-size:12px;font-weight:800;color:#31779a}
++#productList .king-prod-sales-stat{font-size:12px;white-space:nowrap;border-radius:8px;padding:4px 7px;background:#e0edf5}
++#productList .king-prod-sales-stat b{color:#176083}
++#productList .king-prod-sales-date{display:block;color:#6b8190;font-size:11px;margin-top:5px}
++#productList .king-prod-sales details{margin-top:7px}
++#productList .king-prod-sales summary{font-size:12px;font-weight:750;color:#206c91;cursor:pointer}
++#productList .king-prod-sales li{margin:6px 0;font-size:12px;color:#587186;overflow-wrap:anywhere}
++#productList .king-prod-sales ul{padding-left:17px;margin:6px 0 0}
++@media(max-width:600px){#productList .king-prod-sales{padding:9px 10px}}
+ </style>
+ </head>
+ <body>
+@@ -3192,6 +3207,58 @@
+  details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul>${top.length?top.map(x=>`<li>${esc(x.name)} · <b>${x.qty} pz</b></li>`).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul>${recent.length?recent.map(o=>`<li><b>${esc(o.date)}</b> · ${esc(o.lines.map(x=>x.name+' × '+(x.qty||'?')).join('; '))}</li>`).join(''):'<li>Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small" href="./ordine-rapido.html#historySection">📋 Apri ordini registrati →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
+ }
+ 
++
++/* KING Product Sales v1 - sola lettura, stesso archivio db.orders usato dal BEST SELLER. */
++function kingProductSalesIndex(){
++ const result=new Map();const products=Array.isArray(db.products)?db.products:[],stock=Array.isArray(db.stock)?db.stock:[];
++ const normal=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
++ const sku=v=>String(v?.catalogSku||v?.sku||v?.productSku||'').trim().toLowerCase();
++ const pById=new Map(products.map(p=>[String(p.id),p]));const pByName=new Map(products.map(p=>[normal(p.name),p]));
++ const pBySku=new Map(products.filter(p=>sku(p)).map(p=>[sku(p),p]));
++ const stById=new Map(stock.map(s=>[String(s.id),s]));
++ const tsOf=o=>{
++  const raw=o.orderDate||o.saleDate||o.date||o.createdAt||o.created_at||'';
++  if(typeof raw==='number')return raw<1e11?raw*1000:raw;
++  const m=String(raw).match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
++  if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
++  const t=Date.parse(String(raw));return Number.isFinite(t)?t:0;
++ };
++ (db.orders||[]).forEach((o,orderIndex)=>{
++  if(!o||typeof o!=='object')return;
++  const lines=Array.isArray(o.items)&&o.items.length?o.items:[o];
++  lines.forEach(line=>{
++   if(!line||typeof line!=='object')return;
++   const rawQty=line.qty??line.quantity??line.units??(lines.length===1?o.qty??o.quantity??o.units:null);
++   const count=Number(typeof rawQty==='string'?rawQty.trim().replace(',','.'):rawQty);
++   if(!(Number.isFinite(count)&&count>0))return;
++   const stockId=line.stockId??line.stockItemId??line.product??(lines.length===1?o.product:null);
++   const st=stockId!=null?stById.get(String(stockId)):null;
++   const directId=line.catalogProductId??line.productId??(lines.length===1?o.catalogProductId:null);
++   const itemSku=String(line.catalogSku||line.sku||sku(st)||(lines.length===1?o.catalogSku:'')||'').trim().toLowerCase();
++   const itemName=normal(line.productName||line.name||line.title||st?.name||o.productName||'');
++   const p=(directId!=null?pById.get(String(directId)):null)||pBySku.get(itemSku)||pBySku.get(sku(st))||pByName.get(normal(st?.name))||pByName.get(itemName);
++   if(!p)return;
++   const key=String(p.id);let x=result.get(key);
++   if(!x){x={units:0,lines:0,orderIds:new Set(),latest:0,recent:[],channels:new Map()};result.set(key,x);}
++   x.units+=count;x.lines++;x.orderIds.add(String(o.id??orderIndex));
++   const t=tsOf(o);x.latest=Math.max(x.latest,t);
++   const platform=String(o.platform||'Canale non indicato');x.channels.set(platform,(x.channels.get(platform)||0)+count);
++   x.recent.push({ts:t,qty:count,platform});
++  });
++ });
++ return result;
++}
++function kingProductSalesMarkup(p,salesIndex){
++ const data=salesIndex.get(String(p.id));const units=data?.units||0,orders=data?.orderIds.size||0;
++ const prettyDate=data?.latest?new Date(data.latest).toLocaleDateString('it-IT'):'—';
++ const tags=`<span class="king-prod-sales-stat"><b>${units}</b> ${units===1?'pezzo venduto':'pezzi venduti'}</span><span class="king-prod-sales-stat"><b>${orders}</b> ${orders===1?'ordine':'ordini'}</span>`;
++ const latest=data?.latest?`<span class="king-prod-sales-date">Ultima vendita registrata: ${esc(prettyDate)}</span>`:'';
++ if(!units)return `<div class="king-prod-sales"><div class="king-prod-sales-head"><span class="king-prod-sales-title">📈 Vendite registrate</span>${tags}</div><span class="king-prod-sales-date">Nessuna vendita trovata nello storico attuale.</span></div>`;
++ const byChannel=[...data.channels.entries()].sort((a,b)=>b[1]-a[1]).map(([channel,n])=>`<li>${esc(channel)} · ${n} pz</li>`).join('');
++ const recent=data.recent.slice().sort((a,b)=>b.ts-a.ts).slice(0,5).map(x=>`<li>${x.ts?esc(new Date(x.ts).toLocaleDateString('it-IT')):'Data da verificare'} · ${esc(x.platform)} · ${x.qty} pz</li>`).join('');
++ return `<div class="king-prod-sales"><div class="king-prod-sales-head"><span class="king-prod-sales-title">📈 Vendite registrate</span>${tags}</div>${latest}<details><summary>📋 Dettagli per account e ultime vendite</summary><div style="font-size:12px;font-weight:750;margin:8px 0 0">Venduti per canale</div><ul>${byChannel}</ul><div style="font-size:12px;font-weight:750;margin:8px 0 0">Ultime righe vendute</div><ul>${recent}</ul></details></div>`;
++}
++
+ function render(){
+ kingCommentPanelsInit();kingSectionElevatorsInit();kingCommentsRender();
+ kingRenderPurchaseTotals();
+@@ -3357,8 +3424,10 @@
+ }).join("")
+ :"<small>Nessun ordine.</small>";
+ 
++const kingSalesByProduct=kingProductSalesIndex();
+ $("productList").innerHTML=db.products.length
+ ?db.products.map(x=>`<div class="row" data-king-catalog-row="1" data-search="${esc((x.name+" "+kingSkuOf(x)).toLocaleLowerCase("it-IT"))}"><div class="row-main"><div class="king-stock-head">${kingProductThumb(x)}<strong>${esc(x.name)}</strong></div>${x.catalogSku?`<small>SKU ${esc(x.catalogSku)} · ${Math.max(0,Number(kingStockForProduct(x)?.qty)||0)} confezioni disponibili · € ${fmt(x.catalogPrice)} ${!kingStockForProduct(x)||Number(kingStockForProduct(x).qty)<=0?'<span class="tag bad">SCORTE ESAURITE</span>':''}</small>`:""}
++${kingProductSalesMarkup(x,kingSalesByProduct)}
+ ${kingProductActions(x)}
+ ${kingPurchasePriceMarkup(x)}
+ ${kingSalePriceMarkup(x)}

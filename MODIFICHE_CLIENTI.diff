@@ -1,0 +1,107 @@
+--- clienti.html-prima
++++ clienti.html-dopo
+@@ -3,6 +3,26 @@
+ 
+ /* KING Rubrica v2: sola presentazione, nessuna scrittura degli ordini. */
+ .client-lead{font-size:13px;color:#527087;margin:10px 0}.client-rank{display:inline-block;background:#e6eff6;color:#296789;border-radius:20px;padding:4px 9px;margin-right:8px;font-size:13px;font-weight:800}.client-rank.top{background:#fff0c5;color:#80570d}.client-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.client-metrics span{background:#f1f6fa;padding:7px 10px;border-radius:10px;font-size:13px;color:#3f6478}.client-metrics b{color:#215f80}.tag.volume{background:#fff0c5;color:#7e5411;margin-right:7px}.tag.repeat{background:#dff4e8;color:#236849;margin-right:7px}.tag.maybe{margin-right:7px}.client-progress{background:#e5eff5;height:7px;border-radius:10px;overflow:hidden;margin:12px 0}.client-progress>div{background:#6ea9ca;height:100%;border-radius:10px}.customer-products{font-size:13px;color:#537085;margin:8px 0}.customer-order{border-top:1px solid #e5eef5;padding:8px 0 2px}.customer-order p{margin:4px 0}.toolbar select{flex:1 1 165px;min-width:0}.toolbar input{flex:2 1 220px}.rank-sub{font-size:12px;color:#6b8190}
++
++/* KING Rubrica v3 · miniature leggere e collegamenti alle schede esistenti */
++.client-feature-title{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#627f93;font-weight:800;margin:15px 0 7px}
++.customer-product-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:9px;margin:6px 0 12px}
++.customer-product-line{display:flex;align-items:center;gap:10px;background:#f1f7fb;border:1px solid #dceaf2;border-radius:13px;padding:8px;min-width:0}
++.customer-product-link{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-decoration:none;color:#216b92}
++.customer-product-link:hover{text-decoration:underline}
++.customer-product-link:focus-visible{outline:2px solid #247aa6;outline-offset:3px;border-radius:8px}
++.customer-product-static{color:#344e62;display:flex;align-items:center;gap:10px;min-width:0;flex:1}
++.customer-product-image{width:45px;height:53px;object-fit:contain;flex:0 0 45px;background:#fff;border:1px solid #d3e2ec;border-radius:10px}
++.customer-product-noimage{display:grid;place-items:center;font-size:21px}
++.customer-product-name{font-size:13px;font-weight:750;line-height:1.35;overflow-wrap:anywhere;min-width:0}
++.customer-product-qty{flex:0 0 auto;background:#ddebf5;color:#226889;font-weight:800;border-radius:9px;padding:5px 7px;font-size:12px}
++.customer-product-line.history{background:#fff;border-color:#e4edf4;padding:6px;margin:7px 0}
++.customer-product-line.history .customer-product-image{width:34px;height:40px;flex-basis:34px}
++.customer-product-line.history .customer-product-name{font-size:12px}
++.customer-product-line.history .customer-product-qty{font-size:11px}
++.client-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
++.client-activity{color:#5d7789;font-size:12px;margin:8px 0}
++@media (max-width:560px){.card{padding:14px}.client-metrics{gap:6px}.client-metrics span{padding:6px 8px;font-size:12px}.customer-product-list{grid-template-columns:minmax(0,1fr)}}
+ </style></head><body><main>
+ <a class="link" href="./ordine-rapido.html#historySection">← Ordini registrati</a>
+ <h1>👥 Rubrica Clienti KING EUROPE</h1><p class="sub">Elenco generato dagli ordini già salvati nel BACKUP. Sola lettura: non registra nuove vendite, non cambia scorte o dati e non invia nominativi a GitHub.</p>
+@@ -15,7 +35,7 @@
+ 
+ (()=>{'use strict';
+ const KEY='king_europe_manager_EMERGENZA_2026_v1', $=id=>document.getElementById(id);
+-let customers=[],ordersCount=0,unitsCount=0;
++let customers=[],ordersCount=0,unitsCount=0,catalogProducts=[];
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+ function digits(v){let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0039'))d=d.slice(4);else if(d.startsWith('39')&&d.length>=11)d=d.slice(2);return d;}
+ function pickPhone(ref,o){const explicit=[o.customerPhone,o.buyerPhone,o.phone,o.telephone].filter(Boolean).map(digits).find(x=>x.length>=8&&x.length<=13);if(explicit)return explicit;const s=String(ref||'');const match=[...s.matchAll(/(?:\+\s?39|0039)(?:[\s.\/-]*\d){8,12}|\b(?:3\d{2}|0\d{2,4})(?:[\s.\/-]*\d){6,9}\b/g)];for(const m of match){const d=digits(m[0]);if(d.length>=8&&d.length<=13)return d;}return '';}
+@@ -25,11 +45,46 @@
+ function dateTs(o){const raw=o.saleDate||o.orderDate||o.createdAt||o.date||'';if(!raw)return 0;const dt=typeof raw==='number'?new Date(raw<1e11?raw*1000:raw):new Date(raw);return Number.isNaN(dt.getTime())?0:dt.getTime();}
+ function orderDate(o){const ts=dateTs(o);return ts?new Date(ts).toLocaleDateString('it-IT'):'Data non disponibile';}
+ function qty(line){const raw=line?.qty??line?.quantity??line?.units;if(raw==null||raw==='')return 0;const v=Number(typeof raw==='string'?raw.trim().replace(',','.'):raw);return Number.isFinite(v)&&v>0?v:0;}
+-function orderLines(o,stock){const array=Array.isArray(o.items)&&o.items.length?o.items:[o];return array.filter(x=>x&&typeof x==='object').map(x=>{const amount=qty(x)||(array.length===1?qty(o):0);const productId=x.stockId??x.stockItemId??x.product??o.product;const st=stock.find(s=>String(s.id)===String(productId));const name=String(x.productName||x.name||x.title||st?.name||o.productName||'Prodotto da verificare');return {name,qty:amount};});}
++/* Collega solo prodotti realmente individuati in catalogo o magazzino. */
++function productImage(record){
++ const value=String(record?.imageUrl||'').trim();
++ if(/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(value))return value;
++ try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch{return '';}
++}
++function productId(record){return String(record?.catalogSku||record?.sku||'').trim().toLowerCase();}
++function orderLines(o,stock){
++ const array=Array.isArray(o.items)&&o.items.length?o.items:[o];
++ return array.filter(x=>x&&typeof x==='object').map(x=>{
++  const amount=qty(x)||(array.length===1?qty(o):0);
++  const stockId=x.stockId??x.stockItemId??x.product??o.product;
++  const st=stock.find(s=>String(s.id)===String(stockId));
++  const lineName=String(x.productName||x.name||x.title||st?.name||o.productName||'Prodotto da verificare').trim();
++  const sku=String(x.catalogSku||x.sku||st?.catalogSku||st?.sku||(array.length===1?o.catalogSku:'')||'').trim().toLowerCase();
++  const pid=x.catalogProductId??x.productId??(array.length===1?o.catalogProductId:null);
++  const prod=catalogProducts.find(p=>pid!=null&&String(p.id)===String(pid))
++     ||catalogProducts.find(p=>sku&&productId(p)===sku)
++     ||catalogProducts.find(p=>norm(p.name)===norm(lineName))||null;
++  const itemName=prod?.name||st?.name||lineName;
++  const photo=productImage(prod)||productImage(st);
++  const url=prod?'./index.html?page=prodotti&find='+encodeURIComponent(prod.name):st?'./index.html?page=magazzino':'';
++  return {name:itemName,qty:amount,photo,url};
++ });
++}
++function appendProduct(parent,item,history){
++ const wrapper=document.createElement('div');wrapper.className='customer-product-line'+(history?' history':'');
++ const link=document.createElement(item.url?'a':'div');link.className=item.url?'customer-product-link':'customer-product-static';
++ if(item.url){link.href=item.url;link.title='Apri nel gestionale: '+item.name;}
++ const img=document.createElement(item.photo?'img':'span');img.className='customer-product-image'+(item.photo?'':' customer-product-noimage');
++ if(item.photo){img.src=item.photo;img.alt='Foto prodotto';img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{const f=document.createElement('span');f.className='customer-product-image customer-product-noimage';f.textContent='📦';img.replaceWith(f);});}
++ else {img.textContent='📦';img.setAttribute('aria-hidden','true');}
++ link.append(img);appendText(link,'span',item.name+(item.url?' ↗':''),'customer-product-name');
++ wrapper.append(link);appendText(wrapper,'span',item.qty+' pz','customer-product-qty');parent.append(wrapper);
++}
++
+ function appendText(parent,tag,text,klass){const e=document.createElement(tag);if(klass)e.className=klass;e.textContent=text;parent.append(e);return e;}
+ function reload(){try{const db=JSON.parse(localStorage.getItem(KEY)||'null');if(!db||!Array.isArray(db.orders)){customers=[];ordersCount=0;unitsCount=0;$('status').textContent='Nessun archivio locale trovato. Apri prima KING EUROPE BACKUP sullo stesso sito e nello stesso browser, poi aggiorna questa pagina.';render();return;}
+-const map=new Map(),stock=Array.isArray(db.stock)?db.stock:[];ordersCount=db.orders.length;unitsCount=0;
+-for(const o of db.orders){if(!o||typeof o!=='object')continue;const ident=identity(o),lines=orderLines(o,stock);let c=map.get(ident.key);if(!c){c={...ident,orders:[],units:0,names:new Set(),products:new Map(),lastTs:0};map.set(ident.key,c);}c.orders.push({record:o,lines});c.lastTs=Math.max(c.lastTs,dateTs(o));if(ident.name)c.names.add(ident.name);const sum=lines.reduce((s,x)=>s+x.qty,0);c.units+=sum;unitsCount+=sum;for(const x of lines){if(x.qty<=0)continue;const key=norm(x.name);const item=c.products.get(key)||{name:x.name,qty:0};item.qty+=x.qty;c.products.set(key,item);}}
++const map=new Map(),stock=Array.isArray(db.stock)?db.stock:[];catalogProducts=Array.isArray(db.products)?db.products:[];ordersCount=db.orders.length;unitsCount=0;
++for(const o of db.orders){if(!o||typeof o!=='object')continue;const ident=identity(o),lines=orderLines(o,stock);let c=map.get(ident.key);if(!c){c={...ident,orders:[],units:0,names:new Set(),products:new Map(),lastTs:0};map.set(ident.key,c);}c.orders.push({record:o,lines});c.lastTs=Math.max(c.lastTs,dateTs(o));if(ident.name)c.names.add(ident.name);const sum=lines.reduce((s,x)=>s+x.qty,0);c.units+=sum;unitsCount+=sum;for(const x of lines){if(x.qty<=0)continue;const key=norm(x.name);const item=c.products.get(key)||{name:x.name,qty:0,photo:x.photo||'',url:x.url||''};item.qty+=x.qty;if(!item.photo&&x.photo)item.photo=x.photo;if(!item.url&&x.url)item.url=x.url;c.products.set(key,item);}}
+ customers=[...map.values()].map(c=>({...c,ambiguous:c.name==='Nominativo da verificare'||(!c.phone&&c.orders.length>1)}));
+ $('status').textContent='✓ Elenco aggiornato dagli ordini locali. Nessuna vendita, scorta o scheda modificata.';render();}catch(e){$('status').textContent='Impossibile leggere l’archivio: '+e.message;}}
+ function render(){const q=norm($('search').value),digitsQ=q.replace(/\D/g,''),f=$('filter').value,sort=$('sort').value;
+@@ -38,15 +93,15 @@
+ const levels=[...new Set(customers.map(c=>c.units))].sort((a,b)=>b-a),maxUnits=Math.max(1,...customers.map(c=>c.units));
+ $('countClients').textContent=customers.length;$('countOrders').textContent=ordersCount;$('countRepeat').textContent=customers.filter(c=>c.orders.length>=2&&!c.ambiguous).length;$('countUnits').textContent=unitsCount;
+ const root=$('list');root.replaceChildren();if(!arr.length){appendText(root,'p','Nessun cliente corrispondente.','empty');return;}
+-for(const c of arr){const box=document.createElement('article');box.className='card';const head=document.createElement('div');const rank=levels.indexOf(c.units)+1;appendText(head,'span',rank+'°','client-rank'+(rank===1?' top':''));appendText(head,'strong',c.name);box.append(head);
++for(const c of arr){const box=document.createElement('article');box.className='card';const head=document.createElement('div');head.className='client-head';const rank=levels.indexOf(c.units)+1;appendText(head,'span',rank+'°','client-rank'+(rank===1?' top':''));appendText(head,'strong',c.name);box.append(head);
+ const metrics=document.createElement('div');metrics.className='client-metrics';appendText(metrics,'span',c.units+' '+(c.units===1?'pezzo acquistato':'pezzi acquistati'));appendText(metrics,'span',c.orders.length+' '+(c.orders.length===1?'ordine':'ordini'));appendText(metrics,'span',c.products.size+' '+(c.products.size===1?'prodotto diverso':'prodotti diversi'));box.append(metrics);
+ const progress=document.createElement('div');progress.className='client-progress';const bar=document.createElement('div');bar.style.width=(100*c.units/maxUnits).toFixed(2)+'%';progress.append(bar);box.append(progress);
+ if(c.units>=5)appendText(box,'span','🏆 Acquisti consistenti · 5+ pezzi','tag volume');if(c.orders.length>=2&&!c.ambiguous)appendText(box,'span','★ Cliente abituale','tag repeat');else if(c.ambiguous)appendText(box,'span','⚠ Identità da verificare','tag maybe');else if(c.units<5)appendText(box,'span','Cliente','tag');
+ const phone=document.createElement('div');phone.className='phone';if(c.phone){const a=document.createElement('a');a.textContent=formatPhone(c.phone);a.href='tel:'+(c.phone.startsWith('0')?'':'+39')+c.phone;phone.append('📱 ',a);}else phone.textContent='📱 Numero non disponibile';box.append(phone);
+-const prods=[...c.products.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it')).slice(0,3);if(prods.length)appendText(box,'p','Più acquistati: '+prods.map(x=>x.name+' × '+x.qty).join(' · '),'customer-products');
++const prods=[...c.products.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it'));if(prods.length){appendText(box,'div','🛍️ Prodotti acquistati','client-feature-title');const grid=document.createElement('div');grid.className='customer-product-list';for(const p of prods)appendProduct(grid,p,false);box.append(grid);}
+ if(c.lastTs)appendText(box,'p','Ultimo acquisto: '+new Date(c.lastTs).toLocaleDateString('it-IT'),'rank-sub');
+ const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Visualizza storico acquisti';details.append(summary);
+-for(const item of [...c.orders].sort((a,b)=>dateTs(b.record)-dateTs(a.record))){const block=document.createElement('div');block.className='customer-order';appendText(block,'b',orderDate(item.record)+' · '+(item.record.platform||'Canale da verificare'),'meta');for(const line of item.lines)appendText(block,'p',line.qty+' × '+line.name,'meta');details.append(block);}box.append(details);root.append(box);}
++for(const item of [...c.orders].sort((a,b)=>dateTs(b.record)-dateTs(a.record))){const block=document.createElement('div');block.className='customer-order';appendText(block,'b',orderDate(item.record)+' · '+(item.record.platform||'Canale da verificare'),'meta');for(const line of item.lines)appendProduct(block,line,true);details.append(block);}box.append(details);root.append(box);}
+ }
+ $('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('sort').addEventListener('change',render);$('refresh').addEventListener('click',reload);window.addEventListener('storage',e=>{if(e.key===KEY)reload()});reload();
+ })();
