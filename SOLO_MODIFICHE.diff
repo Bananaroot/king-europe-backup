@@ -1,0 +1,117 @@
+--- index.html su GitHub SHA 9673a84
++++ index.html KING UI compatta
+@@ -544,6 +544,62 @@
+ #productList .king-prod-sales li{margin:6px 0;font-size:12px;color:#587186;overflow-wrap:anywhere}
+ #productList .king-prod-sales ul{padding-left:17px;margin:6px 0 0}
+ @media(max-width:600px){#productList .king-prod-sales{padding:9px 10px}}
++</style>
++
++<style id="king-product-ui-compact-20261206">
++/* KING EUROPE · Solo presentazione schede nella pagina Prodotti.
++   Nessuna modifica a salvataggi, ricerca, scorte o ordini. */
++#productList {display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
++#productList .king-product-card{
++ display:block;min-width:0;background:#fff;border:1px solid #cbdce7;border-radius:17px;
++ padding:14px 14px 13px;margin:0;box-shadow:0 3px 12px rgba(37,76,108,.05);
++}
++#productList .king-prod-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
++#productList .king-stock-head{flex:1;align-items:flex-start;gap:10px;min-width:0}
++#productList .king-stock-thumb{width:53px;height:60px;flex:0 0 53px;border-radius:10px;object-fit:contain;background:#fff}
++#productList .king-stock-head strong{font-size:14px;line-height:1.28;overflow-wrap:anywhere;letter-spacing:-.1px}
++#productList .king-prod-head-actions{display:flex;align-items:start;gap:5px;flex-shrink:0}
++#productList .king-prod-head-actions .mini-edit{border:1px solid #bed3e1;border-radius:10px;background:#f1f6fa;color:#316888;font-size:12px;padding:8px 7px;line-height:1.1;min-height:37px;white-space:nowrap}
++#productList .king-prod-head-actions [data-delete]{border-radius:10px;min-height:37px;min-width:32px;padding:7px 8px}
++#productList .king-prod-meta{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:9px 0 0;color:#627f93;font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums}
++#productList .king-prod-meta span{white-space:normal}
++#productList .king-prod-sales{margin:5px 0 2px;padding:0;border:0;background:transparent;border-radius:0;color:#496b82;font-size:11px}
++#productList .king-prod-sales-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
++#productList .king-prod-sales-head strong{display:inline;font-size:11px;font-weight:750;color:#436b87}
++#productList .king-prod-sales details{margin:0;display:inline-block}
++#productList .king-prod-sales summary{font-size:11px;font-weight:650;color:#236e97;text-decoration:underline;text-underline-offset:2px;list-style:revert;cursor:pointer}
++#productList .king-prod-sales details[open]{display:block;background:#f3f8fc;border:1px solid #d6e5ee;border-radius:10px;padding:8px;margin-top:6px}
++#productList .king-prod-sales .king-prod-sales-date{font-size:11px;margin:5px 0}
++#productList .king-prod-status{margin:7px 0 9px}
++#productList .king-prod-status .tag{font-size:10px;padding:5px 9px}
++#productList .king-product-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0 8px}
++#productList .king-product-actions .btn{display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 5px;font-size:11.5px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
++#productList .king-prod-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:5px 0 10px;align-items:start}
++#productList .king-prod-prices>details{display:block;width:100%;margin:0 !important;min-width:0;text-align:center !important}
++#productList .king-prod-prices>details>summary{display:flex !important;align-items:center;justify-content:center;white-space:normal !important;overflow-wrap:anywhere;line-height:1.25;min-height:58px;width:100%;padding:8px 5px !important;font-size:11px !important;box-shadow:0 2px 0 #cbdde8 !important;list-style:none !important}
++#productList .king-prod-prices>details>summary::-webkit-details-marker{display:none}
++#productList .king-prod-prices>details>div{max-width:100%;overflow-wrap:anywhere}
++#productList .king-prod-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;border-top:1px solid #e8eef3;padding-top:10px}
++#productList .king-catalog-qty{display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:6px;margin:0;min-width:0}
++#productList .king-catalog-qty>small{font-size:11px;color:#627d91;margin:0}
++#productList .king-inline-qty{gap:4px!important;flex-wrap:nowrap;max-width:100%}
++#productList .king-inline-qty .btn{min-width:30px!important;padding:4px 7px!important}
++#productList .king-linked-suppliers{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;min-width:0}
++#productList .king-linked-pill{display:block;max-width:100%;padding:7px 8px;text-align:center;border-radius:9px;font-size:11px;overflow-wrap:anywhere}
++#productList .king-prod-bottom:not(:has(.king-linked-suppliers)){grid-template-columns:1fr}
++#productList .king-prod-price-details-note{color:#698091;font-size:11px}
++@media (min-width:760px){#productList{grid-template-columns:repeat(2,minmax(0,1fr))}}
++@media (max-width:380px){
++ #productList .king-product-card{padding:11px 10px}
++ #productList .king-stock-thumb{width:44px;height:54px;flex-basis:44px}
++ #productList .king-stock-head{gap:7px}
++ #productList .king-stock-head strong{font-size:12px}
++ #productList .king-prod-head-actions .mini-edit{font-size:11px;padding:7px 5px}
++ #productList .king-prod-head-actions [data-delete]{padding:6px}
++ #productList .king-prod-prices>details>summary{font-size:10px !important}
++ #productList .king-prod-bottom{gap:6px}
++}
++@media (prefers-reduced-motion:reduce){#productList .king-product-card{scroll-behavior:auto}}
+ </style>
+ </head>
+ <body>
+@@ -3249,14 +3305,14 @@
+  return result;
+ }
+ function kingProductSalesMarkup(p,salesIndex){
++ // Stessa statistica esistente; cambia soltanto la visualizzazione in linea.
+  const data=salesIndex.get(String(p.id));const units=data?.units||0,orders=data?.orderIds.size||0;
+  const prettyDate=data?.latest?new Date(data.latest).toLocaleDateString('it-IT'):'—';
+- const tags=`<span class="king-prod-sales-stat"><b>${units}</b> ${units===1?'pezzo venduto':'pezzi venduti'}</span><span class="king-prod-sales-stat"><b>${orders}</b> ${orders===1?'ordine':'ordini'}</span>`;
+- const latest=data?.latest?`<span class="king-prod-sales-date">Ultima vendita registrata: ${esc(prettyDate)}</span>`:'';
+- if(!units)return `<div class="king-prod-sales"><div class="king-prod-sales-head"><span class="king-prod-sales-title">📈 Vendite registrate</span>${tags}</div><span class="king-prod-sales-date">Nessuna vendita trovata nello storico attuale.</span></div>`;
++ const label=`📊 Venduto: <strong>${units} ${units===1?'pezzo':'pezzi'} · ${orders} ${orders===1?'ordine':'ordini'}</strong>`;
++ if(!units)return `<div class="king-prod-sales"><div class="king-prod-sales-head">${label}</div></div>`;
+  const byChannel=[...data.channels.entries()].sort((a,b)=>b[1]-a[1]).map(([channel,n])=>`<li>${esc(channel)} · ${n} pz</li>`).join('');
+  const recent=data.recent.slice().sort((a,b)=>b.ts-a.ts).slice(0,5).map(x=>`<li>${x.ts?esc(new Date(x.ts).toLocaleDateString('it-IT')):'Data da verificare'} · ${esc(x.platform)} · ${x.qty} pz</li>`).join('');
+- return `<div class="king-prod-sales"><div class="king-prod-sales-head"><span class="king-prod-sales-title">📈 Vendite registrate</span>${tags}</div>${latest}<details><summary>📋 Dettagli per account e ultime vendite</summary><div style="font-size:12px;font-weight:750;margin:8px 0 0">Venduti per canale</div><ul>${byChannel}</ul><div style="font-size:12px;font-weight:750;margin:8px 0 0">Ultime righe vendute</div><ul>${recent}</ul></details></div>`;
++ return `<div class="king-prod-sales"><div class="king-prod-sales-head">${label}<details><summary>Dettagli vendite</summary><span class="king-prod-sales-date">Ultima vendita: ${esc(prettyDate)}</span><div style="font-size:11px;font-weight:750;margin:7px 0 0">Per account</div><ul>${byChannel}</ul><div style="font-size:11px;font-weight:750;margin:7px 0 0">Ultime vendite</div><ul>${recent}</ul></details></div></div>`;
+ }
+ 
+ function render(){
+@@ -3426,14 +3482,24 @@
+ 
+ const kingSalesByProduct=kingProductSalesIndex();
+ $("productList").innerHTML=db.products.length
+-?db.products.map(x=>`<div class="row" data-king-catalog-row="1" data-search="${esc((x.name+" "+kingSkuOf(x)).toLocaleLowerCase("it-IT"))}"><div class="row-main"><div class="king-stock-head">${kingProductThumb(x)}<strong>${esc(x.name)}</strong></div>${x.catalogSku?`<small>SKU ${esc(x.catalogSku)} · ${Math.max(0,Number(kingStockForProduct(x)?.qty)||0)} confezioni disponibili · € ${fmt(x.catalogPrice)} ${!kingStockForProduct(x)||Number(kingStockForProduct(x).qty)<=0?'<span class="tag bad">SCORTE ESAURITE</span>':''}</small>`:""}
+-${kingProductSalesMarkup(x,kingSalesByProduct)}
+-${kingProductActions(x)}
+-${kingPurchasePriceMarkup(x)}
+-${kingSalePriceMarkup(x)}
+-<div class="king-catalog-qty"><small>📦 Magazzino</small> ${kingInlineQty(kingStockForProduct(x))}</div>
+-${kingLinksMarkup(x,"prodotti")}
+-</div><button class="mini-edit" data-edit-product-full="${esc(x.id)}" title="Modifica prodotto">✏️ Modifica</button>${delButton("products",x)}</div>`).join("")
++?db.products.map(x=>{
++ const st=kingStockForProduct(x);
++ const q=Math.max(0,Number(st?.qty)||0);
++ const sku=kingSkuOf(x);
++ const hasPrice=x.catalogPrice!==null&&x.catalogPrice!==undefined&&x.catalogPrice!==''&&Number.isFinite(Number(x.catalogPrice));
++ return `<div class="row king-product-card" data-king-catalog-row="1" data-search="${esc((x.name+" "+sku).toLocaleLowerCase("it-IT"))}">
++  <div class="king-prod-head">
++   <div class="king-stock-head">${kingProductThumb(x)}<strong>${esc(x.name)}</strong></div>
++   <div class="king-prod-head-actions"><button class="mini-edit" data-edit-product-full="${esc(x.id)}" title="Modifica prodotto">✏️ Modifica</button>${delButton("products",x)}</div>
++  </div>
++  <div class="king-prod-meta"><span>🏷️ SKU ${esc(sku||'—')}</span><span>📦 ${q} ${q===1?'confezione disponibile':'confezioni disponibili'}</span>${hasPrice?`<span>💶 € ${fmt(x.catalogPrice)}</span>`:''}</div>
++  ${kingProductSalesMarkup(x,kingSalesByProduct)}
++  ${!st||q<=0?'<div class="king-prod-status"><span class="tag bad">SCORTE ESAURITE</span></div>':''}
++  ${kingProductActions(x)}
++  <div class="king-prod-prices">${kingPurchasePriceMarkup(x)}${kingSalePriceMarkup(x)}</div>
++  <div class="king-prod-bottom"><div class="king-catalog-qty"><small>📦 Magazzino</small>${kingInlineQty(st)}</div>${kingLinksMarkup(x,"prodotti")}</div>
++ </div>`;
++}).join('')
+ :"<small>Nessun prodotto.</small>";
+ 
+ $("ideaList").innerHTML=db.ideas.length
