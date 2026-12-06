@@ -23,18 +23,46 @@
 .client-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .client-activity{color:#5d7789;font-size:12px;margin:8px 0}
 @media (max-width:560px){.card{padding:14px}.client-metrics{gap:6px}.client-metrics span{padding:6px 8px;font-size:12px}.customer-product-list{grid-template-columns:minmax(0,1fr)}}
+
+/* KING Rubrica v4 · campo facoltativo per dati clienti, inizialmente chiuso */
+.client-card-tools{display:flex;align-items:flex-start;flex-wrap:wrap;column-gap:18px;row-gap:6px;margin-top:8px}
+.client-card-tools>details{margin-top:0}
+.client-card-tools>details>summary{font-size:13px;line-height:1.55}
+.client-extra[open]{flex:1 1 100%;width:100%}
+.client-extra summary{color:#457a98}
+.client-extra summary.saved{color:#246786}
+.client-extra-panel{padding:12px;margin:9px 0 4px;background:#f4f9fc;border:1px solid #dceaf2;border-radius:13px}
+.client-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.client-extra-panel label{display:flex;flex-direction:column;gap:4px;color:#496a7d;font-size:12px;font-weight:650;min-width:0}
+.client-extra-panel input,.client-extra-panel textarea{width:100%;min-width:0;flex:none;padding:9px 10px;border-radius:10px;font-size:14px;background:white}
+.client-extra-panel textarea{resize:vertical;min-height:65px;font-family:inherit}
+.client-extra-note{margin-top:10px}
+.client-extra-custom-row{display:flex;align-items:flex-end;gap:7px;margin:8px 0}
+.client-extra-custom-row label{flex:1 1 0;min-width:0}
+.client-extra-panel button,.client-extra-backup button{padding:8px 11px;font-size:13px;border-radius:10px;white-space:nowrap}
+.client-extra-panel .client-extra-remove{background:#fff0f0;color:#a74156;border-color:#f1d4d8;flex:none}
+.client-extra-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.client-extra-actions button.primary{background:#dcebf5;color:#205d7d;font-weight:750}
+.client-extra-feedback{font-size:12px;color:#466d80;min-height:16px}
+.client-extra-backup{margin-top:18px}
+.client-extra-backup>summary{font-size:13px}
+.client-extra-backup .client-extra-panel{font-size:13px;color:#526c7c}
+.client-extra-backup p{margin:0 0 9px}
+.client-extra-backup input[type=file]{font-size:12px;max-width:100%}
+@media (max-width:440px){.client-extra-grid{grid-template-columns:minmax(0,1fr)}.client-extra-custom-row{flex-wrap:wrap}.client-extra-custom-row label{flex:1 1 40%}}
 </style></head><body><main>
 <a class="link" href="./ordine-rapido.html#historySection">← Ordini registrati</a>
-<h1>👥 Rubrica Clienti KING EUROPE</h1><p class="sub">Elenco generato dagli ordini già salvati nel BACKUP. Sola lettura: non registra nuove vendite, non cambia scorte o dati e non invia nominativi a GitHub.</p>
+<h1>👥 Rubrica Clienti KING EUROPE</h1><p class="sub">Elenco generato dagli ordini già salvati nel BACKUP. La Rubrica non modifica vendite né scorte. Eventuali informazioni aggiuntive rimangono solo su questo dispositivo, senza invio a GitHub.</p>
 <div class="stat"><span><b id="countClients">—</b>Clienti distinti</span><span><b id="countOrders">—</b>Ordini analizzati</span><span><b id="countRepeat">—</b>Clienti abituali confermati</span><span><b id="countUnits">—</b>Pezzi acquistati</span></div>
-<div class="toolbar"><input id="search" type="search" placeholder="Cerca nome, cognome, numero…" aria-label="Cerca clienti"><select id="filter" aria-label="Filtra clienti"><option value="all">Tutti i clienti</option><option value="repeat">Abituali (almeno 2 ordini)</option><option value="volume">Acquisti consistenti (5+ pezzi)</option><option value="phone">Con numero di telefono</option><option value="review">Da verificare</option></select><select id="sort" aria-label="Ordina clienti"><option value="units">🏆 Più pezzi acquistati</option><option value="orders">🔁 Più ordini</option><option value="recent">📅 Acquisti recenti</option><option value="name">🔤 Nome A–Z</option></select><button id="refresh">↻ Aggiorna</button></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Cerca nome, numero o email…" aria-label="Cerca clienti"><select id="filter" aria-label="Filtra clienti"><option value="all">Tutti i clienti</option><option value="repeat">Abituali (almeno 2 ordini)</option><option value="volume">Acquisti consistenti (5+ pezzi)</option><option value="phone">Con numero di telefono</option><option value="review">Da verificare</option></select><select id="sort" aria-label="Ordina clienti"><option value="units">🏆 Più pezzi acquistati</option><option value="orders">🔁 Più ordini</option><option value="recent">📅 Acquisti recenti</option><option value="name">🔤 Nome A–Z</option></select><button id="refresh">↻ Aggiorna</button></div>
 <p class="client-lead">La classifica distingue la <b>quantità acquistata</b> (pezzi) dalla <b>fedeltà</b> (ordini distinti). Un ordine con 6 confezioni vale 6 pezzi, ma rimane 1 ordine.</p><p id="status" class="notice" role="status">Lettura ordini locali…</p><div id="list"></div>
 <div class="card" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="link" href="./index.html?page=home">⌂ Torna alla Home</a><a class="link" href="./ordine-rapido.html#historySection">📋 Apri Ordini registrati</a></div>
-<p class="foot">Privacy: questa pagina legge i dati dal browser sullo stesso sito. Non pubblicare mai il file JSON degli ordini in un repository pubblico. Un nominativo incompleto, un numero mancante o un indirizzo ambiguo non sono una prova di identità.</p>
+<details class="client-extra-backup"><summary>💾 Backup privato dei dati aggiuntivi</summary><div class="client-extra-panel"><p>Email, recapiti e note salvati qui non fanno parte dell'export ordini: per trasferirli su un altro dispositivo usa questo file privato. Non caricarlo in repository pubblici.</p><div class="client-extra-actions"><button id="clientExtraExport" type="button">↓ Esporta dati aggiuntivi</button><button id="clientExtraImportBtn" type="button">↑ Importa dati aggiuntivi</button><input id="clientExtraImportFile" type="file" accept=".json,application/json" style="display:none" aria-label="Seleziona backup dati aggiuntivi"></div><p id="clientExtraBackupStatus" class="client-extra-feedback" role="status" style="margin-top:9px"></p></div></details>
+<p class="foot">Privacy: gli ordini sono letti dal database locale del browser; i dati aggiuntivi vengono salvati in memoria locale separata, non inviati a GitHub e non condivisi tra dispositivi. Conserva un backup privato prima di cambiare o cancellare il browser. Un nominativo ambiguo non è prova di identità.</p>
 </main><script>
 
 (()=>{'use strict';
-const KEY='king_europe_manager_EMERGENZA_2026_v1', $=id=>document.getElementById(id);
+const KEY='king_europe_manager_EMERGENZA_2026_v1', EXTRA_KEY='king_europe_rubrica_extra_2026_v1', $=id=>document.getElementById(id);
 let customers=[],ordersCount=0,unitsCount=0,catalogProducts=[];
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 function digits(v){let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0039'))d=d.slice(4);else if(d.startsWith('39')&&d.length>=11)d=d.slice(2);return d;}
@@ -82,13 +110,104 @@ function appendProduct(parent,item,history){
 }
 
 function appendText(parent,tag,text,klass){const e=document.createElement(tag);if(klass)e.className=klass;e.textContent=text;parent.append(e);return e;}
+/* Dati facoltativi dei clienti: storage privato, indipendente dagli ordini. */
+const customerExtras=readCustomerExtras();
+function cleanExtra(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const str=(v,n)=>typeof v==='string'?v.slice(0,n).trim():'';
+ const custom=(Array.isArray(raw.custom)?raw.custom:[]).slice(0,8).map(x=>({label:str(x?.label,80),value:str(x?.value,400)})).filter(x=>x.label&&x.value);
+ const obj={email:str(raw.email,160),phone2:str(raw.phone2,90),note:str(raw.note,4000),custom};
+ return obj.email||obj.phone2||obj.note||obj.custom.length?obj:null;
+}
+function readCustomerExtras(){
+ try{const data=JSON.parse(localStorage.getItem(EXTRA_KEY)||'null');const raw=data&&typeof data==='object'?(data.records||data):{};const result=Object.create(null);for(const [k,v] of Object.entries(raw)){if(k.length>180)continue;const clean=cleanExtra(v);if(clean)result[k]=clean;}return result;}catch{return {};}
+}
+function saveCustomerExtras(){
+ try{localStorage.setItem(EXTRA_KEY,JSON.stringify({version:1,updatedAt:new Date().toISOString(),records:customerExtras}));return true;}catch{return false;}
+}
+function extraCount(extra){return extra?(Number(!!extra.email)+Number(!!extra.phone2)+Number(!!extra.note)+extra.custom.length):0;}
+function createExtraPanel(customer){
+ const d=document.createElement('details');d.className='client-extra';const s=document.createElement('summary');d.append(s);
+ const saved=()=>customerExtras[customer.key]||null;
+ const updateTitle=()=>{const n=extraCount(saved());s.textContent=n?'✎ Altri dati · '+n:'＋ Altri dati';s.classList.toggle('saved',!!n);};updateTitle();
+ const form=document.createElement('form');form.className='client-extra-panel';form.autocomplete='off';form.noValidate=false;
+ const grid=document.createElement('div');grid.className='client-extra-grid';form.append(grid);
+ function field(parent,title,kind,placeholder,max,klass){
+  const label=document.createElement('label');label.textContent=title;const control=document.createElement(kind==='textarea'?'textarea':'input');
+  if(kind!=='textarea')control.type=kind;control.placeholder=placeholder;control.maxLength=max;control.className=klass||'';
+  if(kind==='email')control.inputMode='email';label.append(control);parent.append(label);return control;
+ }
+ const email=field(grid,'Email','email','esempio@email.it',160,'client-extra-email');
+ const phone2=field(grid,'Altro recapito','tel','Numero o contatto alternativo',90,'client-extra-phone2');
+ const note=field(form,'Note sul cliente','textarea','Preferenze, richieste o informazioni utili…',4000,'client-extra-note');
+ const customTitle=appendText(form,'div','Altri campi (facoltativi)','client-feature-title');customTitle.style.margin='9px 0 4px';
+ const customRows=document.createElement('div');form.append(customRows);
+ function addCustom(row){
+  if(customRows.children.length>=8)return;
+  const wrapper=document.createElement('div');wrapper.className='client-extra-custom-row';
+  const key=field(wrapper,'Nome campo','text','es. Note spedizione',80,'client-extra-custom-label');
+  const val=field(wrapper,'Informazione','text','Scrivi il dato',400,'client-extra-custom-value');
+  key.value=row?.label||'';val.value=row?.value||'';
+  const remove=document.createElement('button');remove.type='button';remove.className='client-extra-remove';remove.textContent='×';remove.title='Rimuovi campo';remove.setAttribute('aria-label','Rimuovi campo personalizzato');remove.addEventListener('click',()=>wrapper.remove());
+  wrapper.append(remove);customRows.append(wrapper);
+ }
+ const actions=document.createElement('div');actions.className='client-extra-actions';
+ const add=document.createElement('button');add.type='button';add.textContent='＋ Campo';add.addEventListener('click',()=>addCustom());actions.append(add);
+ const submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Salva dati';actions.append(submit);
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annulla';cancel.addEventListener('click',()=>{d.open=false;});actions.append(cancel);form.append(actions);
+ const feedback=appendText(form,'div','','client-extra-feedback');feedback.setAttribute('role','status');
+ function populate(){const v=saved()||{email:'',phone2:'',note:'',custom:[]};email.value=v.email;phone2.value=v.phone2;note.value=v.note;customRows.replaceChildren();for(const x of v.custom)addCustom(x);feedback.textContent='';}
+ form.addEventListener('submit',e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  let bad=false;const rows=[...customRows.children].map(row=>{
+   const label=row.querySelector('.client-extra-custom-label').value.trim();const value=row.querySelector('.client-extra-custom-value').value.trim();
+   if((label&&!value)||(!label&&value))bad=true;
+   return {label,value};
+  });
+  if(bad){feedback.textContent='Completa sia il nome sia il valore del campo personalizzato.';return;}
+  const next=cleanExtra({email:email.value,phone2:phone2.value,note:note.value,custom:rows});
+  const previous=saved();if(next)customerExtras[customer.key]=next;else delete customerExtras[customer.key];
+  if(!saveCustomerExtras()){
+   if(previous)customerExtras[customer.key]=previous;else delete customerExtras[customer.key];
+   feedback.textContent='Impossibile salvare sul dispositivo: verifica lo spazio o le impostazioni del browser.';return;
+  }
+  updateTitle();d.open=false;
+ });
+ s.addEventListener('click',()=>{if(!d.open)populate();});d.append(form);return d;
+}
+function setupExtraBackup(){
+ const exportBtn=$('clientExtraExport'),importBtn=$('clientExtraImportBtn'),file=$('clientExtraImportFile'),status=$('clientExtraBackupStatus');
+ exportBtn.addEventListener('click',()=>{
+  const data={type:'king-europe-rubrica-extra',version:1,exportedAt:new Date().toISOString(),records:customerExtras};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='KING_EUROPE_RUBRICA_EXTRA_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  status.textContent='File privato preparato. Conservalo in una posizione sicura.';
+ });
+ importBtn.addEventListener('click',()=>file.click());
+ file.addEventListener('change',async()=>{
+  const f=file.files&&file.files[0];if(!f)return;
+  try{
+   if(f.size>1000000)throw Error('File troppo grande.');
+   const imported=JSON.parse(await f.text());if(imported.type!=='king-europe-rubrica-extra'||imported.version!==1||!imported.records||typeof imported.records!=='object'||Array.isArray(imported.records))throw Error('Formato di backup non riconosciuto.');
+   const incoming=Object.create(null);for(const [k,v] of Object.entries(imported.records)){if(k.length>180)continue;const e=cleanExtra(v);if(e)incoming[k]=e;}
+   const count=Object.keys(incoming).length;if(!count){status.textContent='Il file non contiene informazioni da importare.';return;}
+   if(!confirm('Importare '+count+' schede? I dati esistenti dei clienti con la stessa chiave saranno sostituiti.'))return;
+   const original={...customerExtras};Object.assign(customerExtras,incoming);
+   if(!saveCustomerExtras()){
+    for(const key of Object.keys(customerExtras))delete customerExtras[key];Object.assign(customerExtras,original);throw Error('Salvataggio locale non riuscito.');
+   }
+   status.textContent='Importate '+count+' schede. Nessun ordine modificato.';render();
+  }catch(e){status.textContent='Importazione non riuscita: '+e.message;}finally{file.value='';}
+ });
+}
+
 function reload(){try{const db=JSON.parse(localStorage.getItem(KEY)||'null');if(!db||!Array.isArray(db.orders)){customers=[];ordersCount=0;unitsCount=0;$('status').textContent='Nessun archivio locale trovato. Apri prima KING EUROPE BACKUP sullo stesso sito e nello stesso browser, poi aggiorna questa pagina.';render();return;}
 const map=new Map(),stock=Array.isArray(db.stock)?db.stock:[];catalogProducts=Array.isArray(db.products)?db.products:[];ordersCount=db.orders.length;unitsCount=0;
 for(const o of db.orders){if(!o||typeof o!=='object')continue;const ident=identity(o),lines=orderLines(o,stock);let c=map.get(ident.key);if(!c){c={...ident,orders:[],units:0,names:new Set(),products:new Map(),lastTs:0};map.set(ident.key,c);}c.orders.push({record:o,lines});c.lastTs=Math.max(c.lastTs,dateTs(o));if(ident.name)c.names.add(ident.name);const sum=lines.reduce((s,x)=>s+x.qty,0);c.units+=sum;unitsCount+=sum;for(const x of lines){if(x.qty<=0)continue;const key=norm(x.name);const item=c.products.get(key)||{name:x.name,qty:0,photo:x.photo||'',url:x.url||''};item.qty+=x.qty;if(!item.photo&&x.photo)item.photo=x.photo;if(!item.url&&x.url)item.url=x.url;c.products.set(key,item);}}
 customers=[...map.values()].map(c=>({...c,ambiguous:c.name==='Nominativo da verificare'||(!c.phone&&c.orders.length>1)}));
 $('status').textContent='✓ Elenco aggiornato dagli ordini locali. Nessuna vendita, scorta o scheda modificata.';render();}catch(e){$('status').textContent='Impossibile leggere l’archivio: '+e.message;}}
 function render(){const q=norm($('search').value),digitsQ=q.replace(/\D/g,''),f=$('filter').value,sort=$('sort').value;
-const arr=customers.filter(c=>(!q||norm(c.name).includes(q)||(digitsQ.length>0&&c.phone.includes(digitsQ)))&&(f==='all'||f==='repeat'&&c.orders.length>=2&&!c.ambiguous||f==='volume'&&c.units>=5||f==='phone'&&!!c.phone||f==='review'&&c.ambiguous));
+const arr=customers.filter(c=>(!q||norm(c.name).includes(q)||(digitsQ.length>0&&c.phone.includes(digitsQ))||norm(customerExtras[c.key]?.email).includes(q)||(digitsQ.length>=3&&digits(customerExtras[c.key]?.phone2).includes(digitsQ)))&&(f==='all'||f==='repeat'&&c.orders.length>=2&&!c.ambiguous||f==='volume'&&c.units>=5||f==='phone'&&!!c.phone||f==='review'&&c.ambiguous));
 arr.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'it'):sort==='orders'?b.orders.length-a.orders.length||b.units-a.units||a.name.localeCompare(b.name,'it'):sort==='recent'?b.lastTs-a.lastTs||b.units-a.units:b.units-a.units||b.orders.length-a.orders.length||a.name.localeCompare(b.name,'it'));
 const levels=[...new Set(customers.map(c=>c.units))].sort((a,b)=>b-a),maxUnits=Math.max(1,...customers.map(c=>c.units));
 $('countClients').textContent=customers.length;$('countOrders').textContent=ordersCount;$('countRepeat').textContent=customers.filter(c=>c.orders.length>=2&&!c.ambiguous).length;$('countUnits').textContent=unitsCount;
@@ -101,8 +220,8 @@ const phone=document.createElement('div');phone.className='phone';if(c.phone){co
 const prods=[...c.products.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it'));if(prods.length){appendText(box,'div','🛍️ Prodotti acquistati','client-feature-title');const grid=document.createElement('div');grid.className='customer-product-list';for(const p of prods)appendProduct(grid,p,false);box.append(grid);}
 if(c.lastTs)appendText(box,'p','Ultimo acquisto: '+new Date(c.lastTs).toLocaleDateString('it-IT'),'rank-sub');
 const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Visualizza storico acquisti';details.append(summary);
-for(const item of [...c.orders].sort((a,b)=>dateTs(b.record)-dateTs(a.record))){const block=document.createElement('div');block.className='customer-order';appendText(block,'b',orderDate(item.record)+' · '+(item.record.platform||'Canale da verificare'),'meta');for(const line of item.lines)appendProduct(block,line,true);details.append(block);}box.append(details);root.append(box);}
+for(const item of [...c.orders].sort((a,b)=>dateTs(b.record)-dateTs(a.record))){const block=document.createElement('div');block.className='customer-order';appendText(block,'b',orderDate(item.record)+' · '+(item.record.platform||'Canale da verificare'),'meta');for(const line of item.lines)appendProduct(block,line,true);details.append(block);}const tools=document.createElement('div');tools.className='client-card-tools';tools.append(details,createExtraPanel(c));box.append(tools);root.append(box);}
 }
-$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('sort').addEventListener('change',render);$('refresh').addEventListener('click',reload);window.addEventListener('storage',e=>{if(e.key===KEY)reload()});reload();
+setupExtraBackup();$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('sort').addEventListener('change',render);$('refresh').addEventListener('click',reload);window.addEventListener('storage',e=>{if(e.key===KEY)reload()});reload();
 })();
 </script></body></html>
