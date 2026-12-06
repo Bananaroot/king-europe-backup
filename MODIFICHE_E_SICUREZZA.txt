@@ -1,0 +1,24 @@
+KING EUROPE — MODIFICHE DELLA RUBRICA CLIENTI
+
+Questo pacchetto contiene la pagina Rubrica Clienti con il menu
+allineato allo stile generale del gestionale KING EUROPE.
+
+ELEMENTI PRESENTI NELLA PAGINA
+- Intestazione KING EUROPE MANAGER
+- Pulsante Cerca e pulsante con la stella
+- Pulsanti O / B
+- Titolo Rubrica Clienti
+- Accessi rapidi a Home, Centro vendite eBay, Ordini, Bestseller, Prodotti
+- Ricerca, conteggi, classifiche e schede clienti esistenti
+
+CAMPO DI INTERVENTO
+L'intervento riguarda la pagina clienti.html. Gli altri file del
+gestionale, il catalogo, il database ordini e il magazzino non sono
+inclusi in questo archivio.
+
+CONTROLLO DOPO IL CARICAMENTO
+Verificare su iPhone che il nuovo menu sia visibile e che i pulsanti
+aprano le sezioni attese. Verificare anche la ricerca della Rubrica.
+
+NOTA: Non è necessario caricare i due file .txt su GitHub.
+Servono a conservare le istruzioni insieme alla copia ZIP.
