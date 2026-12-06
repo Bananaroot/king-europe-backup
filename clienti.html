@@ -51,7 +51,7 @@
 .client-extra-backup input[type=file]{font-size:12px;max-width:100%}
 @media (max-width:440px){.client-extra-grid{grid-template-columns:minmax(0,1fr)}.client-extra-custom-row{flex-wrap:wrap}.client-extra-custom-row label{flex:1 1 40%}}
 </style></head><body><main>
-<a class="link" href="./ordine-rapido.html#historySection">← Ordini registrati</a>
+<a class="link" href="./ordine-rapido.html#historySection">← Ordini registrati</a><a class="link" href="./centro-ordini-ebay.html">📦 Centro vendite eBay</a>
 <h1>👥 Rubrica Clienti KING EUROPE</h1><p class="sub">Elenco generato dagli ordini già salvati nel BACKUP. La Rubrica non modifica vendite né scorte. Eventuali informazioni aggiuntive rimangono solo su questo dispositivo, senza invio a GitHub.</p>
 <div class="stat"><span><b id="countClients">—</b>Clienti distinti</span><span><b id="countOrders">—</b>Ordini analizzati</span><span><b id="countRepeat">—</b>Clienti abituali confermati</span><span><b id="countUnits">—</b>Pezzi acquistati</span></div>
 <div class="toolbar"><input id="search" type="search" placeholder="Cerca nome, numero o email…" aria-label="Cerca clienti"><select id="filter" aria-label="Filtra clienti"><option value="all">Tutti i clienti</option><option value="repeat">Abituali (almeno 2 ordini)</option><option value="volume">Acquisti consistenti (5+ pezzi)</option><option value="phone">Con numero di telefono</option><option value="review">Da verificare</option></select><select id="sort" aria-label="Ordina clienti"><option value="units">🏆 Più pezzi acquistati</option><option value="orders">🔁 Più ordini</option><option value="recent">📅 Acquisti recenti</option><option value="name">🔤 Nome A–Z</option></select><button id="refresh">↻ Aggiorna</button></div>
@@ -222,6 +222,9 @@ if(c.lastTs)appendText(box,'p','Ultimo acquisto: '+new Date(c.lastTs).toLocaleDa
 const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Visualizza storico acquisti';details.append(summary);
 for(const item of [...c.orders].sort((a,b)=>dateTs(b.record)-dateTs(a.record))){const block=document.createElement('div');block.className='customer-order';appendText(block,'b',orderDate(item.record)+' · '+(item.record.platform||'Canale da verificare'),'meta');for(const line of item.lines)appendProduct(block,line,true);details.append(block);}const tools=document.createElement('div');tools.className='client-card-tools';tools.append(details,createExtraPanel(c));box.append(tools);root.append(box);}
 }
+/* Apertura mirata dalla scheda ordine: usa solo la ricerca già presente in Rubrica. */
+const kingClientFromOrder=new URLSearchParams(location.search).get('cliente');
+if(kingClientFromOrder){$('search').value=String(kingClientFromOrder).slice(0,160);$('filter').value='all';}
 setupExtraBackup();$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('sort').addEventListener('change',render);$('refresh').addEventListener('click',reload);window.addEventListener('storage',e=>{if(e.key===KEY)reload()});reload();
 })();
 </script></body></html>

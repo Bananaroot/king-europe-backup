@@ -726,6 +726,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <a href="?page=bestseller" data-nav="bestseller"><span class="symbol">🏆</span>Bestseller</a>
 <a href="?page=ordini" data-nav="ordini"><span class="symbol">🛒</span>Ordini</a>
 <a href="./clienti.html"><span class="symbol">👥</span>Rubrica Clienti</a>
+<a href="./centro-ordini-ebay.html"><span class="symbol">🛍️</span>Centro vendite eBay</a>
 <a href="?page=prodotti" data-nav="prodotti"><span class="symbol">🔗</span>Prodotti</a>
 <a href="?page=paesi" data-nav="paesi"><span class="symbol">🌍</span>Paesi</a>
 <a href="?page=idee" data-nav="idee"><span class="symbol">📝</span>Idee</a>
@@ -773,6 +774,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
   <div><div class="eyebrow">EBAY · I TUOI TRE NEGOZI</div><h3 style="margin:8px 0 0">📊 Vendite per account</h3><p>Una panoramica degli ordini registrati. Tocca un account per i dettagli.</p></div>
   <span class="king-ebay-total" id="kingEbayTotal">Calcolo vendite…</span>
  </div>
+ <div class="actions" style="margin:0 0 12px"><a class="btn small" href="./centro-ordini-ebay.html">📦 Apri Centro vendite eBay →</a></div>
  <div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
  <div class="king-ebay-details" id="kingEbayDetails" aria-live="polite" hidden></div>
  <small id="kingEbayUnassigned" style="display:block;margin-top:8px"></small>
@@ -3343,7 +3345,7 @@ function kingEbaySummaryRender(){
  const top=[...g.items.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it')).slice(0,6);
  const recent=g.recent.slice(0,5);
  const latest=g.recent.length?g.recent[0].date:'—';
- details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul class="king-ebay-products">${top.length?top.map((x,i)=>kingEbayProductRowMarkup(x,i)).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul class="king-ebay-order-list">${recent.length?recent.map(kingEbayRecentOrderMarkup).join(''):'<li class="king-ebay-order">Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small" href="./ordine-rapido.html#historySection">📋 Apri ordini registrati →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
+ details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul class="king-ebay-products">${top.length?top.map((x,i)=>kingEbayProductRowMarkup(x,i)).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul class="king-ebay-order-list">${recent.length?recent.map(kingEbayRecentOrderMarkup).join(''):'<li class="king-ebay-order">Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small primary" href="./centro-ordini-ebay.html?account=${encodeURIComponent(kingEbaySelected)}">📦 Tutti gli ordini · ${esc(kingEbaySelected)} →</a><a class="btn small" href="./ordine-rapido.html#historySection">📋 Archivio ordini →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
 }
 
 
