@@ -736,7 +736,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <a href="./sconti.html"><span class="symbol">🎟️</span>Sconti</a>
 <a href="?page=magazzino" data-nav="magazzino"><span class="symbol">📦</span>Magazzino</a>
 <a href="?page=centro" data-nav="centro"><span class="symbol">✈️</span>Centro ordini</a>
-<a href="?page=strategiche" data-nav="strategiche"><span class="symbol">🛡️</span>Scorte Strategiche</a>
+<a href="?page=strategiche" data-nav="strategiche"><span class="symbol">🛡️</span>Riordino e Scorte Strategiche</a>
 <a href="?page=bestseller" data-nav="bestseller"><span class="symbol">🏆</span>Bestseller</a>
 <a href="?page=ordini" data-nav="ordini"><span class="symbol">🛒</span>Ordini</a>
 <a href="./clienti.html"><span class="symbol">👥</span>Rubrica Clienti</a>
@@ -777,8 +777,8 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <div class="stat"><b id="totalOrders">0</b><small>Ordini</small></div>
 </div>
 </div>
-<!-- KING EXTRA: secondo ingresso al RIORDINO INTELLIGENTE, stessa lista originale -->
-<a class="king-bestseller-tile" href="?page=centro&focus=riordino" aria-label="Apri Riordino intelligente"><span class="king-bestseller-trophy">🛒</span><span class="king-bestseller-copy"><strong>RIORDINO INTELLIGENTE</strong><small id="kingHomeReorderCounts">Controlla prodotti esauriti e ultimi pezzi</small></span><span class="king-bestseller-arrow">❯</span></a>
+<!-- KING: accesso unico Riordino e Scorte Strategiche, stessa lista dati già condivisa -->
+<a class="king-bestseller-tile" href="?page=strategiche" aria-label="Apri Riordino e Scorte Strategiche"><span class="king-bestseller-trophy">🛡️</span><span class="king-bestseller-copy"><strong>RIORDINO E SCORTE STRATEGICHE</strong><small id="kingHomeReorderCounts">Controlla scorte esaurite, ultimi pezzi e prodotti strategici</small></span><span class="king-bestseller-arrow">❯</span></a>
 
 
 
@@ -1136,7 +1136,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 </section>
 
 <section id="strategiche" class="page">
-<div class="card hero"><div class="eyebrow">KING EUROPE · OSTROVIT</div><h2>🛡️ Scorte Strategiche</h2><p>Lista persistente dei prodotti difficili da riordinare. Cerca nel catalogo, aggiungi foto e link, controlla la disponibilità e prepara il prossimo ordine. Nessun acquisto automatico.</p></div>
+<div class="card hero"><div class="eyebrow">KING EUROPE · OSTROVIT</div><h2>🛡️ Riordino e Scorte Strategiche</h2><p>Un unico reparto: riordino intelligente dalle scorte del magazzino e lista strategica dei prodotti difficili da riordinare. Cerca nel catalogo, aggiungi foto e link, controlla la disponibilità e prepara gli acquisti. Nessun acquisto automatico.</p></div>
 <div class="card" id="kingStrategicReorderCard">
   <h3>🛒 Riordino intelligente · Magazzino</h3>
   <p>La stessa lista del Centro ordini, aggiornata con le scorte salvate: 🔴 0 pezzi (urgente), 🟡 1 pezzo (in esaurimento). Usa «＋ Aggiungi» per preparare un acquisto, senza effettuarlo automaticamente.</p>
@@ -1569,6 +1569,14 @@ function kingOpenRequestedTarget(){
  const target=qs.get("focus");
  const find=qs.get("find");
  const country=qs.get("country");
+ // The separate eBay sales center can launch this SAME full-manager search.
+ const requestedSearch=qs.get("search");
+ if(requestedSearch==="internal"||requestedSearch==="links"){
+  const clean=new URL(location.href);
+  clean.searchParams.delete("search");
+  history.replaceState(null,"",clean.href);
+  setTimeout(()=>kingOpenSearch(requestedSearch),0);
+ }
  if(target&&qs.get("page")==="account"){
   setTimeout(()=>{const el=[...document.querySelectorAll("[data-king-account]")].find(x=>x.dataset.kingAccount===target);if(el){el.scrollIntoView({block:"center"});el.style.outline="2px solid #397da6";}},250);
  }
@@ -1594,7 +1602,7 @@ paesi:"🌍 Paesi e mercati",
 account:"🔐 Account fornitori",
 punti:"⭐ Punti e fatturato",
 magazzino:"📦 Magazzino di casa",
-centro:"✈️ Centro ordini intelligente",strategiche:"🛡️ Scorte Strategiche",ordini:"🛒 Ordini eBay / Etsy",
+centro:"✈️ Centro ordini intelligente",strategiche:"🛡️ Riordino e Scorte Strategiche",ordini:"🛒 Ordini eBay / Etsy",
 prodotti:"🔗 Catalogo prodotti",
 idee:"💡 Le mie idee",
 guida:"🧭 Guida e sviluppo",marketing:"📣 Marketing e negozi"
@@ -1925,8 +1933,8 @@ function kingSearchResults(){
  const add=(title,sub,url,stockId,product)=>{if(!seen.has(url)){seen.add(url);results.push({title,sub,url,stockId,product});}};
  const pages=[
   ["ordini","🛒 Ordini eBay / Etsy","ordini ordine ordinare acquisto acquistare vendita vendite spedizione spedire registra ordine registrare ordine"],
-  ["strategiche","🛡️ Scorte Strategiche","scorte strategiche esauriti monitoraggio disponibilità spirulina allarme avvisi"],
-  ["centro","✈️ Centro ordini e riordino","centro ordini ordina un prodotto prepara ordine riordino ordinare prodotto convenienza acquisti lista ordini"],
+  ["strategiche","🛡️ Riordino e Scorte Strategiche","riordino intelligente scorte strategiche esauriti monitoraggio disponibilità spirulina allarme avvisi"],
+  ["centro","✈️ Centro ordini intelligente","centro ordini ordina un prodotto prepara ordine riordino ordinare prodotto convenienza acquisti lista ordini"],
   ["magazzino","📦 Magazzino e scorte","magazzino scatole scorte quantità pezzi prodotti cercare prodotto disponibile"],
   ["prodotti","🔗 Catalogo prodotti","catalogo prodotti sku codice link fornitori inserzione"],
   ["paesi","🌍 Mappa europea e Paesi","mappa paese paesi nazione nazioni francia polonia europa mercati"],
@@ -1941,6 +1949,7 @@ function kingSearchResults(){
  const norm=v=>String(v||'').toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const match=v=>kingSearchMatch(v,q);
  pages.forEach(([id,title,aliases])=>{if(match(title+' '+aliases))add(title,'Apri la sezione del gestionale','?page='+id);});
+ if(match('centro vendite ebay clienti ordini account giancarla vania serghei'))add('🛍️ Centro vendite eBay','Ordini eBay, fotografie, clienti e account','./centro-ordini-ebay.html');
  if(q){
   LOC.forEach(c=>{if(match(c[1]+' '+c[0]))add(c[2]+' '+c[1],'Scheda nazione e fornitori','?page=paesi&country='+encodeURIComponent(c[0]));});
   (db.accounts||[]).forEach(a=>{if(match(a.name+' '+a.supplier+' '+name(a.country)))add('🔐 '+a.name,'Account fornitore · '+name(a.country),'?page=account&focus='+encodeURIComponent(a.id));});

@@ -19,12 +19,47 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 .order-actions{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 0}.order-actions a{font-size:12px;min-height:34px;padding:7px 9px}.details{font-size:12px;color:#577589;margin-top:10px}.details summary{cursor:pointer;font-weight:750;color:#406f8b}.details p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:10px;background:#f5f9fc;border-radius:10px}.tag{display:inline-flex;font-size:11px;color:#496779;font-weight:700;background:#edf3f7;border-radius:100px;padding:3px 8px;margin-top:4px}.loadmore{display:block;width:100%;border-radius:13px;padding:11px;border:1px solid #bed5e2;background:#dcebf5;color:#205d7e;font-weight:800}.empty{text-align:center;padding:24px;color:#567789}.private{border-top:1px solid #ddebf2;padding-top:12px;margin-top:14px;font-size:12px;color:#688297}footer{text-align:center;color:#688499;font-size:12px;margin:26px 0}
 @media (max-width:410px){.layout{padding:10px 10px 60px}.card{padding:13px;margin:10px 0}.tabs{gap:5px}.tab .tname{font-size:11px}.tab{padding:10px 2px}.tab.active{padding:9px 1px}.product .name{font-size:12px}.filter{width:128px}.tools{gap:7px}.quicklinks a{font-size:12px;padding:7px 9px}.order{padding:11px}}
 @media (max-width:320px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.filter{width:100%}.search{min-width:100%}.product{gap:6px;padding:6px}.thumb{flex-basis:42px;width:42px;height:46px}.qty{font-size:11px}}
+
+/* KING NAVIGATION STANDARD v1 — shared main-manager visual language. */
+.king-shell-header{background:linear-gradient(120deg,#d1dfe7,#eaf1f5);border-bottom:1px solid #ccdae3;text-align:center;padding:21px 14px 24px}
+.king-shell-header-inner{max-width:980px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+.king-shell-header .king-logo-link{display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #bdd1dd;border-radius:16px;background:#fff;color:#285f81;font-size:15px;font-weight:900;letter-spacing:.5px;text-decoration:none;box-shadow:0 3px 12px #50657813;max-width:100%;text-align:left}
+.king-shell-header .king-logo-square{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:10px;background:#4a849f;color:#fff;font-size:23px}
+.king-shell-tools{display:flex;justify-content:center;align-items:center;gap:10px}
+.king-shell-search{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:white;border:1px solid #bdd1dd;border-radius:14px;color:#285f81;padding:10px 14px;font-weight:800;text-decoration:none;font-size:15px}
+.king-shell-star{font-size:21px;min-width:43px;padding:7px}
+.king-shell-brands{display:flex;align-items:center;justify-content:center;gap:8px}
+.king-shell-brand{display:grid;place-items:center;min-width:40px;width:40px;height:40px;background:#306e90;color:white;border:2px solid transparent;border-radius:10px;font-size:20px;font-weight:900;text-decoration:none}
+.king-shell-brand.current{border-color:#4d91b8;box-shadow:0 0 0 2px #d6ebf7}
+.king-shell-brand.bulk{background:#111}
+.king-shell-title{font-size:22px;line-height:1.25;font-weight:850;margin:2px 0 0}
+.king-shell-subtitle{font-size:11px;letter-spacing:.04em;color:#667d90;margin:-7px 0 0}
+.king-sync-line{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;font-size:12px;color:#527085;margin:8px 0 14px}
+.king-sync-line a{background:#d7e5ef;color:#245b7c;text-decoration:none;padding:7px 10px;border-radius:10px;font-weight:750}
+.king-page-backbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.king-page-backbar a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:750;padding:10px 13px;border-radius:11px;background:#d7e5ef;color:#245b7c;font-size:13px}
+.king-shortcuts{background:#f8fbfd;border:1px solid #cbdde8;border-radius:13px;padding:10px 12px;margin:0 0 14px}
+.king-shortcuts summary{cursor:pointer;color:#285f81;font-weight:750;font-size:13px}
+.king-shortcuts .quicklinks{margin-top:11px}
+.king-shell-header a:focus-visible,.king-page-backbar a:focus-visible,.king-sync-line a:focus-visible{outline:3px solid #4d9ac8;outline-offset:3px}
+@media (max-width:410px){.king-shell-header{padding:18px 10px 22px}.king-shell-header .king-logo-link{font-size:14px}.king-sync-line{gap:7px}}
 </style>
 </head>
 <body>
+<header class="king-shell-header" aria-label="Intestazione KING EUROPE">
+ <div class="king-shell-header-inner">
+  <a class="king-logo-link" href="./index.html?page=home" aria-label="KING EUROPE MANAGER, torna alla Home"><span class="king-logo-square">♛</span><span>KING EUROPE MANAGER</span></a>
+  <div class="king-shell-tools"><a class="king-shell-search" href="./index.html?page=home&amp;search=internal" aria-label="Cerca in tutto il gestionale">🔎 Cerca</a><a class="king-shell-search king-shell-star" href="./index.html?page=home&amp;search=links" aria-label="Cerca link prodotti come nel gestionale">⭐</a></div>
+  <div class="king-shell-brands" aria-label="Reparti"><a class="king-shell-brand current" href="./index.html?page=home" aria-label="Reparto OstroVit">O</a><a class="king-shell-brand bulk" href="./index-bulk.html" aria-label="Reparto Bulk">B</a></div>
+  <h1 class="king-shell-title">🛍️ Centro vendite eBay</h1>
+  <div class="king-shell-subtitle">INTERNATIONAL BUSINESS MANAGER</div>
+ </div>
+</header>
 <main class="layout">
-<header class="top"><a class="brand" href="./index.html?page=home"><span class="logo">♛</span><span>KING EUROPE MANAGER</span></a><a class="mini-link" href="./index.html?page=home">⌂ Home</a></header>
-<section class="card hero"><div class="eyebrow">KING EUROPE · VENDITE E RELAZIONI</div><h1>📦 Centro ordini eBay</h1><p class="sub">Dallo stesso archivio: seleziona Giancarla, Vania o Serghei, consulta tutti gli ordini, apri la scheda prodotto o il cliente nella Rubrica.</p><nav class="quicklinks" aria-label="Collegamenti del gestionale"><a href="./index.html?page=home">⌂ Home</a><a href="./clienti.html">👥 Rubrica</a><a href="./index.html?page=bestseller">🏆 BEST SELLER</a><a href="./index.html?page=prodotti">📦 Prodotti</a><a href="./ordine-rapido.html#historySection">📋 Storico ordini</a></nav></section>
+<div class="king-sync-line"><span>🛡️ KING EURO BACKUP · Questo dispositivo</span><a href="./index.html?page=home#kingSyncOrdersCard" aria-label="Apri backup e impostazioni nella Home">↗ Backup e impostazioni</a></div>
+<nav class="king-page-backbar" aria-label="Navigazione principale"><a href="./index.html?page=home">⌂ Torna alla Home</a><a href="./ordine-rapido.html">🧮 Convenienza</a></nav>
+<details class="king-shortcuts"><summary>☰ Collegamenti rapidi · Rubrica, Bestseller, Prodotti, Scorte</summary><nav class="quicklinks" aria-label="Collegamenti a tutte le funzioni"><a href="./clienti.html">👥 Rubrica Clienti</a><a href="./index.html?page=bestseller">🏆 Bestseller</a><a href="./index.html?page=prodotti">🔗 Prodotti</a><a href="./index.html?page=strategiche">🛡️ Riordino e Scorte Strategiche</a><a href="./ordine-rapido.html#historySection">📋 Storico ordini</a></nav></details>
+
 <section class="card"><div class="eyebrow">SELEZIONA UN ACCOUNT</div><div class="tabs" id="accountTabs" role="group" aria-label="Filtra per account eBay"></div><div class="summary" aria-live="polite"><div><strong id="metricOrders">—</strong><small>Ordini</small></div><div><strong id="metricUnits">—</strong><small>Pezzi</small></div><div><strong id="metricItems">—</strong><small>Prodotti diversi</small></div></div><p id="status" class="notice" role="status">Lettura archivio in corso…</p></section>
 <section class="card"><h2 id="listTitle">📋 Ordini registrati</h2><div class="tools"><div class="search"><label for="search">Cerca cliente, prodotto, data o riferimento</label><input id="search" type="search" autocomplete="off" placeholder="Es. multivitamin, Gianni…"></div><div class="filter"><label for="sort">Ordina per</label><select id="sort"><option value="recent">Più recenti</option><option value="oldest">Più vecchi</option><option value="pieces">Più pezzi</option></select></div><button class="btn" id="refresh" type="button">↻ Aggiorna</button></div><p id="count" class="count" role="status"></p><div id="orders"></div><button id="more" class="loadmore" type="button" hidden>Mostra altri ordini ↓</button><p class="private">🔒 Questa pagina legge soltanto i dati del gestionale salvati nello stesso browser. Non registra nuovi ordini, non modifica scorte e non pubblica dati dei clienti su GitHub.</p></section>
 <footer>KING EUROPE · Collegamenti rapidi tra ordini, clienti e prodotti</footer>
