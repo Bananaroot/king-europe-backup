@@ -20,6 +20,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 @media (max-width:410px){.layout{padding:10px 10px 60px}.card{padding:13px;margin:10px 0}.tabs{gap:5px}.tab .tname{font-size:11px}.tab{padding:10px 2px}.tab.active{padding:9px 1px}.product .name{font-size:12px}.filter{width:128px}.tools{gap:7px}.quicklinks a{font-size:12px;padding:7px 9px}.order{padding:11px}}
 @media (max-width:320px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.filter{width:100%}.search{min-width:100%}.product{gap:6px;padding:6px}.thumb{flex-basis:42px;width:42px;height:46px}.qty{font-size:11px}}
 
+.king-linked-order{border:2px solid #5895b4;box-shadow:0 0 0 3px #dcecf6}
 /* KING NAVIGATION STANDARD v1 — shared main-manager visual language. */
 .king-shell-header{background:linear-gradient(120deg,#d1dfe7,#eaf1f5);border-bottom:1px solid #ccdae3;text-align:center;padding:21px 14px 24px}
 .king-shell-header-inner{max-width:980px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -113,11 +114,15 @@ function update(){const groups=Object.fromEntries(['Tutti',...accounts,'Non asse
  const sort=$('sort').value;filtered.sort((a,b)=>sort==='pieces'?b.pieces-a.pieces||b.date.ts-a.date.ts:sort==='oldest'?a.date.ts-b.date.ts||a.i-b.i:b.date.ts-a.date.ts||a.i-b.i);
  $('metricOrders').textContent=selectedRows.length;$('metricUnits').textContent=selectedRows.reduce((s,r)=>s+r.pieces,0);$('metricItems').textContent=new Set(selectedRows.flatMap(r=>r.lines.map(l=>nameNorm(l.name)))).size;
  $('listTitle').textContent=selected==='Tutti'?'📋 Tutti gli ordini eBay':'📋 Ordini · '+selected;
- const shown=filtered.slice(0,limit),root=$('orders');root.replaceChildren();for(const r of shown)root.append(makeOrder(r));if(!shown.length)text(root,'div',term?'Nessun ordine corrisponde alla ricerca.':'Nessun ordine per questo account.','empty');
+ const shown=filtered.slice(0,limit),root=$('orders');root.replaceChildren();for(const r of shown){const card=makeOrder(r);if(kingRequestedOrder&&String(r.o.id)===kingRequestedOrder){card.classList.add('king-linked-order');const details=card.querySelector('details');if(details)details.open=true;}root.append(card);}if(!shown.length)text(root,'div',term?'Nessun ordine corrisponde alla ricerca.':'Nessun ordine per questo account.','empty');
  $('count').textContent=filtered.length+' ordini trovati · '+selectedRows.length+' nell’account selezionato';$('more').hidden=filtered.length<=limit;$('more').textContent='Mostra altri ordini ('+(filtered.length-limit)+') ↓';
  if(groups['Non assegnato'].length&&selected==='Tutti')$('status').textContent='✓ Archivio in sola lettura · '+groups['Non assegnato'].length+' ordini senza account riconoscibile compresi nel totale.';
 }
-const requested=new URLSearchParams(location.search).get('account');if(accounts.includes(requested))selected=requested;
+const kingLinkParams=new URLSearchParams(location.search);
+const requested=kingLinkParams.get('account');if(accounts.includes(requested))selected=requested;
+const kingRequestedOrder=String(kingLinkParams.get('ordine')||'').slice(0,200);
+const kingRequestedClient=String(kingLinkParams.get('cliente')||'').slice(0,160);
+if(kingRequestedOrder||kingRequestedClient)$('search').value=kingRequestedOrder||kingRequestedClient;
 $('search').addEventListener('input',()=>{limit=20;update();});$('sort').addEventListener('change',()=>{limit=20;update();});$('refresh').addEventListener('click',load);$('more').addEventListener('click',()=>{limit+=20;update();});window.addEventListener('storage',e=>{if(e.key===KEY)load();});load();
 })();
 </script>
