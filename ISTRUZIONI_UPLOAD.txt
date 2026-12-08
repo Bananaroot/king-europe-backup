@@ -1,0 +1,9 @@
+ISTRUZIONI PER GITHUB
+
+1. Estrai lo ZIP.
+2. Apri il repository GitHub del backup.
+3. Sostituisci SOLO il file «ordine-rapido.html» nella directory principale.
+4. Non caricare i due TXT: sono soltanto promemoria.
+5. Dopo la pubblicazione, verifica foto e collegamento con un ordine già registrato.
+
+Se il file originale è stato aggiornato dopo la versione di partenza, verifica prima di sovrascrivere per non perdere modifiche successive.

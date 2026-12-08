@@ -56,6 +56,18 @@ header.king-header button{width:auto}
 .king-cart-controls button{padding:6px 10px;min-width:36px}
 .king-cart-controls output{font-weight:750;min-width:22px;text-align:center}
 .king-cart-note{font-size:12px;margin:6px 0;color:#526f61}
+
+/* KING STORICO: mini-foto proporzionate e collegamenti al prodotto */
+.order-product-lines{display:grid;gap:6px;margin:8px 0}
+.order-product-row{display:flex;align-items:center;gap:10px;min-width:0;background:#f3f8fb;border:1px solid #d6e5ee;border-radius:11px;padding:7px}
+.order-photo-link{display:grid;place-items:center;flex:0 0 56px;width:56px;height:58px;border:1px solid #d4e2eb;border-radius:9px;background:#fff;overflow:hidden;text-decoration:none}
+.order-photo-link:focus-visible,.order-product-name:focus-visible{outline:2px solid #4384aa;outline-offset:2px}
+.order-photo{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff}
+.order-photo-placeholder{display:grid;place-items:center;font-size:23px;width:100%;height:100%}
+.order-product-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.4;color:#236b91;font-weight:700;text-decoration:none}
+.order-product-name:hover{text-decoration:underline}
+.order-product-count{flex:0 0 auto;white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:800;border-radius:9px;color:#236b91;background:#dcebf5}
+@media (max-width:380px){.order-product-row{gap:7px;padding:6px}.order-photo-link{flex-basis:50px;width:50px;height:52px}.order-product-count{padding:4px 5px}}
 </style></head><body>
 <header class="king-header"><div class="wrap"><div class="brandline">
 <a class="brand" href="./index.html?page=home" onclick="return kingReturnHome(event)" aria-label="Torna alla Home"><span class="crown">♛</span><span>KING EUROPE MANAGER</span></a>
@@ -219,6 +231,30 @@ function preview(){
  btn.disabled=busy||!ready||error;
 }
 function orderProductName(o){const p=data.products.find(x=>String(x.id)===String(o.catalogProductId||o.product));if(p)return p.name;const s=data.stock.find(x=>String(x.id)===String(o.product));if(s)return s.name;return o.productName||o.name||o.productNameSnapshot||'Prodotto non identificato';}
+function kingHistoryCatalogProduct(line){
+ const id=line.catalogProductId||line.product;
+ if(id!==undefined&&id!==null&&id!==''){
+  const found=data.products.find(p=>String(p.id)===String(id));if(found)return found;
+ }
+ const code=String(line.catalogSku||line.sku||'').trim();
+ if(code){const hits=data.products.filter(p=>sku(p)===code);if(hits.length===1)return hits[0];}
+ const stockId=line.stockId||line.product;
+ const stock=data.stock.find(s=>String(s.id)===String(stockId));
+ if(stock){const product=linkedProduct(stock);if(product)return product;}
+ const name=alias(line.productName||line.productNameSnapshot||line.name||'');
+ if(name){const hits=data.products.filter(p=>alias(p.name)===name);if(hits.length===1)return hits[0];}
+ return null;
+}
+function kingHistoryProductUrl(line){
+ const p=kingHistoryCatalogProduct(line);
+ const key=p?(sku(p)||p.name||''):(line.catalogSku||line.productName||line.productNameSnapshot||line.name||'');
+ return 'index.html?page=prodotti'+(key?'&find='+encodeURIComponent(key):'')+'#prodotti';
+}
+function kingHistoryPhoto(line){
+ const p=kingHistoryCatalogProduct(line);
+ const s=p?linkedStock(p):data.stock.find(x=>String(x.id)===String(line.stockId||line.product));
+ return imageFor(p,s);
+}
 function renderHistory(){
  const root=$('history');root.replaceChildren();if(!ready){root.textContent='Caricamento archivio locale.';return;}
  const search=norm($('historySearch').value);const all=Array.isArray(data.orders)?data.orders:[];
@@ -231,8 +267,21 @@ function renderHistory(){
  for(const {o} of visible){
   const item=document.createElement('div');item.className='order';
   const title=document.createElement('b');title.textContent=(o.platform||'Canale non specificato')+' · '+(o.ref||'Riferimento non presente');
-  const product=document.createElement('small');const lines=orderLines(o);
-  product.textContent=lines.map(x=>(x.qty??x.quantity??'—')+' × '+orderProductName(x)).join(' · ');
+  const lines=orderLines(o);
+  const productRows=document.createElement('div');productRows.className='order-product-lines';
+  for(const line of lines){
+   const productRow=document.createElement('div');productRow.className='order-product-row';
+   const url=kingHistoryProductUrl(line),name=orderProductName(line),photo=kingHistoryPhoto(line);
+   const photoLink=document.createElement('a');photoLink.className='order-photo-link';photoLink.href=url;photoLink.title='Apri la scheda prodotto: '+name;photoLink.setAttribute('aria-label','Apri prodotto '+name);
+   if(photo){
+    const img=document.createElement('img');img.className='order-photo';img.src=photo;img.loading='lazy';img.alt='Foto '+name;
+    img.onerror=()=>{const fallback=document.createElement('span');fallback.className='order-photo-placeholder';fallback.textContent='📦';photoLink.replaceChildren(fallback);};
+    photoLink.append(img);
+   }else{const fallback=document.createElement('span');fallback.className='order-photo-placeholder';fallback.textContent='📦';photoLink.append(fallback);}
+   const nameLink=document.createElement('a');nameLink.className='order-product-name';nameLink.href=url;nameLink.textContent=name;nameLink.title='Apri nel reparto Prodotti';
+   const amount=document.createElement('span');amount.className='order-product-count';amount.textContent=(line.qty??line.quantity??'—')+' pz';
+   productRow.append(photoLink,nameLink,amount);productRows.append(productRow);
+  }
   const date=document.createElement('small');const timestamp=o.createdAt||o.date;const parsed=timestamp?new Date(timestamp):null;
   const formatted=parsed&&!Number.isNaN(parsed.getTime())?parsed.toLocaleString('it-IT'):'Data non disponibile';
   const stockLabel=o.stockDeducted===true?'📦 Scorte scaricate':o.stockDeducted===false?'🚚 Nessuno scarico da Ordine Rapido':'Scorte: stato non verificabile';
@@ -242,7 +291,7 @@ function renderHistory(){
   details.append(summary,body);
   const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='8px';
   const repeat=document.createElement('button');repeat.type='button';repeat.textContent='↻ Ripeti prodotti (nuovo ordine)';repeat.onclick=()=>kingRepeatOrder(o.id);
-  actions.append(repeat);item.append(title,product,date,details,actions);root.append(item);
+  actions.append(repeat);item.append(title,productRows,date,details,actions);root.append(item);
  }
 }
 const LOCAL_KEY="king_europe_manager_EMERGENZA_2026_v1";
