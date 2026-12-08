@@ -680,6 +680,16 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 .menu .king-ups-mini:focus-visible{outline:2px solid #e1a900;outline-offset:2px}
 .king-ups-in-orders{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;background:#ffedab;border:1px solid #ebc35c;border-radius:10px;color:#514010;text-decoration:none;font-weight:800;font-size:12px;white-space:nowrap}
 </style>
+
+<style id="king-home-order-miniatures-v1">
+/* HOME > ORDINI: miniatura condivisa con il catalogo/Ordine Rapido. Solo presentazione. */
+#ordini .king-home-ordini-photos{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 7px}
+#ordini .king-home-ordini-photos a,#ordini .king-home-ordini-photos .king-home-ordini-ph{width:53px;height:57px;flex:0 0 53px;border:1px solid #d6e5ed;background:#f7fbfd;border-radius:11px;display:grid;place-items:center;overflow:hidden;text-decoration:none}
+#ordini .king-home-ordini-photos img{width:100%;height:100%;object-fit:contain;display:block;background:white}
+#ordini .king-home-ordini-photos .king-home-ordini-fallback{font-size:23px}
+#ordini .king-home-ordini-photos a:focus-visible{outline:2px solid #2a719b;outline-offset:3px}
+@media (max-width:420px){#ordini .king-home-ordini-photos a,#ordini .king-home-ordini-photos .king-home-ordini-ph{width:49px;height:53px;flex-basis:49px}}
+</style>
 </head>
 <body>
 
@@ -3461,6 +3471,40 @@ function kingProductSalesMarkup(p,salesIndex){
  return `<div class="king-prod-sales"><div class="king-prod-sales-head">${label}<details><summary>Dettagli vendite</summary><span class="king-prod-sales-date">Ultima vendita: ${esc(prettyDate)}</span><div style="font-size:11px;font-weight:750;margin:7px 0 0">Per account</div><ul>${byChannel}</ul><div style="font-size:11px;font-weight:750;margin:7px 0 0">Ultime vendite</div><ul>${recent}</ul></details></div></div>`;
 }
 
+
+/* KING · FOTO ORDINI HOME. Stessa sorgente Prodotti/Magazzino di Ordine Rapido.
+   Solo visualizzazione; non registra vendite, non tocca scorte, sync o dati ordini. */
+function kingHomeOrderPhotoTiles(order){
+ const lines=Array.isArray(order?.items)&&order.items.length?order.items:[order];
+ const asText=v=>String(v??'').trim();
+ const matchOne=(arr,test)=>{const a=arr.filter(test);return a.length===1?a[0]:null};
+ const alias=v=>asText(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+ return '<div class="king-home-ordini-photos" aria-label="Foto prodotti dell’ordine">'+lines.map(line=>{
+  const stockId=asText(line.stockId??line.stockItemId??line.product??(lines.length===1?order.product:''));
+  const productId=asText(line.catalogProductId??line.productId??(lines.length===1?order.catalogProductId:''));
+  const code=asText(line.catalogSku??line.sku??line.productSku??(lines.length===1?order.catalogSku:'')).toLowerCase();
+  const title=asText(line.productName||line.productNameSnapshot||line.name||order.productName);
+  let stock=stockId?matchOne(db.stock,s=>asText(s.id)===stockId):null;
+  if(!stock&&code)stock=matchOne(db.stock,s=>asText(s.catalogSku||s.sku).toLowerCase()===code);
+  if(!stock&&title)stock=matchOne(db.stock,s=>alias(s.name)===alias(title));
+  let product=productId?matchOne(db.products,p=>asText(p.id)===productId):null;
+  if(!product&&code)product=matchOne(db.products,p=>asText(p.catalogSku||p.sku).toLowerCase()===code);
+  const stockCode=stock?asText(stock.catalogSku||stock.sku).toLowerCase():'';
+  if(!product&&stockCode)product=matchOne(db.products,p=>asText(p.catalogSku||p.sku).toLowerCase()===stockCode);
+  if(!product&&stock?.name)product=matchOne(db.products,p=>alias(p.name)===alias(stock.name));
+  if(!product&&title)product=matchOne(db.products,p=>alias(p.name)===alias(title));
+  const displayName=asText(product?.name||stock?.name||title||'Prodotto');
+  // kingPhotoFor riutilizza la sorgente foto già adottata dalla Home.
+  const candidate=product||stock;
+  const src=kingImageSource(line.imageUrl)|| (candidate?kingImageSource(kingPhotoFor(candidate)):'') || (stock?kingImageSource(kingPhotoFor(stock)):'');
+  const catalogKey=product?asText(kingSkuOf(product)||product.name):'';
+  const label='Foto '+displayName;
+  const inside=src?'<img loading="lazy" decoding="async" src="'+esc(src)+'" alt="'+esc(label)+'" onerror="this.replaceWith(document.createTextNode(\'📦\'))">':'<span class="king-home-ordini-fallback" aria-hidden="true">📦</span>';
+  if(catalogKey){const href='?page=prodotti&find='+encodeURIComponent(catalogKey);return '<a href="'+esc(href)+'" title="'+esc('Apri '+displayName+' nel catalogo')+'">'+inside+'</a>';}
+  return '<span class="king-home-ordini-ph" title="'+esc(displayName)+'">'+inside+'</span>';
+ }).join('')+'</div>';
+}
+
 function render(){
 kingCommentPanelsInit();kingSectionElevatorsInit();kingCommentsRender();
 kingRenderPurchaseTotals();
@@ -3601,6 +3645,7 @@ return `
 <div class="row">
 <div class="row-main">
 <strong>${esc(x.ref)} · ${esc(x.platform)}</strong>
+${kingHomeOrderPhotoTiles(x)}
 <small>
 ${flag(x.country)} ${esc(name(x.country))}
 · ${Array.isArray(x.items)&&x.items.length
