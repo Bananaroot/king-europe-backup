@@ -70,6 +70,10 @@ header.king-header button{width:auto}
 @media (max-width:380px){.order-product-row{gap:7px;padding:6px}.order-photo-link{flex-basis:50px;width:50px;height:52px}.order-product-count{padding:4px 5px}}
 /* KING: modifica mirata allo storico, nessun cambio al carrello, vendite o ai calcoli esistenti */
 .order-targeted{border:2px solid #347fa6;box-shadow:0 0 0 3px #dcecf6;scroll-margin-top:16px}
+/* KING STORICO: collegamento discreto alla Rubrica, nessun cambio ai dati. */
+.king-history-rubrica{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:7px 0 3px;padding:5px 9px;border-radius:9px;border:1px solid #d5e5ee;background:#f0f7fb;color:#296587;text-decoration:none;font-size:12px;font-weight:750;line-height:1.35;overflow-wrap:anywhere;}
+.king-history-rubrica:hover{background:#e2f0f8;text-decoration:underline}
+.king-history-rubrica:focus-visible{outline:2px solid #347fa6;outline-offset:3px}
 .king-quick-delete{background:#fff0f1!important;color:#9e3346!important;border:1px solid #e6b9c3!important}
 .king-quick-delete:hover{background:#ffe5e8!important}
 .king-quick-delete:focus-visible{outline:3px solid #a34a62;outline-offset:3px}
@@ -262,6 +266,22 @@ function kingHistoryPhoto(line){
  const s=p?linkedStock(p):data.stock.find(x=>String(x.id)===String(line.stockId||line.product));
  return imageFor(p,s);
 }
+/* Replica la lettura del nominativo di clienti.html: nessuna scrittura nell'archivio. */
+function kingHistoryCustomerName(order){
+ const explicit=[order.customerName,order.buyerName,order.fullName].find(x=>typeof x==='string'&&x.trim());
+ let name=explicit?explicit.trim():String(order.ref||'');
+ if(!explicit){
+  name=name.replace(/\b(?:telefono|tel|phone)\b[\s:]*/ig,' ');
+  name=name.replace(/(?:\+\s?39|0039)(?:[\s.\/-]*\d){8,12}/g,' ');
+  name=name.split(/\b(?:via|viale|piazza|piazzale|corso|strada|vicolo|largo|contrada|regione|localit[aà]|loc\.|frazione|v\.le|v\.)\b/i)[0];
+  name=name.replace(/\b(?:italy|italia|malta)\b/ig,' ').replace(/\s+/g,' ').replace(/[.,;:–-]+$/,'').trim();
+ }
+ const words=name.split(/\s+/);
+ // Niente falso cliente per riferimenti come "X2 ordine doppio" o "test".
+ if(!name||name.length>75||words.length<2||words.length>7||/\d/.test(name)||/^(?:ordini?|test|x\d+|duplicat[oa]|vendita|ebay|etsy|cliente\s+da\s+verificare)\b/i.test(name))return '';
+ if(!/^[A-Za-zÀ-ÿ'’][A-Za-zÀ-ÿ'’\s.-]+$/.test(name))return '';
+ return name;
+}
 function renderHistory(){
  const root=$('history');root.replaceChildren();if(!ready){root.textContent='Caricamento archivio locale.';return;}
  const search=norm($('historySearch').value);const all=Array.isArray(data.orders)?data.orders:[];
@@ -277,6 +297,15 @@ function renderHistory(){
   const focusedId=new URLSearchParams(location.search).get('ordine');
   if(focusedId && item.dataset.kingOrderId===focusedId)item.classList.add('order-targeted');
   const title=document.createElement('b');title.textContent=(o.platform||'Canale non specificato')+' · '+(o.ref||'Riferimento non presente');
+  const customerName=kingHistoryCustomerName(o);
+  let rubricaLink=null;
+  if(customerName){
+   rubricaLink=document.createElement('a');rubricaLink.className='king-history-rubrica';
+   rubricaLink.href='./clienti.html?cliente='+encodeURIComponent(customerName);
+   rubricaLink.textContent='👥 Rubrica · '+customerName+' ↗';
+   rubricaLink.title='Apri la Rubrica filtrata per '+customerName;
+   rubricaLink.setAttribute('aria-label','Apri Rubrica Cliente '+customerName);
+  }
   const lines=orderLines(o);
   const productRows=document.createElement('div');productRows.className='order-product-lines';
   for(const line of lines){
@@ -307,7 +336,7 @@ function renderHistory(){
   deleteButton.setAttribute('aria-label','Elimina questa vendita dallo storico: '+String(o.ref||o.id||'ordine'));
   deleteButton.onclick=()=>kingDeleteHistoryOrder(o.id);
   actions.append(deleteButton);
-  item.append(title,productRows,date,details,actions);root.append(item);
+  item.append(title);if(rubricaLink)item.append(rubricaLink);item.append(productRows,date,details,actions);root.append(item);
  }
 }
 /* La cancellazione vera avviene solo in Ordine Rapido, con singolo ID, conferma

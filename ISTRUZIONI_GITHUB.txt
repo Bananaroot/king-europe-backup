@@ -1,0 +1,8 @@
+INSTALLAZIONE
+1. Estrai questo ZIP.
+2. Nella cartella del repository GitHub "king-europe-backup" sostituisci SOLO il file ordine-rapido.html.
+3. NON caricare i due file .txt: sono istruzioni personali.
+4. Apri Ordine Rapido > Ordini registrati e tocca "👥 Rubrica · Nome Cognome".
+5. Controlla che la Rubrica si apra con la ricerca del cliente già compilata.
+
+Prima di sostituire un file del gestionale, conserva sempre una copia dell'HTML attuale e del backup JSON degli ordini.
