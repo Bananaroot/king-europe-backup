@@ -1,0 +1,31 @@
+{
+  "schema": "king-ups-private-v2",
+  "source": "Trascrizione dalla foto di una vecchia etichetta UPS mostrata in chat; verificare prima di una nuova spedizione.",
+  "from": {
+    "Name": "MARHARYTA DZEMIDOVICH",
+    "Street": "WYSPIAŃSKIEGO 12",
+    "Zip": "66-620",
+    "City": "GUBIN",
+    "Region": "",
+    "Country": "POLONIA",
+    "Phone": "",
+    "Email": ""
+  },
+  "to": {
+    "Name": "SERGHEI DADEA",
+    "Street": "STRADA TRE 5",
+    "Zip": "09012",
+    "City": "POGGIO DEI PINI",
+    "Region": "CA",
+    "Country": "ITALIA",
+    "Phone": "+39 340 899 1467",
+    "Email": ""
+  },
+  "notes": "Sulla vecchia etichetta nel riquadro di origine compaiono anche SERGHEI DADEA e il telefono 3408991467, oltre a MARHARYTA DZEMIDOVICH. Il numero della referente polacca NON è ricavabile con certezza dalla foto: aggiungerlo dopo verifica. La destinazione indicata nella foto è quella di una spedizione precedente; confermare che sia ancora corretta.",
+  "point": "",
+  "parcel": {
+    "weight": "",
+    "dimensions": "",
+    "contents": ""
+  }
+}
