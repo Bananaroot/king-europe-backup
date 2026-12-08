@@ -4685,89 +4685,104 @@ kingLabRender();kingLoadShipping();
 void cloudBoot();
 </script>
 <script src="./KING_sync_foto_catalogo.js?v=20261031-1"></script>
-<!-- KING SYNC — SOLO GRAFICA: quadratino discreto, apribile quando necessario.
-     Non cambia token, code, GitHub, upload/download né la sincronizzazione automatica. -->
-<style id="king-sync-compact-home">
-/* Il pannello è creato dallo script di sync; i dettagli restano tutti accessibili. */
-#king-sync-controls:not(:has(> #king-sync-details[open])) {
-  display:block !important;
-  box-sizing:border-box !important;
-  width:44px !important;
-  min-width:44px !important;
-  max-width:44px !important;
-  height:44px !important;
-  min-height:44px !important;
-  padding:0 !important;
-  margin:7px 16px 3px auto !important;
-  border:1px solid #abc8d8 !important;
-  border-radius:11px !important;
-  background:#eaf3f8 !important;
-  box-shadow:none !important;
-  overflow:hidden !important;
+<style id="king-sync-three-steps">
+/* KING UI 3 LIVELLI. Solo presentazione: nessun cambiamento a SYNC, token e archivio. */
+#king-sync-controls.king-sync-ui-dot {
+  display:block!important;box-sizing:border-box!important;width:48px!important;min-width:48px!important;
+  max-width:48px!important;height:48px!important;min-height:48px!important;
+  margin:8px 17px 6px auto!important;padding:0!important;overflow:hidden!important;
+  border:1px solid #b2cddd!important;border-radius:12px!important;background:#f1f7fa!important;
+  box-shadow:0 1px 5px #36566b15!important;
 }
-#king-sync-controls:not(:has(> #king-sync-details[open])) #king-sync-details {
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-  margin:0 !important;
+#king-sync-controls .king-sync-ui-mini{display:none}
+#king-sync-controls.king-sync-ui-dot > .king-sync-ui-mini{display:flex!important;width:100%;height:100%}
+#king-sync-controls.king-sync-ui-dot > :not(.king-sync-ui-mini){display:none!important}
+#king-sync-controls .king-sync-ui-dot-btn{box-sizing:border-box;display:grid;place-items:center;
+  width:100%;height:100%;padding:0;border:0;border-radius:11px;background:transparent;
+  font-size:25px;font-weight:850;color:#2d7294;cursor:pointer;line-height:1}
+#king-sync-controls .king-sync-ui-dot-btn[data-state="ok"]{color:#287950}
+#king-sync-controls .king-sync-ui-dot-btn[data-state="warn"]{color:#ad6f25}
+#king-sync-controls .king-sync-ui-dot-btn:focus-visible,#king-sync-controls .king-sync-ui-actions button:focus-visible {
+  outline:3px solid #3a85ab;outline-offset:2px}
+#king-sync-controls.king-sync-ui-status,#king-sync-controls.king-sync-ui-full {
+  display:block!important;box-sizing:border-box!important;width:calc(100% - 28px)!important;
+  height:auto!important;max-width:920px!important;min-height:0!important;overflow:visible!important;
+  margin:9px auto 15px!important;padding:11px 13px!important;border:1px solid #b8cfdb!important;
+  border-radius:14px!important;background:#f4faf7!important;box-shadow:none!important;
 }
-#king-sync-controls:not(:has(> #king-sync-details[open])) #king-sync-details > summary {
-  display:grid !important;
-  place-items:center !important;
-  width:100% !important;
-  height:100% !important;
-  margin:0 !important;
-  padding:0 !important;
-  font-size:0 !important;
-  line-height:0 !important;
-  color:#2e6987 !important;
-  list-style:none !important;
-  cursor:pointer !important;
-  -webkit-tap-highlight-color:transparent;
+#king-sync-controls .king-sync-ui-actions{display:none;align-items:center;gap:8px;flex-wrap:wrap}
+#king-sync-controls.king-sync-ui-status > .king-sync-ui-preview,
+#king-sync-controls.king-sync-ui-full > .king-sync-ui-fullnav{display:flex!important}
+#king-sync-controls .king-sync-ui-actions strong{font-size:13px;font-weight:800;color:#285d78;flex:1;min-width:100px}
+#king-sync-controls .king-sync-ui-actions button{background:#dcebf4!important;color:#285f80!important;
+  font-size:12px!important;font-weight:750!important;border:1px solid #c2dbe9!important;
+  border-radius:10px!important;padding:8px 10px!important;min-height:36px!important;cursor:pointer}
+#king-sync-controls.king-sync-ui-status > #king-sync-details{display:none!important}
+#king-sync-controls.king-sync-ui-full > #king-sync-details{display:block!important;overflow-wrap:anywhere}
+#king-sync-controls.king-sync-ui-status > #king-sync-status,
+#king-sync-controls.king-sync-ui-full > #king-sync-status{display:block!important;margin:8px 0 2px!important;
+  line-height:1.55!important;font-size:13px!important;overflow-wrap:anywhere}
+#king-sync-controls.king-sync-ui-full > #king-sync-details > summary{font-size:14px!important;
+  cursor:pointer;color:#285f80;font-weight:800;margin:9px 0}
+#king-sync-controls.king-sync-ui-full input,#king-sync-controls.king-sync-ui-full button{max-width:100%}
+#king-sync-controls.king-sync-ui-full label{max-width:100%;overflow-wrap:anywhere}
+@media (max-width:430px){
+ #king-sync-controls.king-sync-ui-status,#king-sync-controls.king-sync-ui-full{padding:10px!important}
+ #king-sync-controls .king-sync-ui-actions{gap:6px}
+ #king-sync-controls .king-sync-ui-actions strong{flex-basis:100%}
 }
-#king-sync-controls #king-sync-details > summary::-webkit-details-marker {display:none}
-#king-sync-controls #king-sync-details > summary::marker {content:''}
-#king-sync-controls:not(:has(> #king-sync-details[open])) #king-sync-details > summary::after {
-  content:'✓';
-  display:grid;
-  place-items:center;
-  width:25px;
-  height:25px;
-  border:2px solid #528db0;
-  border-radius:6px;
-  color:#286f93;
-  background:#f7fbfe;
-  font:bold 18px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
-#king-sync-controls:not(:has(> #king-sync-details[open])) > #king-sync-status {
-  display:none !important;
-}
-#king-sync-controls:has(> #king-sync-details[open]) {
-  box-sizing:border-box !important;
-  width:calc(100% - 28px) !important;
-  max-width:920px !important;
-  height:auto !important;
-  padding:14px !important;
-  margin:10px auto !important;
-  border:2px solid #a6b4a6 !important;
-  border-radius:12px !important;
-  background:#f4faf4 !important;
-  overflow:visible !important;
-}
-#king-sync-controls:has(> #king-sync-details[open]) #king-sync-details > summary {
-  font-size:14px !important;
-  line-height:1.4 !important;
-  color:#224e68;
-  cursor:pointer;
-}
-#king-sync-controls:has(> #king-sync-details[open]) > #king-sync-status {
-  display:block !important;
-  margin:8px 0 !important;
-  overflow-wrap:anywhere;
-}
-#king-sync-controls #king-sync-details[open] input,
-#king-sync-controls #king-sync-details[open] button { max-width:100%; }
 </style>
+<script id="king-sync-three-steps-controller">
+/* Interfaccia a tre livelli: quadratino -> stato -> impostazioni. Non tocca le funzioni del bridge. */
+(()=>{'use strict';
+ function initialize(){
+  const shell=document.getElementById('king-sync-controls');
+  const details=document.getElementById('king-sync-details');
+  const status=document.getElementById('king-sync-status');
+  if(!shell||!details||!status||shell.dataset.kingUiReady)return false;
+  shell.dataset.kingUiReady='1';
+  const mini=document.createElement('div');mini.className='king-sync-ui-mini';
+  const dot=document.createElement('button');dot.type='button';dot.className='king-sync-ui-dot-btn';
+  dot.title='Controlla lo stato del backup';dot.setAttribute('aria-label','Apri lo stato della sincronizzazione');
+  dot.setAttribute('aria-expanded','false');dot.textContent='↻';mini.append(dot);
+  function actionBar(name,label,options){
+   const bar=document.createElement('div');bar.className='king-sync-ui-actions '+name;
+   const title=document.createElement('strong');title.textContent=label;bar.append(title);
+   for(const [text,fn] of options){const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.addEventListener('click',fn);bar.append(btn)}
+   return bar;
+  }
+  function stage(value){
+   shell.classList.remove('king-sync-ui-dot','king-sync-ui-status','king-sync-ui-full');
+   shell.classList.add('king-sync-ui-'+value);
+   details.open=value==='full';
+   dot.setAttribute('aria-expanded',value==='dot'?'false':'true');
+  }
+  const preview=actionBar('king-sync-ui-preview','☁️ Stato sincronizzazione',[
+   ['Impostazioni',()=>stage('full')],['✕ Chiudi',()=>stage('dot')]]);
+  const fullnav=actionBar('king-sync-ui-fullnav','⚙️ Impostazioni backup',[
+   ['← Stato',()=>stage('status')],['✕ Chiudi',()=>stage('dot')]]);
+  shell.insertBefore(mini,details);shell.insertBefore(preview,details);shell.insertBefore(fullnav,details);
+  dot.addEventListener('click',()=>stage('status'));
+  details.addEventListener('toggle',()=>{
+   if(!details.open&&shell.classList.contains('king-sync-ui-full'))stage('status');
+  });
+  status.setAttribute('role','status');
+  function updateIcon(){
+   const msg=String(status.textContent||'').toLocaleLowerCase('it-IT');
+   const warn=/⚠|errore|mancante|non inizializzato|in attesa|non inviate|sospes|fallit/.test(msg);
+   const ok=!warn&&/✅|già aggiornato|sincronizzat|aggiornat|completat/.test(msg);
+   dot.textContent=warn?'!':ok?'✓':'↻';dot.dataset.state=warn?'warn':ok?'ok':'working';
+   dot.setAttribute('aria-label',warn?'Controlla il backup: attenzione':ok?'Backup: stato aggiornato. Tocca per vedere':'Controlla lo stato del backup');
+  }
+  const observer=new MutationObserver(updateIcon);observer.observe(status,{childList:true,subtree:true,characterData:true});
+  updateIcon();stage('dot');return true;
+ }
+ if(!initialize()){
+  const watch=new MutationObserver(()=>{if(initialize())watch.disconnect()});
+  watch.observe(document.documentElement,{childList:true,subtree:true});
+ }
+})();
+</script>
 <script src="./king-github-sync-bridge.js?v=20261031-auto-pull-2"></script>
 </body>
 </html>

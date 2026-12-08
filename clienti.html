@@ -113,6 +113,14 @@
  .client-main>.stat span{min-width:0;flex:1 1 calc(50% - 5px);padding:11px 7px;font-size:13px;line-height:1.4}
  .client-main>.stat b{font-size:26px}
 }
+
+/* Autocompilazione privata da testo spedizione eBay, senza servizi esterni. */
+.client-import-box{margin:2px 0 12px;border:1px solid #cddfeb;border-radius:12px;padding:10px;background:#edf5fa}
+.client-import-box>summary{font-size:13px;font-weight:800;color:#226c8e;cursor:pointer}
+.client-import-box textarea{width:100%;min-height:80px;margin:9px 0 6px;background:#fff;font-size:13px}
+.client-import-box button{font-size:12px;background:#d7e9f4;color:#235f80;font-weight:800}
+.client-import-hint{font-size:12px;color:#577587;margin:5px 0 8px}
+.client-manual-name-hint{display:block;font-size:11px;color:#6b8190;font-weight:500;margin:0 0 5px}
 </style></head><body>
 <header class="king-shell-header" aria-label="Intestazione KING EUROPE">
  <div class="king-shell-header-inner">
@@ -246,8 +254,8 @@ function cleanExtra(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
  const str=(v,n)=>typeof v==='string'?v.slice(0,n).trim():'';
  const custom=(Array.isArray(raw.custom)?raw.custom:[]).slice(0,8).map(x=>({label:str(x?.label,80),value:str(x?.value,400)})).filter(x=>x.label&&x.value);
- const obj={email:str(raw.email,160),address:str(raw.address,350),phone2:str(raw.phone2,90),note:str(raw.note,4000),custom};
- return obj.email||obj.address||obj.phone2||obj.note||obj.custom.length?obj:null;
+ const obj={recipientName:str(raw.recipientName,120),email:str(raw.email,160),address:str(raw.address,350),phone2:str(raw.phone2,90),note:str(raw.note,4000),custom};
+ return obj.recipientName||obj.email||obj.address||obj.phone2||obj.note||obj.custom.length?obj:null;
 }
 function readCustomerExtras(){
  try{const data=JSON.parse(localStorage.getItem(EXTRA_KEY)||'null');const raw=data&&typeof data==='object'?(data.records||data):{};const result=Object.create(null);for(const [k,v] of Object.entries(raw)){if(k.length>180)continue;const clean=cleanExtra(v);if(clean)result[k]=clean;}return result;}catch{return {};}
@@ -255,22 +263,81 @@ function readCustomerExtras(){
 function saveCustomerExtras(){
  try{localStorage.setItem(EXTRA_KEY,JSON.stringify({version:1,updatedAt:new Date().toISOString(),records:customerExtras}));return true;}catch{return false;}
 }
-function extraCount(extra){return extra?(Number(!!extra.email)+Number(!!extra.address)+Number(!!extra.phone2)+Number(!!extra.note)+extra.custom.length):0;}
+function extraCount(extra){return extra?(Number(!!extra.recipientName)+Number(!!extra.email)+Number(!!extra.address)+Number(!!extra.phone2)+Number(!!extra.note)+extra.custom.length):0;}
+
+/* Esamina SOLO testo incollato dall'utente, sul dispositivo. Nessun servizio, nessun invio automatico. */
+function kingParseCustomerContact(raw){
+ const value=String(raw||'').slice(0,3500).replace(/\r/g,'').trim();
+ if(!value)return {recipientName:'',email:'',phone2:'',address:''};
+ const mail=value.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0]||'';
+ const phoneMatches=[...value.matchAll(/(?:\+\s?39|0039)[\s.\/-]*(?:\d[\s.\/-]*){9,11}|\b(?:3\d{2}|0\d{2,4})(?:[\s.\/-]*\d){6,9}\b/g)];
+ const foundPhone=phoneMatches.map(m=>m[0]).find(v=>{const d=v.replace(/\D/g,'');return d.length>=9&&d.length<=13})||'';
+ const phone=foundPhone.replace(/[\s.\/-]+/g,' ').trim();
+ // Elimina solo valori riconosciuti, senza cancellare parti di indirizzo.
+ let rest=value;
+ if(mail)rest=rest.replace(mail,' ');
+ if(foundPhone)rest=rest.replace(foundPhone,' ');
+ rest=rest.replace(/\b(?:telefono|tel\.?|cellulare|cell\.?|phone|email|e-mail)\s*[:=]?\s*(?=\n|$)/ig,' ');
+ const explicitName=rest.match(/(?:^|\n)\s*(?:destinatario|nome(?:\s+e\s+cognome)?|recipient|full\s+name)\s*:\s*([^\n,;]{4,120})/i)?.[1]?.trim()||'';
+ const street=/\b(?:via|viale|v\.le|piazza|piazzale|corso|strada|vicolo|largo|contrada|frazione|localit[aà]|loc\.?|borgo)\b\s+[\s\S]{4,350}/i;
+ const at=rest.search(street);
+ let address='';
+ if(at>=0){
+  address=rest.slice(at).replace(/\b(?:ordine|riferimento|eBay|metodo spedizione|shipping method)\b\s*:.*/is,'').replace(/\s+/g,' ').trim();
+  // Il testo successivo a una riga "Note:" non è parte dell'indirizzo.
+  address=address.split(/\b(?:note|messaggio|indirizzo email)\s*:/i)[0].replace(/\b(?:telefono|tel\.?|cellulare|cell\.?|phone|email|e-mail)\s*:?\s*$/i,'').replace(/[,.\-\s]+$/,'').slice(0,350);
+ }
+ const lineBefore=at>=0?rest.slice(0,at):rest.split('\n')[0];
+ const nameCandidate=(explicitName||lineBefore.replace(/\b(?:nome|cognome|destinatario|recipient|indirizzo|address|spedizione|shipping)\b\s*[:=]?/ig,' ').replace(/\s+/g,' ').trim()).slice(0,120);
+ const plausibleName=/^[\p{L}'’\s-]{4,120}$/u.test(nameCandidate)&&nameCandidate.split(/\s+/).length>=2&&!/^(?:eBay|ordine|indirizzo|via|viale)\b/i.test(nameCandidate);
+ return {recipientName:plausibleName?nameCandidate:'',email:mail,phone2:phone,address};
+}
+
 function createExtraPanel(customer){
  const d=document.createElement('details');d.className='client-extra';const s=document.createElement('summary');d.append(s);
  const saved=()=>customerExtras[customer.key]||null;
  const updateTitle=()=>{const n=extraCount(saved());s.textContent=n?'✎ Altri dati · '+n:'＋ Altri dati';s.classList.toggle('saved',!!n);};updateTitle();
  const form=document.createElement('form');form.className='client-extra-panel';form.autocomplete='off';form.noValidate=false;
+ const importBox=document.createElement('details');importBox.className='client-import-box';
+ const importSummary=document.createElement('summary');importSummary.textContent='📋 Incolla dati eBay · Compilazione automatica';importBox.append(importSummary);
+ const importHint=document.createElement('p');importHint.className='client-import-hint';importHint.textContent='Incolla anche tutto il blocco con nome, via, CAP, città, telefono ed email. I campi vengono separati sul dispositivo; controllali prima di salvare.';importBox.append(importHint);
+ const importText=document.createElement('textarea');importText.placeholder='Es. Gianni Fusco, Via ... 00139 Roma, +39 3..., email...';importText.maxLength=3500;importBox.append(importText);
+ const importAction=document.createElement('button');importAction.type='button';importAction.textContent='🔎 Riconosci e distribuisci i dati';importBox.append(importAction);
+ const importFeedback=document.createElement('div');importFeedback.className='client-extra-feedback';importFeedback.setAttribute('role','status');importBox.append(importFeedback);
+ form.append(importBox);
  const grid=document.createElement('div');grid.className='client-extra-grid';form.append(grid);
  function field(parent,title,kind,placeholder,max,klass){
   const label=document.createElement('label');label.textContent=title;const control=document.createElement(kind==='textarea'?'textarea':'input');
   if(kind!=='textarea')control.type=kind;control.placeholder=placeholder;control.maxLength=max;control.className=klass||'';
   if(kind==='email')control.inputMode='email';label.append(control);parent.append(label);return control;
  }
+ const recipientName=field(grid,'Nome destinatario (facoltativo)','text','Nome e cognome del cliente',120,'client-extra-recipient');
  const email=field(grid,'Email','email','esempio@email.it',160,'client-extra-email');
  const phone2=field(grid,'Altro recapito','tel','Numero o contatto alternativo',90,'client-extra-phone2');
  const address=field(form,'Indirizzo completo','textarea','Via, numero civico, CAP, città e provincia…',350,'client-extra-address');
  const note=field(form,'Note sul cliente','textarea','Preferenze, richieste o informazioni utili…',4000,'client-extra-note');
+ function recognize(text){
+  const parsed=kingParseCustomerContact(text);
+  const fills=[['nome',recipientName,parsed.recipientName],['email',email,parsed.email],['telefono',phone2,parsed.phone2],['indirizzo',address,parsed.address]];
+  const changed=[];
+  for(const [name,input,result] of fills){if(result&&!input.value.trim()){input.value=result;changed.push(name);}}
+  importFeedback.textContent=changed.length?'✓ Campi compilati: '+changed.join(', ')+'. Verifica i dati e premi Salva dati.':'Nessun campo vuoto riconosciuto. Puoi correggere quelli esistenti manualmente.';
+ }
+ importAction.addEventListener('click',()=>recognize(importText.value));
+ importText.addEventListener('paste',e=>{const pasted=e.clipboardData?.getData('text');if(pasted){e.preventDefault();importText.value=pasted.slice(0,3500);recognize(importText.value);}});
+ // Se incolli un blocco misto direttamente in Indirizzo, distribuisci i campi invece di conservarlo tutto lì.
+ address.addEventListener('paste',e=>{const pasted=e.clipboardData?.getData('text')||'';
+  if(pasted&&(/@|(?:\+\s?39|0039)[\s.\/-]*\d|\b(?:telefono|cellulare|e-mail|email)\b/i).test(pasted)){
+   const parsed=kingParseCustomerContact(pasted);if(parsed.email||parsed.phone2){e.preventDefault();
+    if(parsed.address)address.value=parsed.address;
+    if(parsed.recipientName&&!recipientName.value.trim())recipientName.value=parsed.recipientName;
+    if(parsed.email&&!email.value.trim())email.value=parsed.email;
+    if(parsed.phone2&&!phone2.value.trim())phone2.value=parsed.phone2;
+    importFeedback.textContent='✓ Ho separato i dati incollati. Controlla prima di salvare.';
+   }
+  }
+ });
+
  const customTitle=appendText(form,'div','Altri campi (facoltativi)','client-feature-title');customTitle.style.margin='9px 0 4px';
  const customRows=document.createElement('div');form.append(customRows);
  function addCustom(row){
@@ -287,7 +354,7 @@ function createExtraPanel(customer){
  const submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Salva dati';actions.append(submit);
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annulla';cancel.addEventListener('click',()=>{d.open=false;});actions.append(cancel);form.append(actions);
  const feedback=appendText(form,'div','','client-extra-feedback');feedback.setAttribute('role','status');
- function populate(){const v=saved()||{email:'',address:'',phone2:'',note:'',custom:[]};email.value=v.email;phone2.value=v.phone2;address.value=v.address||'';note.value=v.note;customRows.replaceChildren();for(const x of v.custom)addCustom(x);feedback.textContent='';}
+ function populate(){const v=saved()||{recipientName:'',email:'',address:'',phone2:'',note:'',custom:[]};recipientName.value=v.recipientName||'';email.value=v.email;phone2.value=v.phone2;address.value=v.address||'';note.value=v.note;importText.value='';importFeedback.textContent='';customRows.replaceChildren();for(const x of v.custom)addCustom(x);feedback.textContent='';}
  form.addEventListener('submit',e=>{
   e.preventDefault();if(!form.reportValidity())return;
   let bad=false;const rows=[...customRows.children].map(row=>{
@@ -296,7 +363,7 @@ function createExtraPanel(customer){
    return {label,value};
   });
   if(bad){feedback.textContent='Completa sia il nome sia il valore del campo personalizzato.';return;}
-  const next=cleanExtra({email:email.value,address:address.value,phone2:phone2.value,note:note.value,custom:rows});
+  const next=cleanExtra({recipientName:recipientName.value,email:email.value,address:address.value,phone2:phone2.value,note:note.value,custom:rows});
   const previous=saved();if(next)customerExtras[customer.key]=next;else delete customerExtras[customer.key];
   if(!saveCustomerExtras()){
    if(previous)customerExtras[customer.key]=previous;else delete customerExtras[customer.key];
@@ -338,21 +405,21 @@ for(const o of db.orders){if(!o||typeof o!=='object')continue;const ident=identi
 customers=[...map.values()].map(c=>({...c,ambiguous:c.name==='Nominativo da verificare'||(!c.phone&&c.orders.length>1)}));
 $('status').textContent='✓ Elenco aggiornato dagli ordini locali. Nessuna vendita, scorta o scheda modificata.';render();}catch(e){$('status').textContent='Impossibile leggere l’archivio: '+e.message;}}
 function render(){const q=norm($('search').value),digitsQ=q.replace(/\D/g,''),f=$('filter').value,sort=$('sort').value;
-const arr=customers.filter(c=>(!q||norm(c.name).includes(q)||(digitsQ.length>0&&c.phone.includes(digitsQ))||norm(customerExtras[c.key]?.email).includes(q)||norm(customerExtras[c.key]?.address).includes(q)||(digitsQ.length>=3&&digits(customerExtras[c.key]?.phone2).includes(digitsQ)))&&(f==='all'||f==='repeat'&&c.orders.length>=2&&!c.ambiguous||f==='volume'&&c.units>=5||f==='phone'&&!!c.phone||f==='review'&&c.ambiguous));
+const arr=customers.filter(c=>(!q||(norm(c.name).includes(q)||norm(customerExtras[c.key]?.recipientName).includes(q))||(digitsQ.length>0&&c.phone.includes(digitsQ))||norm(customerExtras[c.key]?.email).includes(q)||norm(customerExtras[c.key]?.address).includes(q)||(digitsQ.length>=3&&digits(customerExtras[c.key]?.phone2).includes(digitsQ)))&&(f==='all'||f==='repeat'&&c.orders.length>=2&&!c.ambiguous||f==='volume'&&c.units>=5||f==='phone'&&!!c.phone||f==='review'&&c.ambiguous));
 arr.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'it'):sort==='orders'?b.orders.length-a.orders.length||b.units-a.units||a.name.localeCompare(b.name,'it'):sort==='recent'?b.lastTs-a.lastTs||b.units-a.units:b.units-a.units||b.orders.length-a.orders.length||a.name.localeCompare(b.name,'it'));
 const levels=[...new Set(customers.map(c=>c.units))].sort((a,b)=>b-a),maxUnits=Math.max(1,...customers.map(c=>c.units));
 $('countClients').textContent=customers.length;$('countOrders').textContent=ordersCount;$('countRepeat').textContent=customers.filter(c=>c.orders.length>=2&&!c.ambiguous).length;$('countUnits').textContent=unitsCount;
 const root=$('list');root.replaceChildren();if(!arr.length){appendText(root,'p','Nessun cliente corrispondente.','empty');return;}
 for(const c of arr){const box=document.createElement('article');box.className='card';const head=document.createElement('div');head.className='client-head';const rank=levels.indexOf(c.units)+1;appendText(head,'span',rank+'°','client-rank'+(rank===1?' top':''));
 const sortedOrders=[...c.orders].sort((a,b)=>dateTs(b.record)-dateTs(a.record));const latest=sortedOrders[0]?.record||null;
-const clientNameLink=document.createElement('a');clientNameLink.className='client-name-link';clientNameLink.textContent=c.name+' ↗';clientNameLink.href=rapidOrderLink(latest,c.name);clientNameLink.title='Apri in Ordine Rapido l’ultimo ordine registrato per '+c.name;head.append(clientNameLink);box.append(head);
+const clientNameLink=document.createElement('a');clientNameLink.className='client-name-link';clientNameLink.textContent=(customerExtras[c.key]?.recipientName||c.name)+' ↗';clientNameLink.href=rapidOrderLink(latest,c.name);clientNameLink.title='Apri in Ordine Rapido l’ultimo ordine registrato per '+c.name;head.append(clientNameLink);box.append(head);if(customerExtras[c.key]?.recipientName&&norm(customerExtras[c.key].recipientName)!==norm(c.name))appendText(box,'small','Nome inserito manualmente · ordine originale: '+c.name,'client-manual-name-hint');
 const accountsLine=document.createElement('div');accountsLine.className='client-account-row';for(const [account,count] of customerAccounts(c))appendText(accountsLine,'span',account+' · '+count+' '+(count===1?'ordine':'ordini'),'client-account-tag');box.append(accountsLine);
 const metrics=document.createElement('div');metrics.className='client-metrics';appendText(metrics,'span',c.units+' '+(c.units===1?'pezzo acquistato':'pezzi acquistati'));appendText(metrics,'span',c.orders.length+' '+(c.orders.length===1?'ordine':'ordini'));appendText(metrics,'span',c.products.size+' '+(c.products.size===1?'prodotto diverso':'prodotti diversi'));box.append(metrics);
 const progress=document.createElement('div');progress.className='client-progress';const bar=document.createElement('div');bar.style.width=(100*c.units/maxUnits).toFixed(2)+'%';progress.append(bar);box.append(progress);
 if(c.units>=5)appendText(box,'span','🏆 Acquisti consistenti · 5+ pezzi','tag volume');if(c.orders.length>=2&&!c.ambiguous)appendText(box,'span','★ Cliente abituale','tag repeat');else if(c.ambiguous)appendText(box,'span','⚠ Identità da verificare','tag maybe');else if(c.units<5)appendText(box,'span','Cliente','tag');
 const contacts=document.createElement('div');contacts.className='client-contact-list';
 const phone=document.createElement('div');phone.className='client-contact-line';const extra=customerExtras[c.key]||null;
-if(c.phone){const a=document.createElement('a');a.textContent=formatPhone(c.phone);a.href='tel:'+(c.phone.startsWith('0')?'':'+39')+c.phone;phone.append('📱 ',a);}else if(extra?.phone2){phone.textContent='📱 '+extra.phone2+' · inserito manualmente';}else phone.textContent='📱 Numero da aggiungere';contacts.append(phone);
+if(extra?.phone2){phone.textContent='📱 '+extra.phone2+' · inserito manualmente';if(c.phone&&digits(extra.phone2)!==c.phone)phone.append(' (nell’ordine: '+formatPhone(c.phone)+')');}else if(c.phone){const a=document.createElement('a');a.textContent=formatPhone(c.phone);a.href='tel:'+(c.phone.startsWith('0')?'':'+39')+c.phone;phone.append('📱 ',a);}else phone.textContent='📱 Numero da aggiungere';contacts.append(phone);
 const addressRecord=sortedOrders.map(i=>orderAddress(i.record)).find(a=>a.value)||{value:'',source:''};
 const effectiveAddress=extra?.address||addressRecord.value;
 const addressLine=document.createElement('div');addressLine.className='client-contact-line';addressLine.textContent=effectiveAddress?'📍 '+effectiveAddress+(extra?.address?'':addressRecord.source==='riferimento'?' · da verificare':''):'📍 Indirizzo da aggiungere';if(!effectiveAddress)addressLine.classList.add('client-contact-muted');contacts.append(addressLine);
