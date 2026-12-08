@@ -89,7 +89,7 @@
 .client-contact-line a{color:#176b94;text-decoration:underline;text-underline-offset:2px}
 .client-contact-muted{color:#8a9ba8}
 .client-order-link{display:inline-flex;align-items:center;gap:4px;color:#1b718f;font-weight:750;font-size:12px;text-decoration:none;margin:6px 0 1px}
-.client-order-link:hover{text-decoration:underline}
+.client-order-link:hover{text-decoration:underline}.client-order-delete:focus-visible{outline:2px solid #b85865;outline-offset:2px}
 .client-order-meta{font-size:11px;color:#648094;margin:5px 0 6px;overflow-wrap:anywhere}
 .client-order-preview{background:#f4f9fc;padding:8px 9px;margin:7px 0 3px;border-radius:10px}
 .client-main>.client-account-row{margin-top:0}
@@ -179,6 +179,16 @@ function orderAccount(o){
 function customerAccounts(c){
  const map=new Map();for(const x of c.orders){const name=orderAccount(x.record);map.set(name,(map.get(name)||0)+1);}
  return [...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'it'));
+}
+/* Dal cliente torna al punto dove la vendita è stata registrata: nessuna modifica in Rubrica. */
+function rapidOrderLink(record, fallback){
+ const params=new URLSearchParams();
+ const id=String(record?.id??'').trim();
+ const ref=String(record?.ref??'').trim();
+ if(id)params.set('ordine',id);
+ else if(ref)params.set('riferimento',ref);
+ else if(fallback)params.set('cerca',fallback);
+ return './ordine-rapido.html'+(params.toString()?'?'+params.toString():'')+'#historySection';
 }
 function centerOrderLink(record, fallback){
  const params=new URLSearchParams();
@@ -335,7 +345,7 @@ $('countClients').textContent=customers.length;$('countOrders').textContent=orde
 const root=$('list');root.replaceChildren();if(!arr.length){appendText(root,'p','Nessun cliente corrispondente.','empty');return;}
 for(const c of arr){const box=document.createElement('article');box.className='card';const head=document.createElement('div');head.className='client-head';const rank=levels.indexOf(c.units)+1;appendText(head,'span',rank+'°','client-rank'+(rank===1?' top':''));
 const sortedOrders=[...c.orders].sort((a,b)=>dateTs(b.record)-dateTs(a.record));const latest=sortedOrders[0]?.record||null;
-const clientNameLink=document.createElement('a');clientNameLink.className='client-name-link';clientNameLink.textContent=c.name+' ↗';clientNameLink.href=centerOrderLink(latest,c.name);clientNameLink.title='Apri nel Centro vendite l’ultimo ordine registrato per '+c.name;head.append(clientNameLink);box.append(head);
+const clientNameLink=document.createElement('a');clientNameLink.className='client-name-link';clientNameLink.textContent=c.name+' ↗';clientNameLink.href=rapidOrderLink(latest,c.name);clientNameLink.title='Apri in Ordine Rapido l’ultimo ordine registrato per '+c.name;head.append(clientNameLink);box.append(head);
 const accountsLine=document.createElement('div');accountsLine.className='client-account-row';for(const [account,count] of customerAccounts(c))appendText(accountsLine,'span',account+' · '+count+' '+(count===1?'ordine':'ordini'),'client-account-tag');box.append(accountsLine);
 const metrics=document.createElement('div');metrics.className='client-metrics';appendText(metrics,'span',c.units+' '+(c.units===1?'pezzo acquistato':'pezzi acquistati'));appendText(metrics,'span',c.orders.length+' '+(c.orders.length===1?'ordine':'ordini'));appendText(metrics,'span',c.products.size+' '+(c.products.size===1?'prodotto diverso':'prodotti diversi'));box.append(metrics);
 const progress=document.createElement('div');progress.className='client-progress';const bar=document.createElement('div');bar.style.width=(100*c.units/maxUnits).toFixed(2)+'%';progress.append(bar);box.append(progress);
@@ -356,7 +366,8 @@ for(const item of sortedOrders){const block=document.createElement('div');block.
 const orderMeta=appendText(block,'div','Riferimento: '+String(item.record.id||item.record.ref||'—').slice(0,130),'client-order-meta');
 const addr=orderAddress(item.record);if(addr.value)appendText(block,'div','📍 '+addr.value+(addr.source==='riferimento'?' · da verificare':''),'client-order-meta');
 for(const line of item.lines)appendProduct(block,line,true);
-const orderLink=document.createElement('a');orderLink.className='client-order-link';orderLink.href=centerOrderLink(item.record,c.name);orderLink.textContent='↗ Apri questo ordine nel Centro vendite';block.append(orderLink);details.append(block);}
+const orderLink=document.createElement('a');orderLink.className='client-order-link';orderLink.href=rapidOrderLink(item.record,c.name);orderLink.textContent='↗ Apri questo ordine in Ordine Rapido';block.append(orderLink);
+details.append(block);}
 const tools=document.createElement('div');tools.className='client-card-tools';tools.append(details,createExtraPanel(c));box.append(tools);root.append(box);}
 }
 /* Apertura mirata dalla scheda ordine: usa solo la ricerca già presente in Rubrica. */

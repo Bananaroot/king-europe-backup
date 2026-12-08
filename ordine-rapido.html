@@ -68,6 +68,13 @@ header.king-header button{width:auto}
 .order-product-name:hover{text-decoration:underline}
 .order-product-count{flex:0 0 auto;white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:800;border-radius:9px;color:#236b91;background:#dcebf5}
 @media (max-width:380px){.order-product-row{gap:7px;padding:6px}.order-photo-link{flex-basis:50px;width:50px;height:52px}.order-product-count{padding:4px 5px}}
+/* KING: modifica mirata allo storico, nessun cambio al carrello, vendite o ai calcoli esistenti */
+.order-targeted{border:2px solid #347fa6;box-shadow:0 0 0 3px #dcecf6;scroll-margin-top:16px}
+.king-quick-delete{background:#fff0f1!important;color:#9e3346!important;border:1px solid #e6b9c3!important}
+.king-quick-delete:hover{background:#ffe5e8!important}
+.king-quick-delete:focus-visible{outline:3px solid #a34a62;outline-offset:3px}
+.king-order-tip{margin:8px 0 0;font-size:12px;color:#527185}
+.king-quick-delete-note{font-size:12px;color:#65798b;line-height:1.45;margin:8px 0 0}
 </style></head><body>
 <header class="king-header"><div class="wrap"><div class="brandline">
 <a class="brand" href="./index.html?page=home" onclick="return kingReturnHome(event)" aria-label="Torna alla Home"><span class="crown">♛</span><span>KING EUROPE MANAGER</span></a>
@@ -266,6 +273,9 @@ function renderHistory(){
  if(!visible.length){root.textContent=search?'Nessun ordine corrispondente.':'Non risultano ordini nell’archivio condiviso.';return;}
  for(const {o} of visible){
   const item=document.createElement('div');item.className='order';
+  item.dataset.kingOrderId=String(o.id??'');
+  const focusedId=new URLSearchParams(location.search).get('ordine');
+  if(focusedId && item.dataset.kingOrderId===focusedId)item.classList.add('order-targeted');
   const title=document.createElement('b');title.textContent=(o.platform||'Canale non specificato')+' · '+(o.ref||'Riferimento non presente');
   const lines=orderLines(o);
   const productRows=document.createElement('div');productRows.className='order-product-lines';
@@ -291,8 +301,95 @@ function renderHistory(){
   details.append(summary,body);
   const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='8px';
   const repeat=document.createElement('button');repeat.type='button';repeat.textContent='↻ Ripeti prodotti (nuovo ordine)';repeat.onclick=()=>kingRepeatOrder(o.id);
-  actions.append(repeat);item.append(title,productRows,date,details,actions);root.append(item);
+  actions.append(repeat);
+  const deleteButton=document.createElement('button');deleteButton.type='button';
+  deleteButton.className='king-quick-delete';deleteButton.textContent='🗑 Elimina ordine';
+  deleteButton.setAttribute('aria-label','Elimina questa vendita dallo storico: '+String(o.ref||o.id||'ordine'));
+  deleteButton.onclick=()=>kingDeleteHistoryOrder(o.id);
+  actions.append(deleteButton);
+  item.append(title,productRows,date,details,actions);root.append(item);
  }
+}
+/* La cancellazione vera avviene solo in Ordine Rapido, con singolo ID, conferma
+   e ripristino delle sole scorte di cui l'ordine dichiara lo scarico. */
+function kingRefundsForOrder(order, stock){
+ const refunds=new Map();
+ if(order.stockDeducted!==true)return refunds;
+ const isMulti=Array.isArray(order.items)&&order.items.length>0;
+ const lines=isMulti?order.items:[order];
+ for(const line of lines){
+  if(isMulti&&line.stockDeducted===false)continue;
+  const id=isMulti?(line.stockId??line.product):(order.stockId??order.product);
+  const matching=stock.filter(s=>id!=null&&String(s.id)===String(id));
+  const count=Number(line.qty??line.quantity);
+  if(matching.length!==1||!Number.isInteger(count)||count<=0){
+   throw Error('Scorte non collegabili con certezza per '+(line.productName||line.name||order.ref||'un prodotto')+'. Nessun ordine eliminato.');
+  }
+  const key=String(matching[0].id),old=refunds.get(key);
+  if(old)old.count+=count;else refunds.set(key,{stock:matching[0],count});
+ }
+ return refunds;
+}
+function kingDeleteHistoryOrder(orderId){
+ if(!ready||busy)return alert('Archivio in aggiornamento. Riprova dopo aver controllato lo stato.');
+ if(orderId==null)return;
+ const id=String(orderId);
+ try{
+  const current=localRead();
+  const matches=current.orders.filter(o=>String(o.id)===id);
+  if(matches.length!==1)throw Error('Ordine non individuabile in modo univoco. Nessuna modifica.');
+  const order=matches[0];
+  // Prima verifica tutte le righe e i collegamenti; mai un ripristino parziale.
+  const refunds=kingRefundsForOrder(order,current.stock);
+  const lines=Array.isArray(order.items)&&order.items.length?order.items:[order];
+  const description=lines.map(line=>{
+   const n=Number(line.qty??line.quantity);
+   return '• '+(Number.isFinite(n)?n:'?')+' × '+(line.productName||line.name||line.productNameSnapshot||'Prodotto registrato');
+  }).join('\n');
+  const effect=order.stockDeducted===true
+    ?'SCORTE: verranno RESTITUITE '+[...refunds.values()].reduce((s,x)=>s+x.count,0)+' confezioni ai prodotti interessati.'
+    :order.stockDeducted===false
+    ?'SCORTE: nessun ripristino perché questo ordine NON aveva scaricato il magazzino.'
+    :'SCORTE: stato dello scarico NON VERIFICABILE (ordine storico). Non verrà aggiunta alcuna quantità automaticamente: controlla il magazzino.';
+  if(!confirm('Eliminare DEFINITIVAMENTE questa vendita da Ordine Rapido?\n\n'+
+     'Account: '+(order.platform||'da verificare')+'\nRiferimento: '+(order.ref||'—')+
+     '\n\n'+description+'\n\n'+effect+
+     '\n\nSe vuoi preparare una nuova vendita con gli stessi prodotti, premi prima «Ripeti prodotti (nuovo ordine)».\n\nConfermi?'))return;
+  busy=true;
+  try{
+   const next=localRead();
+   const freshMatches=next.orders.filter(o=>String(o.id)===id);
+   if(freshMatches.length!==1||JSON.stringify(freshMatches[0])!==JSON.stringify(order))throw Error('L’ordine è cambiato: aggiornare la pagina prima di eliminarlo. Nessuna modifica.');
+   const freshRefunds=kingRefundsForOrder(freshMatches[0],next.stock);
+   for(const {stock:s,count} of freshRefunds.values()){
+    const before=Number(s.qty);
+    if(!Number.isFinite(before)||before<0)throw Error('Giacenza non valida per '+s.name+'. Nessuna modifica.');
+    s.qty=before+count;
+   }
+   next.orders=next.orders.filter(o=>String(o.id)!==id);
+   // Salva scorte + ordini in una singola scrittura usando il percorso già funzionante.
+   localWrite(next);
+   const url=new URL(location.href);url.searchParams.delete('ordine');url.searchParams.delete('riferimento');
+   history.replaceState(null,'',url.pathname+url.search+url.hash);
+   $('historySearch').value='';
+   $('connection').textContent='✓ BACKUP locale · '+next.products.length+' prodotti · '+next.stock.length+' righe di magazzino · '+next.orders.length+' ordini';
+   renderHistory();renderProducts();preview();
+   alert('Ordine eliminato dall’archivio locale. '+(order.stockDeducted===true?'Le scorte documentate sono state restituite.':'Controlla le scorte prima di registrare una nuova vendita.')+' Il backup GitHub segue la sincronizzazione già configurata.');
+  }finally{busy=false;preview();}
+ }catch(e){alert('Eliminazione non completata: '+e.message);}
+}
+function kingOpenLinkedHistoryOrder(){
+ const q=new URLSearchParams(location.search);
+ const id=q.get('ordine'), ref=q.get('riferimento'), keyword=q.get('cerca');
+ const term=String(id||ref||keyword||'').trim().slice(0,200);
+ if(!term)return;
+ $('historySearch').value=term;
+ $('historyLimit').value='all';
+ renderHistory();
+ const exact=id?[...$('history').querySelectorAll('[data-king-order-id]')].find(el=>el.dataset.kingOrderId===id):null;
+ if(exact)exact.classList.add('order-targeted');
+ const spot=exact||$('historySection');
+ requestAnimationFrame(()=>spot.scrollIntoView({block:'start',behavior:'auto'}));
 }
 const LOCAL_KEY="king_europe_manager_EMERGENZA_2026_v1";
 function localRead(){
@@ -424,6 +521,7 @@ function kingRenderSearch(){
 }
 
 loadData();
+kingOpenLinkedHistoryOrder();
 // Open the existing search dialog when arriving from Sconti or Hype.
 // This does not change product search, thumbnails, or imageFor().
 try { const mode=new URLSearchParams(location.search).get('kingSearch');
