@@ -670,6 +670,16 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 .king-world-maps-note{font-size:11px;color:#6b8291;line-height:1.45;margin:7px 0 0}
 @media (max-width:380px){.king-world-mode button{padding:7px 8px;font-size:11px}.king-world-map svg{max-height:320px}}
 </style>
+
+<style id="king-ups-menu-addon-2026">
+/* Sola aggiunta visuale: il vecchio collegamento Ordini resta identico. */
+.menu .king-ordini-pair{position:relative;min-width:0;min-height:75px}
+.menu .king-ordini-pair>a[data-nav="ordini"]{height:100%;min-height:75px}
+.menu .king-ordini-pair>a.king-ups-mini{position:absolute;top:4px;right:4px;min-height:0;width:36px;height:34px;padding:0;background:transparent;border:0;border-radius:7px;z-index:1;display:grid;place-items:center}
+.menu .king-ups-mini .king-ups-shield{font-size:10px;font-weight:1000;line-height:1;color:#291f0c;background:linear-gradient(140deg,#ffe680,#f6bd00);border:1.5px solid #614813;width:31px;height:30px;display:grid;place-items:center;clip-path:polygon(6% 0,94% 0,94% 68%,75% 90%,50% 100%,25% 90%,6% 68%)}
+.menu .king-ups-mini:focus-visible{outline:2px solid #e1a900;outline-offset:2px}
+.king-ups-in-orders{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;background:#ffedab;border:1px solid #ebc35c;border-radius:10px;color:#514010;text-decoration:none;font-weight:800;font-size:12px;white-space:nowrap}
+</style>
 </head>
 <body>
 
@@ -738,7 +748,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <a href="?page=centro" data-nav="centro"><span class="symbol">✈️</span>Centro ordini</a>
 <a href="?page=strategiche" data-nav="strategiche"><span class="symbol">🛡️</span>Riordino e Scorte Strategiche</a>
 <a href="?page=bestseller" data-nav="bestseller"><span class="symbol">🏆</span>Bestseller</a>
-<a href="?page=ordini" data-nav="ordini"><span class="symbol">🛒</span>Ordini</a>
+<div class="king-ordini-pair"><a href="?page=ordini" data-nav="ordini"><span class="symbol">🛒</span>Ordini</a><a class="king-ups-mini" href="./ups-spedizioni.html" aria-label="Apri preparazione spedizioni UPS" title="Prepara etichetta UPS"><span class="king-ups-shield">UPS</span></a></div>
 <a href="./clienti.html"><span class="symbol">👥</span>Rubrica Clienti</a>
 <a href="./centro-ordini-ebay.html"><span class="symbol">🛍️</span>Centro vendite eBay</a>
 <a href="?page=prodotti" data-nav="prodotti"><span class="symbol">🔗</span>Prodotti</a>
@@ -1155,6 +1165,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 <section id="ordini" class="page">
 <div class="card">
 <h2>🛒 Ordini eBay / Etsy</h2>
+<div class="actions" style="margin:7px 0 12px"><a class="king-ups-in-orders" href="./ups-spedizioni.html">▰ UPS · Prepara etichetta</a></div>
 <p>Registra gli ordini senza inserire dati personali dei clienti.</p>
 <div class="actions" style="margin:12px 0"><a class="btn" href="?page=centro&focus=riordino">🛒 Apri Riordino intelligente →</a></div>
 <label>Riferimento anonimo ordine</label>
