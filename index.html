@@ -4685,6 +4685,89 @@ kingLabRender();kingLoadShipping();
 void cloudBoot();
 </script>
 <script src="./KING_sync_foto_catalogo.js?v=20261031-1"></script>
+<!-- KING SYNC — SOLO GRAFICA: quadratino discreto, apribile quando necessario.
+     Non cambia token, code, GitHub, upload/download né la sincronizzazione automatica. -->
+<style id="king-sync-compact-home">
+/* Il pannello è creato dallo script di sync; i dettagli restano tutti accessibili. */
+#king-sync-controls:not(:has(> #king-sync-details[open])) {
+  display:block !important;
+  box-sizing:border-box !important;
+  width:44px !important;
+  min-width:44px !important;
+  max-width:44px !important;
+  height:44px !important;
+  min-height:44px !important;
+  padding:0 !important;
+  margin:7px 16px 3px auto !important;
+  border:1px solid #abc8d8 !important;
+  border-radius:11px !important;
+  background:#eaf3f8 !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+}
+#king-sync-controls:not(:has(> #king-sync-details[open])) #king-sync-details {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  margin:0 !important;
+}
+#king-sync-controls:not(:has(> #king-sync-details[open])) #king-sync-details > summary {
+  display:grid !important;
+  place-items:center !important;
+  width:100% !important;
+  height:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  font-size:0 !important;
+  line-height:0 !important;
+  color:#2e6987 !important;
+  list-style:none !important;
+  cursor:pointer !important;
+  -webkit-tap-highlight-color:transparent;
+}
+#king-sync-controls #king-sync-details > summary::-webkit-details-marker {display:none}
+#king-sync-controls #king-sync-details > summary::marker {content:''}
+#king-sync-controls:not(:has(> #king-sync-details[open])) #king-sync-details > summary::after {
+  content:'✓';
+  display:grid;
+  place-items:center;
+  width:25px;
+  height:25px;
+  border:2px solid #528db0;
+  border-radius:6px;
+  color:#286f93;
+  background:#f7fbfe;
+  font:bold 18px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+#king-sync-controls:not(:has(> #king-sync-details[open])) > #king-sync-status {
+  display:none !important;
+}
+#king-sync-controls:has(> #king-sync-details[open]) {
+  box-sizing:border-box !important;
+  width:calc(100% - 28px) !important;
+  max-width:920px !important;
+  height:auto !important;
+  padding:14px !important;
+  margin:10px auto !important;
+  border:2px solid #a6b4a6 !important;
+  border-radius:12px !important;
+  background:#f4faf4 !important;
+  overflow:visible !important;
+}
+#king-sync-controls:has(> #king-sync-details[open]) #king-sync-details > summary {
+  font-size:14px !important;
+  line-height:1.4 !important;
+  color:#224e68;
+  cursor:pointer;
+}
+#king-sync-controls:has(> #king-sync-details[open]) > #king-sync-status {
+  display:block !important;
+  margin:8px 0 !important;
+  overflow-wrap:anywhere;
+}
+#king-sync-controls #king-sync-details[open] input,
+#king-sync-controls #king-sync-details[open] button { max-width:100%; }
+</style>
 <script src="./king-github-sync-bridge.js?v=20261031-auto-pull-2"></script>
 </body>
 </html>

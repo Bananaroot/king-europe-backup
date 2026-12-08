@@ -1,6 +1,11 @@
-MODIFICA MIRATA
-- Rimossa una sola scheda della Home: “📦 Gestione cataloghi” con pulsante “Apri magazzino BULK (DEMO)”.
-- Il pulsante B nell’intestazione rimane, come tutte le altre pagine e funzioni.
-- Rimane il riquadro Backup foto e magazzino, perché non è stato chiesto di toglierlo.
-- Non sono stati alterati JavaScript, archivio vendite, ordini o dati di magazzino.
-- Modifica effettuata dalla versione locale KING_EUROPE_MENU_UNIFICATO/index.html.
+MODIFICHE: solo CSS aggiunto a index.html, a fine pagina.
+
+NON SONO CAMBIATI: script di sincronizzazione, token, archivi, coda delle operazioni, ordini, magazzino, rubrica, conteggi, altri menu, prodotti. La sincronizzazione prosegue anche col quadratino chiuso: viene nascosta solo la sua interfaccia.
+
+COME INSTALLARE:
+1. Estrai lo ZIP sul telefono o computer.
+2. Sostituisci su GitHub esclusivamente il file index.html nella cartella principale.
+3. Aggiorna la Home e cerca il piccolo quadratino con ✓ subito sotto l'intestazione: toccalo per aprire/richiudere SYNC.
+4. Se la pagina sembra vecchia, ricaricala senza cache.
+
+Il codice usa :has(), compatibile con Safari su iOS 18.
