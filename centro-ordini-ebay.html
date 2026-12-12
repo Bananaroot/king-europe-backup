@@ -84,20 +84,26 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 <button class="primary" id="keRead">Leggi risultati GitHub</button>
 <a href="./index.html?page=home#kingSyncOrdersCard">Apri SYNC</a>
 <p><small>Gli ordini completati rilevati da eBay restano separati dagli ordini registrati nel gestionale. Il primo controllo crea la base. Gli avvisi restano visibili finché li segni come letti.</small></p>
-<details><summary>Importa i dati iniziali</summary><label>Seleziona profili-iniziali.json dal pacchetto<input id="keImport" type="file" accept=".json"></label><small>Compila solo i profili mancanti. Verifica gli abbinamenti prima di confermare.</small></details><div id="keGrid"></div></details>
+<details><summary>Importa i dati iniziali</summary><label>Seleziona profili-iniziali.json dal pacchetto<input id="keImport" type="file" accept=".json"></label><small>Compila i profili mancanti e aggiunge la foto iniziale di Vania solo se assente. I dati esistenti non vengono sovrascritti.</small></details><div id="keGrid"></div></details>
+<script src="./king-ebay-profili-v4.js?v=4"></script>
 <script>
 (()=>{
 const el=id=>document.getElementById(id), names=['Serghei','Giancarla','Vania','Tonio','Monene'], msg=t=>el('keMsg').textContent=t;
 const fmt=t=>t?new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let doc={schema:1,accounts:{}},sha,ready=false,busy=false;
+const P=window.KingEbayProfiles;
+let doc=P.memory(),busy=false,editing=false;
+const drafts={};
+const statusText=()=>Object.keys(doc.accounts).length+'/5 configurati · ultimo tentativo automatico '+fmt(doc.lastRun);
+async function loadDrafts(){for(const n of names)drafts[n]=await P.getDraft(n)}
 function draw(){
  el('keGrid').innerHTML=names.map(n=>{
- const a=doc.accounts[n]||{},h=a.history||[],last=h.at(-1)||{},s=a.start||{},u=a.user||'',pic=localStorage.getItem('keImg'+n);
+ const a=doc.accounts[n]||{},h=a.history||[],last=h.at(-1)||{},s=a.start||{},u=a.user||'',draft=drafts[n],pic=P.picture(a,n),formPic=draft?.photo!==undefined?draft.photo:pic;
  const input=(key,title,val,type='number')=>'<label>'+title+'<input name="'+key+'" type="'+type+'" min="0" step="any" value="'+esc(val)+'"></label>';
  const shared={Giancarla:'fl6eCS',Serghei:'JA0YjS',Vania:'9Kg7kp',Monene:'VXY8Vl'};
- const profile=shared[n]?'https://ebay.io/m/'+shared[n]:n==='Giancarla'&&u==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':u?'https://www.ebay.it/usr/'+encodeURIComponent(u):n==='Monene'?'https://ebay.io/m/VXY8Vl':'';
+ const profile=n==='Giancarla'&&u==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':u?'https://www.ebay.it/usr/'+encodeURIComponent(u):shared[n]?'https://ebay.io/m/'+shared[n]:'';
  const manual=a.manual||[],m=manual.at(-1)||s,l=a.publicLog||[],r=l.at(-1)||{},v=r.at&&(r.at>m.at||!m.at)?r:m;
+ const formValues=draft?.values||v;
  const avatar=pic?'<img style="width:48px;height:48px;border-radius:50%;object-fit:cover" alt="Foto" src="'+esc(pic)+'">':n[0];
  return '<article>'+(profile?'<a style="float:right;border-radius:50%;min-width:48px;text-align:center" target="_blank" rel="noopener" aria-label="Apri profilo '+n+'" href="'+profile+'">'+avatar+'</a>':'')+'<b>eBay · '+n+'</b><small>'+esc(u?'@'+u:'Da configurare')+(n==='Tonio'?' · Australia':'')+'</small>'+
  (a.pending?'<p class="news">+'+a.pending+' ordini completati · '+a.pendingQty+' pezzi da verificare</p>':'')+
@@ -110,81 +116,50 @@ function draw(){
   '<a href="?account='+n+'#accountTabs">Ordini registrati</a>'+
  (a.pending||a.publicPending?'<button data-ack="'+n+'">Segna come letti</button>':'')+
  '<details><summary>Storico e variazioni</summary>'+[...manual,...l].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,40).map(t=>'<small>'+fmt(t.at)+' · Follower '+esc(t.followers??'—')+' · Venduti '+esc(t.units??'—')+' · Positivi '+esc(t.percent??'—')+'%</small>').join('')+([...h].reverse().map(r=>'<small>'+fmt(r.at)+' · +'+r.add+' ordini · +'+r.qty+' pz · Feedback '+esc(r.score??'—')+' ('+esc(r.delta??'—')+')</small>').join('')||'Nessuna lettura')+'</details>'+
- '<details '+(!u?'open':'')+'><summary>Profilo e foto iniziale</summary><form data-n="'+n+'">'+input('user','Nome utente o link /usr/',u||(n==='Serghei'?'serda6262':''),'text')+input('units','Articoli venduti sul profilo',v.units)+input('followers','Follower',v.followers)+input('percent','Feedback positivi %',v.percent)+input('score','Punteggio feedback',v.score)+
- '<label>Screenshot facoltativo<input type="file" accept="image/*"></label><small>Foto solo su questo dispositivo. Trascrivi i numeri nei campi sopra.</small>'+
- (pic?'<img src="'+esc(pic)+'" alt="Profilo iniziale"><button type="button" data-del="'+n+'">Rimuovi foto</button>':'')+
- '<button class="primary">Salva profilo su GitHub</button><small role="status"></small></form></details></article>'
+ '<details '+(!u||draft?'open':'')+'><summary>Profilo e foto iniziale</summary><form data-n="'+n+'">'+(draft?'<p class="news">Bozza sul dispositivo · non ancora confermata su GitHub.</p>':'')+input('user','Nome utente o link /usr/ o /str/',draft?.user||u||(n==='Serghei'?'serda6262':''),'text')+input('units','Articoli venduti sul profilo',formValues.units)+input('followers','Follower',formValues.followers)+input('percent','Feedback positivi %',formValues.percent)+input('score','Punteggio feedback',formValues.score)+
+ '<label>Foto profilo (meglio quadrata)<input type="file" accept="image/*"></label><small>Foto e numeri salvati insieme nel repository privato. Ritaglia il volto se parti da uno screenshot.</small>'+
+ (formPic?'<img style="width:80px;height:80px;border-radius:50%;object-fit:cover" src="'+esc(formPic)+'" alt="Profilo iniziale"><button type="button" data-del="'+n+'">Rimuovi foto</button>':'')+
+ '<button class="primary">Salva profilo su GitHub</button>'+(draft?'<button type="button" data-discard="'+n+'">Scarta bozza</button>':'')+'<small role="status"></small></form></details></article>'
  }).join('')
 }
-async function sync(change){
- if(busy)return;busy=true;
- try{
- const c={owner:'Bananaroot',repo:'king-sync-test',branch:'main',...JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}')},token=sessionStorage.getItem('KING_SYNC_TOKEN');
- if(!token||c.enabled===false)throw Error('Autorizza SYNC nella Home e torna qui nella stessa scheda.');
- if(![c.owner,c.repo].every(v=>/^[\w.-]+$/.test(v)&&!v.startsWith('.')))throw Error('Verifica SYNC');
- const root='https://api.github.com/repos/'+c.owner+'/'+c.repo,path='/contents/king-sync-test/king-ebay-accounts.json';
- const req=(url,opt={})=>fetch(root+url,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',...opt});
- const meta=await (await req('')).json();if(!meta.private||meta.default_branch!==c.branch)throw Error('Controlla repository privato e ramo SYNC.');
- let r=await req(path+'?ref='+encodeURIComponent(c.branch)),obj=r.ok?await r.json():{};
- if(!r.ok&&r.status!==404)throw Error('Lettura GitHub fallita '+r.status);
- if(change&&(!ready||sha!==obj.sha))throw Error('Premi Leggi risultati GitHub prima di salvare. I dati remoti sono cambiati o non sono stati letti.');
- const d=r.ok?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(obj.content),x=>x.charCodeAt(0)))):{schema:1,accounts:{}};
- if(d.schema!==1||!d.accounts)throw Error('JSON non riconosciuto');
- if(change){
- change(d);
- const content=btoa(Array.from(new TextEncoder().encode(JSON.stringify(d)),v=>String.fromCharCode(v)).join(''));
- r=await req(path,{method:'PUT',body:JSON.stringify({branch:c.branch,sha,content,message:'KING eBay · profili e avvisi',})});
- if(!r.ok)throw Error('Salvataggio fallito '+r.status+'. Rileggi GitHub e riprova.');
- obj.sha=(await r.json()).content.sha;
- }
- doc=d;sha=obj.sha;ready=true;localStorage.setItem('keHome3:'+c.owner+'/'+c.repo+'/'+c.branch,JSON.stringify(d));draw();
- msg((change?'Salvato su GitHub. ':'')+'Ultimo tentativo automatico '+fmt(d.lastRun)+' · '+Object.keys(d.accounts).length+'/5 configurati');
- return true
- }catch(e){msg(e.message);return false}finally{busy=false}
+async function run(action,success,redraw=true){
+ if(busy){msg('Operazione in corso. Riprova.');return false}busy=true;
+ try{const d=await action();if(d?.accounts)doc=d;if(redraw)draw();msg(success+' · '+statusText());return true}
+ catch(e){msg(e.message);return false}finally{busy=false}
 }
+async function refresh(){if(busy)return;const ok=await run(()=>P.read(),'Dati letti da GitHub',false);if(ok&&!editing)draw()}
 el('keImport').onchange=async e=>{
- try{
- const seed=JSON.parse(await e.target.files[0].text());
- const add=names.filter(n=>seed[n]&&!doc.accounts[n]);
- if(!add.length)return msg('Profili già presenti.');
- if(!confirm('Salvare su SYNC? '+add.map(n=>n+' · '+seed[n].user).join(' / ')))return;
- await sync(d=>{for(const n of add){
- const {user,units,score,percent,followers}=seed[n];
- if(!/^[a-z0-9._*-]{2,64}$/.test(user)||Object.values(d.accounts).some(a=>a.user===user)||![units,score,percent,followers].every(v=>v===null||Number.isFinite(v)))throw Error('Profilo duplicato o valori non validi');
- d.accounts[n]={user,start:{units,score,percent,followers},manual:[{at:'2026-12-12',units,score,percent,followers}]}
- }})
- }catch{msg('Verifica il file dei profili.')}finally{e.target.value=''}
+ try{const seed=JSON.parse(await e.target.files[0].text());if(!confirm('Importare i profili mancanti e la foto iniziale di Vania se assente? I numeri e le foto già salvate non vengono sovrascritti.'))return;
+ await run(()=>P.importSeed(seed),'Importazione confermata su GitHub',!editing)}catch(ex){msg(ex.message||'Verifica il file dei profili.')}finally{e.target.value=''}
 };
-el('keRead').onclick=()=>sync();
-el('keGrid').onclick=e=>{
- const {ack,del}=e.target.dataset;
- if(ack)sync(d=>{d.accounts[ack].publicPending=d.accounts[ack].pending=d.accounts[ack].pendingQty=0});
- if(del){localStorage.removeItem('keImg'+del);e.target.previousElementSibling.remove();e.target.remove()}
+el('keRead').onclick=refresh;
+el('keGrid').oninput=()=>{editing=true};
+el('keGrid').onclick=async e=>{
+ const {ack,del,discard}=e.target.dataset;
+ if(ack)await run(()=>P.transact(d=>{const a=d.accounts[ack];if(a)a.publicPending=a.pending=a.pendingQty=0}),'Avvisi aggiornati',!editing);
+ if(del){const f=e.target.closest('form');f.dataset.removePhoto='1';const img=e.target.previousElementSibling;if(img?.tagName==='IMG')img.remove();e.target.remove();editing=true;f.lastElementChild.textContent='Foto da rimuovere: premi Salva profilo su GitHub.'}
+ if(discard){if(busy)return;await P.setDraft(discard,undefined);drafts[discard]=null;editing=false;draw()}
 };
 el('keGrid').onsubmit=async e=>{
- e.preventDefault();const f=e.target,n=f.dataset.n,err=f.lastElementChild;
+ e.preventDefault();if(busy){msg('Operazione in corso. Riprova.');return}const f=e.target,n=f.dataset.n,err=f.lastElementChild,btn=f.querySelector('button.primary');btn.disabled=true;
  try{
- let user=f.elements.user.value.trim().replace(/^@/,'').replace(/^https:\/\/(?:www\.|m\.)?ebay\.(?:it|com|com\.au|co\.uk|de|fr)\/usr\/([^/?#]+).*$/i,'$1').toLowerCase();
- user=({'https://ebay.io/m/fl6ecs':'kingintegratorialimentari','https://ebay.io/m/ja0yjs':'serda6262','https://ebay.io/m/9kg7kp':'va_453875','https://ebay.io/m/vxy8vl':'monene95'})[user]||user;
- if(!/^[a-z0-9._*-]{2,64}$/.test(user))throw Error('Inserisci il nome utente eBay o il link del profilo /usr/.');
- const num=k=>f.elements[k].value===''?null:Number(f.elements[k].value);
- const file=f.querySelector('[type=file]').files[0];let pic;
- if(file){const im=await createImageBitmap(file),cv=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(im.width,im.height));cv.width=im.width*scale;cv.height=im.height*scale;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);pic=cv.toDataURL('image/jpeg',.74);im.close()}
- const values={units:num('units'),score:num('score'),percent:num('percent'),followers:num('followers')};
- if(values.percent>100||[values.score,values.units,values.followers].some(k=>k!==null&&!Number.isSafeInteger(k)))throw Error('Controlla percentuale e quantità.');
- const old=doc.accounts[n];if(old&&old.user!==user&&!confirm('Cambio profilo. Ripartire da zero per '+n+'? Lo storico precedente resta nelle versioni GitHub.'))return;
- const ok=await sync(d=>{
- if(Object.entries(d.accounts).some(([k,a])=>k!==n&&a.user===user))throw Error('Profilo già associato a un altro account.');
- const prev=old?.user===user?old:{};
- d.accounts[n]={...prev,user,start:prev.start||values,manual:[...(prev.manual||[]),{...values,at:new Date().toISOString()}].slice(-60)}
- });
- if(!ok){err.textContent=el('keMsg').textContent;return}
- if(old?.user!==user)localStorage.removeItem('keImg'+n);
- if(pic)localStorage.setItem('keImg'+n,pic);draw()
- }catch(ex){if(err.isConnected)err.textContent=ex.message;else msg('Profilo salvato. Foto locale non salvata.')}
+ const user=P.norm(f.elements.user.value);P.validateUser(user);const num=k=>f.elements[k].value===''?null:Number(f.elements[k].value);
+ const values={units:num('units'),score:num('score'),percent:num('percent'),followers:num('followers')};P.validateValues(values);
+ const old=doc.accounts[n],expectedUser=old?.user||null,allowChange=!!(expectedUser&&expectedUser!==user);
+ if(allowChange&&!confirm('Cambiare il profilo di '+n+'? Il vecchio storico resta nelle versioni GitHub.'))return;
+ let photo=drafts[n]?.user===user?drafts[n]?.photo:undefined;const file=f.querySelector('[type=file]').files[0];
+ if(f.dataset.removePhoto==='1')photo=null;else if(file)photo=await P.makePhoto(file);else if(allowChange&&photo===undefined)photo=null;else if(photo===undefined&&old?.photo===undefined&&P.picture(old,n))photo=await P.makePhoto(P.picture(old,n));
+ const payload={user,values,expectedUser,allowChange,at:new Date().toISOString(),...(photo!==undefined?{photo}:{})};
+ drafts[n]=payload;const stored=await P.setDraft(n,payload);err.textContent=stored?'Bozza salvata sul dispositivo. Invio a GitHub…':'Invio a GitHub… (memoria locale non disponibile)';
+ const ok=await run(()=>P.saveProfile(n,payload),'Profilo salvato su GitHub',false);
+ if(!ok){err.textContent=el('keMsg').textContent+(stored?' · Bozza conservata, riprova.':' · Non chiudere la pagina.');return}
+ await P.setDraft(n,undefined);drafts[n]=null;try{localStorage.removeItem('keImg'+n)}catch{};editing=false;draw();
+ }catch(ex){err.textContent=ex.message;msg(ex.message)}finally{btn.disabled=false}
 };
-draw();el('ke').ontoggle=()=>{if(el('ke').open&&!ready)sync()};
-if(location.hash==='#ke')el('ke').open=true
+draw();
+(async()=>{doc=await P.hydrate();await loadDrafts();if(!editing)draw();if(el('ke').open)await refresh()})();
+el('ke').ontoggle=()=>{if(el('ke').open)refresh()};
+if(location.hash==='#ke')el('ke').open=true;
 })();
 </script>
 <section class="card"><div class="eyebrow">SELEZIONA UN ACCOUNT</div><div class="tabs" id="accountTabs" role="group" aria-label="Filtra per account eBay"></div><div class="summary" aria-live="polite"><div><strong id="metricOrders">—</strong><small>Ordini</small></div><div><strong id="metricUnits">—</strong><small>Pezzi</small></div><div><strong id="metricItems">—</strong><small>Prodotti diversi</small></div></div><p id="status" class="notice" role="status">Lettura archivio in corso…</p></section>

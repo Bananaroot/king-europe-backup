@@ -921,6 +921,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <button type="button" class="btn small" onclick="keRefresh()">Aggiorna da GitHub</button>
 <small id="keHomeStatus" role="status"></small>
 <input hidden type="file" accept="image/*" id="keHomePhoto" onchange="kePhoto(this)">
+<script src="./king-ebay-profili-v4.js?v=4"></script>
 <div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
  <div class="king-ebay-details" id="kingEbayDetails" aria-live="polite" hidden></div>
  <small id="kingEbayUnassigned" style="display:block;margin-top:8px"></small>
@@ -3622,9 +3623,9 @@ function kingEbayRecentOrderMarkup(order){
 }
 function keKey(){const c=JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}');return 'keHome3:'+[c.owner||'Bananaroot',c.repo||'king-sync-test',c.branch||'main'].join('/')}
 function keHome(n,g,active){
- const d=JSON.parse(localStorage.getItem(keKey())||'{}'),a=d.accounts?.[n]||{},r=a.history?.at(-1)||{},s=[...(a.manual||[]),...(a.publicLog||[])].sort((a,b)=>b.at.localeCompare(a.at))[0]||a.start||{};
- const code={Giancarla:'fl6eCS',Serghei:'JA0YjS',Vania:'9Kg7kp',Monene:'VXY8Vl'}[n],pic=localStorage.getItem('keImg'+n);
- const link=code?'https://ebay.io/m/'+code:a.user?'https://www.ebay.it/usr/'+encodeURIComponent(a.user):'./centro-ordini-ebay.html#ke';
+ const d=window.KingEbayProfiles?.memory()||{},a=d.accounts?.[n]||{},r=a.history?.at(-1)||{},s=[...(a.manual||[]),...(a.publicLog||[])].sort((a,b)=>b.at.localeCompare(a.at))[0]||a.start||{};
+ const code={Giancarla:'fl6eCS',Serghei:'JA0YjS',Vania:'9Kg7kp',Monene:'VXY8Vl'}[n],pic=window.KingEbayProfiles?.picture(a,n);
+ const link=n==='Giancarla'&&a.user==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':a.user?'https://www.ebay.it/usr/'+encodeURIComponent(a.user):code?'https://ebay.io/m/'+code:'./centro-ordini-ebay.html#ke';
  const date=t=>t?new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—';
  const pct=r.percent??s.percent,score=r.score??s.score;
  return `<article class="kep"><div class="bar"><a class="face" aria-label="Profilo ${n}" href="${esc(link)}" target="_blank" rel="noopener">${pic&&pic.startsWith('data:image/')?'<img alt="" src="'+esc(pic)+'">':n[0]}</a><div class="info"><strong>eBay · ${n}</strong>${esc(a.user||'Profilo da sincronizzare')}</div><button type="button" onclick="$('keHomePhoto').dataset.name='${n}';$('keHomePhoto').click()">${pic?'Cambia':'+ Foto'}</button></div>
@@ -3634,25 +3635,17 @@ function keHome(n,g,active){
  <button type="button" class="king-ebay-card" aria-expanded="${active}" aria-controls="kingEbayDetails" onclick="kingEbaySelect('${n}')">${g.orders} ordini registrati · ${g.units} pz ›</button></div></article>`
 }
 async function kePhoto(el){
- if(!el.files.length)return;
- try{const img=await createImageBitmap(el.files[0]),c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=220;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,220,220);img.close();localStorage.setItem('keImg'+el.dataset.name,c.toDataURL('image/jpeg',.84));kingEbaySummaryRender()}catch{$('keHomeStatus').textContent='Foto non salvata. Prova un JPEG.'}el.value=''
+ if(!el.files.length)return;const P=window.KingEbayProfiles,n=el.dataset.name,status=$('keHomeStatus'),file=el.files[0];el.value='';
+ try{const a=P.memory().accounts[n];if(!a?.user)throw Error('Prima configura '+n+' nel Monitor account eBay.');const photo=await P.makePhoto(file);status.textContent=' Invio foto a GitHub…';
+ try{await P.savePhoto(n,a.user,photo);const draft=await P.getDraft(n);if(draft?.user===a.user){if(draft.values){delete draft.photo;await P.setDraft(n,draft)}else await P.setDraft(n,undefined)}try{localStorage.removeItem('keImg'+n)}catch{};kingEbaySummaryRender();status.textContent=' Foto di '+n+' salvata su GitHub.'}
+ catch(e){const old=await P.getDraft(n);const stored=await P.setDraft(n,{...(old||{user:a.user}),photo});throw Error(e.message+(stored?' · Foto conservata come bozza nel Monitor account eBay.':''))}
+ }catch(e){status.textContent=' '+e.message}
 }
 async function keRefresh(){
- const status=$('keHomeStatus'),token=sessionStorage.getItem('KING_SYNC_TOKEN');
- if(!token){status.textContent=' Autorizza SYNC per leggere il backup privato.';return}
- try{
- const key=keKey(),[owner,repo,branch]=key.slice(8).split('/');
- if(![owner,repo].every(x=>/^[\w-][\w.-]*$/.test(x))||JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}').enabled===false)throw Error();
- const root='https://api.github.com/repos/'+owner+'/'+repo;
- const read=async path=>{const r=await fetch(root+path,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error'});if(!r.ok)throw Error();return r.json()};
- if(!(await read('')).private)throw Error();
- const f=await read('/contents/king-sync-test/king-ebay-accounts.json?ref='+encodeURIComponent(branch));
- const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content),c=>c.charCodeAt(0))));
- if(d.schema!==1||!d.accounts)throw Error();
- localStorage.setItem(key,JSON.stringify(d));kingEbaySummaryRender();status.textContent=' Dati letti da GitHub.'
- }catch{status.textContent=' Lettura non riuscita. Controlla SYNC e il primo avvio del monitor.'}
+ const status=$('keHomeStatus'),P=window.KingEbayProfiles;if(!P){status.textContent=' Manca il file king-ebay-profili-v4.js.';return}
+ try{await P.read();kingEbaySummaryRender();status.textContent=' Dati letti da GitHub.'}catch(e){status.textContent=' '+e.message}
 }
-window.addEventListener('pageshow',()=>{if(sessionStorage.getItem('KING_SYNC_TOKEN')&&$('kingEbayPanel')?.offsetWidth)keRefresh()})
+window.addEventListener('pageshow',async()=>{const P=window.KingEbayProfiles;if(!P)return;await P.hydrate();kingEbaySummaryRender();if($('kingEbayPanel')?.offsetWidth)await keRefresh()});
 
 function kingEbaySummaryRender(){
  const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
