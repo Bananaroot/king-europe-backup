@@ -1314,6 +1314,21 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 <div id="omMatches"></div><small id="omPicked" aria-live="polite"></small><button type="button" class="go" id="omBatch" hidden onclick="omCommit()">Aggiungi</button>
 <details><summary>Prodotto fuori catalogo</summary><div class="of"><input id="omNewName" maxlength="160" placeholder="Nome prodotto"><input id="omNewSku" maxlength="80" placeholder="SKU facoltativo"><button onclick="omNew()">Aggiungi alla lista</button></div></details>
 </details>
+<style>
+#linkDialog{width:min(92vw,460px);border:0;border-radius:20px;padding:20px;color:#143c53;box-shadow:0 12px 40px #102e4144}
+#linkDialog::backdrop{background:#102e4190}
+#linkDialog input{width:100%;margin:12px 0}
+#linkDialog #linkError{color:#942e10}
+#linkDialog #linkRemove{color:#992e17}
+#linkDialog h3{margin:0 0 9px;overflow-wrap:anywhere}
+</style>
+<dialog id="linkDialog" aria-labelledby="linkTitle"><h3 id="linkTitle"></h3>
+<label for="linkValue">Link del prodotto o numero articolo AliExpress</label>
+<input id="linkValue" autocomplete="off" autocapitalize="off" placeholder="Incolla qui il link o il numero" onkeydown="if(event.key==='Enter'){event.preventDefault();linkSave()}">
+<small>AliExpress · Salva un collegamento da aprire manualmente. Il link OstroVit rimane invariato.</small>
+<small>OstroVit · Usa la pagina diretta del prodotto per il monitor automatico.</small>
+<p role="alert" id="linkError"></p>
+<div class="of"><button class="go" onclick="linkSave()">Salva link</button><button onclick="$('linkDialog').close()">Annulla</button><button id="linkRemove" onclick="linkSave(true)">Rimuovi AliExpress</button></div></dialog>
 <div class="og" id="omTabs"></div>
 <div class="of"><input id="omQ" placeholder="Nome o SKU" aria-label="Nome o SKU" oninput="omDraw()"><select id="omSort" aria-label="Ordina" onchange="omDraw()"><option value="sales">Più venduti</option><option value="stock">Meno scorte</option><option value="name">Nome A–Z</option></select></div>
 <div class="of"><button class="go" onclick="kmRun('now')">Controlla ora</button><button onclick="kbMonitorRefresh()">↻ Leggi risultati</button><button class="go" onclick="kbMonitorPublish()">Sincronizza link</button><button onclick="omAll()">＋ Segui tutto il catalogo con link</button></div>
@@ -1335,7 +1350,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
     <button class="btn small" type="button" onclick="kbMonitorDownload()">↓ Esporta lista (alternativa)</button>
     <a class="btn small" id="kmActions" hidden target="_blank" rel="noopener noreferrer">↗ Apri controllo su GitHub</a>
    </div>
-   <p>Salva i link per sincronizzarli con SYNC. Sono ammesse solo schede dirette ostrovit.com, fino a quattro per prodotto. Le ricerche sono escluse. <strong>«Disponibile» richiede due controlli consecutivi con indicazioni esplicite del fornitore.</strong> Gli esiti incerti rimangono «Da verificare».</p>
+   <p>Salva i link per sincronizzarli con SYNC. Per il controllo automatico sono ammesse solo schede dirette ostrovit.com, fino a quattro per prodotto. Le ricerche sono escluse. <strong>«Disponibile» richiede due controlli consecutivi con indicazioni esplicite del fornitore.</strong> Gli esiti incerti rimangono «Da verificare».</p>
   </div>
   <details class="kb-addbox" id="kbAddBox">
     <summary>＋ Segnala un riordino bloccato</summary>
@@ -5096,7 +5111,7 @@ function omSearch(){
  const rows=omList.map((x,i)=>({x,i})).filter(({x})=>kingSearchMatch(x.name+' '+x.sku,q)).sort((a,b)=>Number(b.x.sku===q)-Number(a.x.sku===q));
  for(const {x,i} of rows){
  const b=document.createElement('button');b.type='button';b.disabled=!!x.pick;
- b.setAttribute('aria-pressed',String(omBasket.has(x.key)));b.textContent=(x.pick?'✓ In osservazione · ':omBasket.has(x.key)?'☑ ':'＋ ')+x.name+' · '+(x.sku||'senza SKU')+(x.urls.length?'':' · link mancante');
+ b.setAttribute('aria-pressed',String(omBasket.has(x.key)));b.textContent=(x.pick?'✓ In osservazione · ':omBasket.has(x.key)?'☑ ':'＋ ')+x.name+' · '+(x.sku||'senza SKU')+(x.urls.length||x.ali?'':' · link mancante');
  b.onclick=()=>{const scroll=box.scrollTop;if(omBasket.has(x.key))omBasket.delete(x.key);else omBasket.set(x.key,x);omSearch();box.scrollTop=scroll};box.append(b)
  }
  if(!rows.length)box.textContent='Nessun prodotto trovato. Prova lo SKU oppure aggiungilo per nome.'
@@ -5144,6 +5159,9 @@ function omData(remote=kbMonitorLatest){
  for(const pick of omPicks(remote)){
  const x=map.get(omKey(pick))||add(pick);if(x)x.pick=true;
  }
+ for(const row of aliAll(remote)){
+ const x=map.get(omKey(row))||add(row);if(x)x.ali=aliParse(row.url)
+ }
  const manual=JSON.parse(localStorage.getItem('king_om_urls_v1')||'{}');
  for(const x of map.values()){
  if(kbMonitorAllowed(manual[x.key]))x.urls=[manual[x.key]];
@@ -5156,7 +5174,7 @@ function omData(remote=kbMonitorLatest){
  x.m=m;x.fresh=!x.off&&m&&Date.now()-Date.parse(m.checkedAt)<172800000&&x.remote?.urls.every(u=>m.links?.[u]);
  x.out=x.fresh&&m.status==='unavailable';x.yes=x.fresh&&m.status==='available';
  x.need=x.qty==null?null:Math.max(0,Math.ceil(x.sold-x.qty));
- x.label=x.off?'Monitor sospeso':x.auto&&!x.remote?'Scheda trovata per SKU':x.out?'Esaurito da OstroVit':x.yes?'Disponibile da OstroVit':!x.urls.length?'Link mancante':!x.remote?'Da sincronizzare':!m?'In attesa del controllo':!x.fresh?'Da aggiornare':'Da verificare';
+ x.label=x.off?'Monitor sospeso':x.auto&&!x.remote?'Scheda trovata per SKU':x.out?'Esaurito da OstroVit':x.yes?'Disponibile da OstroVit':!x.urls.length?(x.ali?'AliExpress · Verifica manuale':'Link mancante'):!x.remote?'Da sincronizzare':!m?'In attesa del controllo':!x.fresh?'Da aggiornare':'Da verificare';
  }
  return [...map.values()]
 }
@@ -5166,7 +5184,7 @@ function kbMonitorItems(remote){
 function omDraw(){
  if(!$('omRows'))return;
  omList=omData();
- const filters={follow:['Seguiti',x=>x.follow],out:['Esauriti con scorte',x=>x.out&&x.qty>0],need:['Da riordinare',x=>x.need>0],yes:['Disponibili',x=>x.yes],missing:['Link mancanti',x=>!x.urls.length&&!x.off],auto:['Pronti da seguire',x=>x.auto&&!x.remote],all:['Catalogo',()=>true],mine:['★ In osservazione',x=>x.pick],empty:['Esauriti da OstroVit',x=>x.out],online:['Su GitHub',x=>!!x.remote]};
+ const filters={follow:['Seguiti',x=>x.follow],out:['Esauriti con scorte',x=>x.out&&x.qty>0],need:['Da riordinare',x=>x.need>0],yes:['Disponibili',x=>x.yes],missing:['Link mancanti',x=>!x.urls.length&&!x.off&&!x.ali],auto:['Pronti da seguire',x=>x.auto&&!x.remote],all:['Catalogo',()=>true],mine:['★ In osservazione',x=>x.pick],empty:['Esauriti da OstroVit',x=>x.out],online:['Su GitHub',x=>!!x.remote],ali:['AliExpress',x=>!!x.ali],noost:['Senza link OstroVit',x=>!x.urls.length&&!x.off]};
  $('omTabs').innerHTML=Object.entries(filters).map(([k,[label,f]])=>'<button class="'+(omTab===k?'on':'')+'" onclick="omTab=\''+k+'\';omDraw()"><b>'+omList.filter(f).length+'</b>'+label+'</button>').join('');
  const q=$('omQ').value.trim(),sort=$('omSort').value;
  const rows=omList.filter(filters[omTab][1]).filter(x=>!q||kingSearchMatch(x.name+' '+x.sku,q));
@@ -5180,12 +5198,12 @@ function omDraw(){
  $('omCount').textContent=rows.length+(rows.length===1?' risultato':' risultati')+' · Vendite in pezzi · — indica un dato mancante';
  $('omRows').innerHTML=rows.map(x=>{
  const i=omList.indexOf(x),m=x.m,links=x.remote?.urls||x.urls;
- return '<article data-omkey="'+esc(x.key)+'"><span class="oa '+(x.out?'out':x.yes?'yes':'')+'">'+x.label+'</span>'+omCard(x,i)+
+ return '<article data-omkey="'+esc(x.key)+'"><span class="oa '+(x.out?'out':x.yes?'yes':'')+'">'+x.label+'</span>'+omCard(x,i)+(x.ali?'<div class="of"><a href="'+esc(x.ali)+'" referrerpolicy="no-referrer" target="_blank" rel="noopener noreferrer">Apri AliExpress ↗</a><small>Verifica manuale</small></div>':'')+
  (x.out&&x.qty>0?'<strong>Hai ancora '+x.qty+(x.qty===1?' pezzo':' pezzi')+' da vendere</strong>':'')+
  (x.need>0?'<small>Riordino suggerito per 30 giorni · '+x.need+' pz'+(x.yes?' · Ordinabile':' · Verifica il fornitore')+'</small>':'')+
  '<div class="of"><button onclick="omChoose('+i+')">'+(x.pick?'★ Rimuovi da osservazione':'☆ Metti in osservazione')+'</button></div><details><summary>Link e verifiche</summary>'+links.filter(kbMonitorAllowed).map((u,j)=>'<small><a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Scheda '+(j+1)+' ↗</a> · '+esc(m?.links?.[u]?.detail||'In attesa')+'</small>').join('')+
  (kbMonitorLatest?.history||[]).filter(h=>h.sku?String(h.sku)===x.sku:h.name===x.name).slice(-5).reverse().map(h=>'<small>'+date(h.at)+' · '+esc(h.detail)+'</small>').join('')+
- '<div class="of"><button onclick="omToggle('+i+')">'+(x.off?'Riattiva':x.auto&&!x.remote?'Segui prodotto':'Sospendi')+'</button><button onclick="omAdd('+i+')">Modifica link</button></div></details>'+(!x.urls.length&&!x.off?'<button onclick="omAdd('+i+')">Aggiungi link OstroVit</button>':'')+'</article>'
+ '<div class="of"><button onclick="omToggle('+i+')">'+(x.off?'Riattiva':x.auto&&!x.remote?'Segui prodotto':'Sospendi')+'</button><button onclick="omAdd('+i+')">Modifica link</button></div></details>'+(!x.urls.length&&!x.off?'<button onclick="omAdd('+i+')">'+(x.ali?'Gestisci link':'Aggiungi link')+'</button>':'')+'</article>'
  }).join('')||(omTab==='mine'?'<p>Usa la lente per creare la tua lista. I prodotti già monitorati sono in Seguiti.</p>':'<p>Nessun prodotto in questa vista.</p>');
 }
 let omBulk=false;
@@ -5198,10 +5216,39 @@ function omToggle(i){
  if(x.off)delete pref[x.key];else if(x.auto&&!x.remote)pref[x.key]=x.urls[0];else pref[x.key]='off';
  localStorage.setItem('king_om_urls_v1',JSON.stringify(pref));omDraw();void kbMonitorPublish()
 }
+function aliParse(value){
+ const t=String(value||'').trim();
+ if(/^\d{6,22}$/.test(t))return 'https://www.aliexpress.com/item/'+t+'.html';
+ try{
+ const raw=t.match(/https?:\/\/[^\s<>"']+/i)?.[0]||('https://'+t);
+ const u=new URL(raw);
+ if(!/^(?:[a-z0-9-]+\.)*aliexpress\.(?:com|us|ru)$/i.test(u.hostname)||u.username||u.password||u.port)return '';
+ const id=u.pathname.match(/\/(?:item|i)\/(\d{6,22})(?:\.html)?\/?$/i)?.[1]||u.searchParams.get('itemId')||u.searchParams.get('productId');
+ if(/^\d{6,22}$/.test(id))return 'https://'+u.hostname+'/item/'+id+'.html';
+ if(/^(a|s|a\.m|s\.click)\.aliexpress\.com$/.test(u.hostname)&&/^\/(?:e\/)?[a-zA-Z0-9_-]+(?:\.html)?\/?$/.test(u.pathname))return 'https://'+u.hostname+u.pathname;
+ }catch{}
+ return ''
+}
+function aliPending(){return JSON.parse(localStorage.getItem('king_ali_changes')||'{}')}
+function aliAll(doc){
+ const m=new Map((doc?.aliLinks||[]).filter(p=>aliParse(p.url)).map(p=>[p.key,p]));
+ for(const [k,v] of Object.entries(aliPending())){if(v)m.set(k,v);else m.delete(k)}
+ return [...m.values()]
+}
+let linkTarget;
 function omAdd(i){
- const x=omList[i];const u=prompt('Incolla il link diretto OstroVit per '+x.name);if(!u)return;
- if(!kbMonitorAllowed(u.trim()))return alert('Usa una scheda diretta HTTPS di ostrovit.com, non un link di ricerca.');
- const next=JSON.parse(localStorage.getItem('king_om_urls_v1')||'{}');next[x.key]=u.trim();localStorage.setItem('king_om_urls_v1',JSON.stringify(next));omDraw();void kbMonitorPublish()
+ linkTarget=omList[i];$('linkTitle').textContent=linkTarget.name;$('linkValue').value='';$('linkError').textContent='';
+ $('linkRemove').hidden=!linkTarget.ali;$('linkDialog').showModal()
+}
+function linkSave(remove=false){
+ const x=linkTarget,t=$('linkValue').value.trim(),url=aliParse(t);
+ if(remove||url){
+ const changes=aliPending();changes[x.key]=remove?null:{key:x.key,name:x.name,sku:x.sku,url};
+ localStorage.setItem('king_ali_changes',JSON.stringify(changes));
+ $('linkDialog').close();omDraw();kmShow('Modifica salvata sul dispositivo. Sincronizzazione in corso…');void kmRun('ali');return
+ }
+ if(!kbMonitorAllowed(t)){$('linkError').textContent='Inserisci il numero articolo AliExpress, un link AliExpress o la scheda prodotto diretta di ostrovit.com.';return}
+ const next=JSON.parse(localStorage.getItem('king_om_urls_v1')||'{}');next[x.key]=t;localStorage.setItem('king_om_urls_v1',JSON.stringify(next));$('linkDialog').close();omDraw();void kbMonitorPublish()
 }
 function kbMonitorSummary(){
  const d=kbMonitorLatest,box=document.getElementById('kbMonitorHomeSummary'),log=document.getElementById('kbMonitorHomeHistory');
@@ -5244,7 +5291,7 @@ document.addEventListener('click',function kmOnSend(e){
 });
 function kbMonitorPublish(id){return kmRun(true,id)}
 function kmRun(write,id){
- kmQueue=kmQueue.then(()=>kmSync(write,id)).catch(e=>kmShow('⚠️ '+e.message,id));return kmQueue;
+ kmQueue=kmQueue.then(()=>kmSync(write,id)).catch(e=>kmShow((write==='ali'?'Salvato sul dispositivo. Sincronizzazione in attesa. ':'⚠️ ')+e.message,id));return kmQueue;
 }
 async function kmSync(write,id){
  const c=Object.assign({owner:'Bananaroot',repo:'king-sync-test',branch:'main'},JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}'));
@@ -5271,8 +5318,9 @@ async function kmSync(write,id){
  }else if(r.status!==404)throw fail(r);
  let d=old,changed=false;
  if(write){
- const snapshot=JSON.stringify(omPending());
- d=kbMonitorDoc(old);
+ const snapshot=JSON.stringify(omPending()),aliSnap=JSON.stringify(aliPending());
+ d=write==='ali'?{...old,schema:2,aliLinks:aliAll(old),updatedAt:new Date().toISOString()}:kbMonitorDoc(old);
+ const aliChanged=JSON.stringify(d.aliLinks)!==JSON.stringify(old.aliLinks||[]);
  if(write==='picks'||write==='now'){
  const wanted=new Set(Object.entries(omPending()).filter(([k,v])=>v).map(([k])=>k));
  const keep=new Map(old.items.map(x=>[x.key,x]));
@@ -5286,9 +5334,9 @@ async function kmSync(write,id){
  d.requestedAt=new Date().toISOString();
  }
  if(write!=='picks'&&!omBulk&&d.items.length>old.items.length+1&&!confirm('Sincronizzare tutti i prodotti con link diretti OstroVit? Totale '+d.items.length+'. Magazzino e ordini restano esclusi.'))throw Error('Lista invariata.');
- if(!picksChanged&&!d.items.length&&!old.items.length){kmShow(repo+' · Nessun link diretto in pausa da inviare.',id);return;}
+ if(!aliChanged&&!picksChanged&&!d.items.length&&!old.items.length){kmShow(repo+' · Nessun link diretto in pausa da inviare.',id);return;}
  if(id&&!d.items.some(i=>i.key===String(kbFind(id)?.key||'id:'+id)))throw Error('Scheda esclusa. Verifica i link diretti.');
- if(write==='now'||picksChanged||JSON.stringify(old.items)!==JSON.stringify(d.items)){
+ if(write==='now'||aliChanged||picksChanged||JSON.stringify(old.items)!==JSON.stringify(d.items)){
  const removed=old.items.some(x=>!d.items.some(y=>y.key===x.key&&x.urls.every(u=>y.urls.includes(u))));
  if(removed&&!confirm(d.items.length?'La nuova lista sostituirà alcuni link già monitorati. Continuare?':'La lista locale è vuota. Fermare il monitoraggio di tutti i link remoti?'))throw Error('Lista remota invariata.');
  const content=btoa(Array.from(new TextEncoder().encode(JSON.stringify(d,null,2)),b=>String.fromCharCode(b)).join(''));
@@ -5296,11 +5344,12 @@ async function kmSync(write,id){
  if([409,422].includes(put.status)&&attempt<2)continue;
  if(!put.ok)throw fail(put);changed=true;
  }else d=old;
- if(snapshot===JSON.stringify(omPending()))localStorage.removeItem('king_om_picks');
+ if(aliSnap===JSON.stringify(aliPending()))localStorage.removeItem('king_ali_changes');
+ if(write!=='ali'&&snapshot===JSON.stringify(omPending()))localStorage.removeItem('king_om_picks');
  }
  kbMonitorLatest=d;kbMonitorSummary();omDraw();omSearch();
  const n=d.items.reduce((z,x)=>z+x.urls.length,0);
- const msg=write==='picks'?'Lista salvata su GitHub · '+d.personal.length+' in osservazione. Il controllo richiede un link diretto.':write==='now'?'Richiesta inviata per tutti i link attivi. Tra qualche minuto premi Leggi risultati.':repo+'/king-sync-test · '+n+' link '+(changed?'inviati':'su GitHub')+(wf.status===404?' · Installa il controllo in questo repository.':!wf.ok?' · Workflow da verificare.':changed?' · Attendi il risultato e aggiorna.':' · Ultimo controllo '+(d.lastRun?new Date(d.lastRun).toLocaleString('it-IT'):'ancora da eseguire'));
+ const msg=write==='ali'?'AliExpress · Modifica salvata su GitHub. Verifica manuale.':write==='picks'?'Lista salvata su GitHub · '+d.personal.length+' in osservazione. Il controllo richiede un link diretto.':write==='now'?'Richiesta inviata per tutti i link attivi. Tra qualche minuto premi Leggi risultati.':repo+'/king-sync-test · '+n+' link '+(changed?'inviati':'su GitHub')+(wf.status===404?' · Installa il controllo in questo repository.':!wf.ok?' · Workflow da verificare.':changed?' · Attendi il risultato e aggiorna.':' · Ultimo controllo '+(d.lastRun?new Date(d.lastRun).toLocaleString('it-IT'):'ancora da eseguire'));
  if(!write&&!document.querySelector('#kbList details[open]')&&!document.activeElement?.closest('#kbList'))kbRender();
  kmShow(msg,id);return;
  }
@@ -5308,7 +5357,7 @@ async function kmSync(write,id){
 function kbMonitorDoc(existing){
  const items=kbMonitorItems(existing),old=existing&&typeof existing==='object'?existing:{};
  const results={};for(const item of items){const previous=old.results?.[item.key];if(previous&&typeof previous==='object'&&item.urls.length===Object.keys(previous.links||{}).length&&item.urls.every(url=>previous.links?.[url]))results[item.key]=previous;}
- return {schema:2,personal:omPicks(old),items,results,history:Array.isArray(old.history)?old.history.slice(-120):[],runs:Array.isArray(old.runs)?old.runs.slice(-60):[],lastRun:old.lastRun||null,updatedAt:new Date().toISOString()};
+ return {schema:2,aliLinks:aliAll(old),personal:omPicks(old),items,results,history:Array.isArray(old.history)?old.history.slice(-120):[],runs:Array.isArray(old.runs)?old.runs.slice(-60):[],lastRun:old.lastRun||null,updatedAt:new Date().toISOString()};
 }
 function kbMonitorDownload(){
  const data=kbMonitorDoc(kbMonitorLatest);
