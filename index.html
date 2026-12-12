@@ -455,7 +455,7 @@ body.cloud-ready #cloudGate{display:none}
 .king-ebay-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .king-ebay-header p{margin:5px 0 0}
 .king-ebay-total{font-weight:850;font-size:12px;background:#dcebf5;color:#2b6285;padding:7px 10px;border-radius:20px}
-.king-ebay-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.king-ebay-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
 .king-ebay-card{width:100%;min-width:0;background:#f8fbfd;border:1px solid #c9dce8;border-radius:15px;padding:12px 7px;text-align:center;color:#28475f;cursor:pointer;box-shadow:0 2px 6px #416b8610}
 .king-ebay-card:focus-visible{outline:3px solid #3b86b2;outline-offset:2px}
 .king-ebay-card[aria-expanded="true"]{background:#dcecf6;border:2px solid #4388ae;padding:11px 6px}
@@ -899,10 +899,10 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <!-- KING HOME ACCOUNT PANORAMA v1: le vendite restano nell'archivio ordini esistente -->
 <div class="card king-ebay-panel" id="kingEbayPanel">
  <div class="king-ebay-header">
-  <div><div class="eyebrow">EBAY · I TUOI TRE NEGOZI</div><h3 style="margin:8px 0 0">📊 Vendite per account</h3><p>Una panoramica degli ordini registrati. Tocca un account per i dettagli.</p></div>
+  <div><div class="eyebrow">EBAY · I TUOI CINQUE NEGOZI</div><h3 style="margin:8px 0 0">📊 Vendite per account</h3><p>Una panoramica degli ordini registrati. Tocca un account per i dettagli.</p></div>
   <span class="king-ebay-total" id="kingEbayTotal">Calcolo vendite…</span>
  </div>
- <div class="actions" style="margin:0 0 12px"><a class="btn small" href="./centro-ordini-ebay.html">📦 Apri Centro vendite eBay →</a></div>
+ <div class="actions" style="margin:0 0 12px"><a class="btn small" href="./centro-ordini-ebay.html">📦 Apri Centro vendite eBay →</a><a class="btn small" href="./centro-ordini-ebay.html#ke">Monitor account eBay</a></div>
  <div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
  <div class="king-ebay-details" id="kingEbayDetails" aria-live="polite" hidden></div>
  <small id="kingEbayUnassigned" style="display:block;margin-top:8px"></small>
@@ -2175,7 +2175,7 @@ function kingSearchResults(){
  const norm=v=>String(v||'').toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const match=v=>kingSearchMatch(v,q);
  pages.forEach(([id,title,aliases])=>{if(match(title+' '+aliases))add(title,'Apri la sezione del gestionale','?page='+id);});
- if(match('centro vendite ebay clienti ordini account giancarla vania serghei'))add('🛍️ Centro vendite eBay','Ordini eBay, fotografie, clienti e account','./centro-ordini-ebay.html');
+ if(match('centro vendite ebay clienti ordini account giancarla vania serghei tonio monene'))add('🛍️ Centro vendite eBay','Ordini eBay, fotografie, clienti e account','./centro-ordini-ebay.html');
  if(q){
   LOC.forEach(c=>{if(match(c[1]+' '+c[0]))add(c[2]+' '+c[1],'Scheda nazione e fornitori','?page=paesi&country='+encodeURIComponent(c[0]));});
   (db.accounts||[]).forEach(a=>{if(match(a.name+' '+a.supplier+' '+name(a.country)))add('🔐 '+a.name,'Account fornitore · '+name(a.country),'?page=account&focus='+encodeURIComponent(a.id));});
@@ -3493,7 +3493,7 @@ function kingEbayAccountOf(order){
  if(!/\bebay\b/.test(key))return null;
  if(/\bgiancarla\b/.test(key))return 'Giancarla';
  if(/\bvania\b/.test(key))return 'Vania';
- if(/\bserghei\b/.test(key))return 'Serghei';
+ if(/\bmonene\b/.test(key))return 'Monene';if(/\btonio\b/.test(key))return 'Tonio';if(/\bserghei\b/.test(key))return 'Serghei';
  return 'Non assegnato';
 }
 function kingEbayReadQty(line){
@@ -3523,7 +3523,7 @@ function kingEbayDate(order){
  return Number.isFinite(date.getTime())?{ts:date.getTime(),label:date.toLocaleDateString('it-IT')}:{ts:0,label:'Data da verificare'};
 }
 function kingEbayAggregate(){
- const names=['Giancarla','Vania','Serghei','Non assegnato'];
+ const names=['Giancarla','Vania','Serghei','Tonio','Monene','Non assegnato'];
  const groups=Object.fromEntries(names.map(name=>[name,{name,orders:0,units:0,rows:0,unquantified:0,items:new Map(),recent:[]}]));
  for(const o of (Array.isArray(db.orders)?db.orders:[])){
   const name=kingEbayAccountOf(o);if(!name)continue;
@@ -3605,7 +3605,7 @@ function kingEbayRecentOrderMarkup(order){
 function kingEbaySummaryRender(){
  const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
  if(!root||!cards||!totalEl||!details||!unassigned)return;
- const groups=kingEbayAggregate(),names=['Giancarla','Vania','Serghei'];
+ const groups=kingEbayAggregate(),names=['Giancarla','Vania','Serghei','Tonio','Monene'];
  const count=Object.values(groups).reduce((s,g)=>s+g.orders,0);
  const totalPieces=Object.values(groups).reduce((s,g)=>s+g.units,0);
  const max=Math.max(1,...names.map(n=>groups[n].orders));
@@ -3615,7 +3615,7 @@ function kingEbaySummaryRender(){
   return `<button type="button" class="king-ebay-card" aria-expanded="${active}" aria-controls="kingEbayDetails" onclick="kingEbaySelect('${n}')"><span class="king-ebay-name">🛍️ ${n}</span><span class="king-ebay-num">${g.orders}</span><span class="king-ebay-caption">ordini</span><span class="king-ebay-pieces">${g.units} pezzi venduti</span><span class="king-ebay-bar"><span style="width:${100*g.orders/max}%"></span></span></button>`;
  }).join('');
  if(groups['Non assegnato'].orders){
-  unassigned.textContent=`⚠️ ${groups['Non assegnato'].orders} ordini eBay senza account riconoscibile (${groups['Non assegnato'].units} pezzi): restano nel totale, ma non sono attribuiti a Giancarla, Vania o Serghei.`;
+  unassigned.textContent=`⚠️ ${groups['Non assegnato'].orders} ordini eBay senza account riconoscibile (${groups['Non assegnato'].units} pezzi): restano nel totale, ma non sono attribuiti a Giancarla, Vania, Serghei, Tonio o Monene.`;
  }else unassigned.textContent='I dati si aggiornano con gli ordini salvati; non viene creato un archivio separato.';
  if(!kingEbaySelected||!groups[kingEbaySelected]){details.hidden=true;details.innerHTML='';return;}
  const g=groups[kingEbaySelected];details.hidden=false;
@@ -4580,9 +4580,11 @@ function kingCatalogImport(){
 
 /* KING LAB V1: add-on isolato. Nessun ordine, acquisto o importazione automatica. */
 const KING_SHOPS=[
- {id:"serghei",name:"eBay · Serghei",url:"https://www.ebay.it/usr/serda6262",orders:"https://www.ebay.it/sh/ord"},
- {id:"giancarla",name:"eBay · Giancarla",url:"",orders:""},
- {id:"vania",name:"eBay · Vania",url:"",orders:""},
+ {id:"serghei",name:"eBay · Serghei",url:"https://ebay.io/m/JA0YjS",orders:"https://www.ebay.it/sh/ord"},
+ {id:"giancarla",name:"eBay · Giancarla",url:"https://ebay.io/m/fl6eCS",orders:""},
+ {id:"monene",name:"eBay · Monene",url:"https://ebay.io/m/VXY8Vl",orders:""},
+ {id:"tonio",name:"eBay · Tonio",url:"",orders:""},
+ {id:"vania",name:"eBay · Vania",url:"https://ebay.io/m/9Kg7kp",orders:""},
  {id:"etsy",name:"Etsy · King Integratori",url:"https://kingintegratori.etsy.com",orders:""}
 ];
 function kingLabData(){

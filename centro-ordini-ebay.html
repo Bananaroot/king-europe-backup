@@ -61,6 +61,132 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 <nav class="king-page-backbar" aria-label="Navigazione principale"><a href="./index.html?page=home">⌂ Torna alla Home</a><a href="./ordine-rapido.html">🧮 Convenienza</a></nav>
 <details class="king-shortcuts"><summary>☰ Collegamenti rapidi · Rubrica, Bestseller, Prodotti, Scorte</summary><nav class="quicklinks" aria-label="Collegamenti a tutte le funzioni"><a href="./clienti.html">👥 Rubrica Clienti</a><a href="./index.html?page=bestseller">🏆 Bestseller</a><a href="./index.html?page=prodotti">🔗 Prodotti</a><a href="./index.html?page=strategiche">🛡️ Riordino e Scorte Strategiche</a><a href="./ordine-rapido.html#historySection">📋 Storico ordini</a></nav></details>
 
+<style>
+#ke{color:#14374c;background:white;border-radius:20px;padding:12px;margin:14px 0;border:1px solid #c8dce4;min-width:0;overflow-wrap:anywhere}
+#ke summary{cursor:pointer;font-weight:800;padding:10px}
+#ke>summary{background:linear-gradient(120deg,#12324b,#10675f);color:white;padding:19px;border-radius:15px;font-size:20px}
+#ke small{display:block;font-size:13px;font-weight:500;line-height:1.55;margin-top:5px}
+#keGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+#ke article{min-width:0;padding:14px;border:1px solid #c9dde4;border-radius:16px}
+#ke button,#ke a{display:inline-block;border:0;border-radius:12px;color:#0a615b;background:#e6f4f2;margin:5px 2px;padding:12px;font-weight:750;font-size:14px;cursor:pointer}
+#ke .primary{background:#10665e;color:white}
+#ke input{display:block;width:100%;min-width:0;padding:10px;border:1px solid #bfd4de;border-radius:10px;font-size:16px;background:white;color:#14374c;margin:5px 0}
+#ke label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+#ke .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+#ke .nums div{padding:10px;background:#eff6fa;border-radius:12px;font-size:13px}
+#ke b{display:block;font-size:22px}
+#ke .news{background:#fff0d3;color:#804600;border-radius:12px;padding:12px;font-weight:700}
+#ke img{max-width:100%;max-height:300px;object-fit:contain}
+#keMsg{font-weight:650;margin:10px 0}
+</style>
+<details id="ke"><summary>Monitor account eBay<small>Mattina e pomeriggio · Follower, feedback e vendite</small></summary>
+<div id="keMsg" role="status"></div>
+<button class="primary" id="keRead">Leggi risultati GitHub</button>
+<a href="./index.html?page=home#kingSyncOrdersCard">Apri SYNC</a>
+<p><small>Gli ordini completati rilevati da eBay restano separati dagli ordini registrati nel gestionale. Il primo controllo crea la base. Gli avvisi restano visibili finché li segni come letti.</small></p>
+<details><summary>Importa i dati iniziali</summary><label>Seleziona profili-iniziali.json dal pacchetto<input id="keImport" type="file" accept=".json"></label><small>Compila solo i profili mancanti. Verifica gli abbinamenti prima di confermare.</small></details><div id="keGrid"></div></details>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), names=['Serghei','Giancarla','Vania','Tonio','Monene'], msg=t=>el('keMsg').textContent=t;
+const fmt=t=>t?new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let doc={schema:1,accounts:{}},sha,ready=false,busy=false;
+function draw(){
+ el('keGrid').innerHTML=names.map(n=>{
+ const a=doc.accounts[n]||{},h=a.history||[],last=h.at(-1)||{},s=a.start||{},u=a.user||'',pic=localStorage.getItem('keImg'+n);
+ const input=(key,title,val,type='number')=>'<label>'+title+'<input name="'+key+'" type="'+type+'" min="0" step="any" value="'+esc(val)+'"></label>';
+ const shared={Giancarla:'fl6eCS',Serghei:'JA0YjS',Vania:'9Kg7kp',Monene:'VXY8Vl'};
+ const profile=shared[n]?'https://ebay.io/m/'+shared[n]:n==='Giancarla'&&u==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':u?'https://www.ebay.it/usr/'+encodeURIComponent(u):n==='Monene'?'https://ebay.io/m/VXY8Vl':'';
+ const manual=a.manual||[],m=manual.at(-1)||s,l=a.publicLog||[],r=l.at(-1)||{},v=r.at&&(r.at>m.at||!m.at)?r:m;
+ const avatar=pic?'<img style="width:48px;height:48px;border-radius:50%;object-fit:cover" alt="Foto" src="'+esc(pic)+'">':n[0];
+ return '<article>'+(profile?'<a style="float:right;border-radius:50%;min-width:48px;text-align:center" target="_blank" rel="noopener" aria-label="Apri profilo '+n+'" href="'+profile+'">'+avatar+'</a>':'')+'<b>eBay · '+n+'</b><small>'+esc(u?'@'+u:'Da configurare')+(n==='Tonio'?' · Australia':'')+'</small>'+
+ (a.pending?'<p class="news">+'+a.pending+' ordini completati · '+a.pendingQty+' pezzi da verificare</p>':'')+
+ '<small>Ultima lettura eBay riuscita<br><strong>'+fmt(last.at)+'</strong></small>'+
+ (a.error?'<p class="news">'+esc(a.error)+' · '+fmt(a.attempt)+'</p>':last.at&&Date.now()-Date.parse(last.at)>36*3600000?'<p class="news">Controllo da aggiornare</p>':'')+
+ '<div class="nums">'+[['Follower',v.followers],['Oggetti venduti',v.units],['Feedback positivi',(last.percent??v.percent)!=null?(last.percent??v.percent)+'%':null],['Positivi · 365 gg',last.positive],['Punteggio feedback',last.score??v.score],['Nuovi pezzi da API',last.units]].map(([k,v])=>'<div><b>'+esc(v??'—')+'</b>'+k+'</div>').join('')+'</div>'+
+ '<small>Profilo · '+(v===r?'lettura web':'dato manuale')+' · '+fmt(v.at)+'<br>'+esc(a.publicStatus||'Follower e venduti aggiornabili a mano')+'</small>'+
+ (a.publicPending?'<p class="news">+'+esc(a.publicPending)+' oggetti sul profilo · verifica gli ordini</p>':'')+
+ (profile?'<a target="_blank" rel="noopener" href="'+profile+'">Profilo ↗</a>':'')+
+  '<a href="?account='+n+'#accountTabs">Ordini registrati</a>'+
+ (a.pending||a.publicPending?'<button data-ack="'+n+'">Segna come letti</button>':'')+
+ '<details><summary>Storico e variazioni</summary>'+[...manual,...l].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,40).map(t=>'<small>'+fmt(t.at)+' · Follower '+esc(t.followers??'—')+' · Venduti '+esc(t.units??'—')+' · Positivi '+esc(t.percent??'—')+'%</small>').join('')+([...h].reverse().map(r=>'<small>'+fmt(r.at)+' · +'+r.add+' ordini · +'+r.qty+' pz · Feedback '+esc(r.score??'—')+' ('+esc(r.delta??'—')+')</small>').join('')||'Nessuna lettura')+'</details>'+
+ '<details '+(!u?'open':'')+'><summary>Profilo e foto iniziale</summary><form data-n="'+n+'">'+input('user','Nome utente o link /usr/',u||(n==='Serghei'?'serda6262':''),'text')+input('units','Articoli venduti sul profilo',v.units)+input('followers','Follower',v.followers)+input('percent','Feedback positivi %',v.percent)+input('score','Punteggio feedback',v.score)+
+ '<label>Screenshot facoltativo<input type="file" accept="image/*"></label><small>Foto solo su questo dispositivo. Trascrivi i numeri nei campi sopra.</small>'+
+ (pic?'<img src="'+esc(pic)+'" alt="Profilo iniziale"><button type="button" data-del="'+n+'">Rimuovi foto</button>':'')+
+ '<button class="primary">Salva profilo su GitHub</button><small role="status"></small></form></details></article>'
+ }).join('')
+}
+async function sync(change){
+ if(busy)return;busy=true;
+ try{
+ const c={owner:'Bananaroot',repo:'king-sync-test',branch:'main',...JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}')},token=sessionStorage.getItem('KING_SYNC_TOKEN');
+ if(!token||c.enabled===false)throw Error('Autorizza SYNC nella Home e torna qui nella stessa scheda.');
+ if(![c.owner,c.repo].every(v=>/^[\w.-]+$/.test(v)&&!v.startsWith('.')))throw Error('Verifica SYNC');
+ const root='https://api.github.com/repos/'+c.owner+'/'+c.repo,path='/contents/king-sync-test/king-ebay-accounts.json';
+ const req=(url,opt={})=>fetch(root+url,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',...opt});
+ const meta=await (await req('')).json();if(!meta.private||meta.default_branch!==c.branch)throw Error('Controlla repository privato e ramo SYNC.');
+ let r=await req(path+'?ref='+encodeURIComponent(c.branch)),obj=r.ok?await r.json():{};
+ if(!r.ok&&r.status!==404)throw Error('Lettura GitHub fallita '+r.status);
+ if(change&&(!ready||sha!==obj.sha))throw Error('Premi Leggi risultati GitHub prima di salvare. I dati remoti sono cambiati o non sono stati letti.');
+ const d=r.ok?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(obj.content),x=>x.charCodeAt(0)))):{schema:1,accounts:{}};
+ if(d.schema!==1||!d.accounts)throw Error('JSON non riconosciuto');
+ if(change){
+ change(d);
+ const content=btoa(Array.from(new TextEncoder().encode(JSON.stringify(d)),v=>String.fromCharCode(v)).join(''));
+ r=await req(path,{method:'PUT',body:JSON.stringify({branch:c.branch,sha,content,message:'KING eBay · profili e avvisi',})});
+ if(!r.ok)throw Error('Salvataggio fallito '+r.status+'. Rileggi GitHub e riprova.');
+ obj.sha=(await r.json()).content.sha;
+ }
+ doc=d;sha=obj.sha;ready=true;draw();
+ msg((change?'Salvato su GitHub. ':'')+'Ultimo tentativo automatico '+fmt(d.lastRun)+' · '+Object.keys(d.accounts).length+'/5 configurati');
+ return true
+ }catch(e){msg(e.message);return false}finally{busy=false}
+}
+el('keImport').onchange=async e=>{
+ try{
+ const seed=JSON.parse(await e.target.files[0].text());
+ const add=names.filter(n=>seed[n]&&!doc.accounts[n]);
+ if(!add.length)return msg('Profili già presenti.');
+ if(!confirm('Salvare su SYNC? '+add.map(n=>n+' · '+seed[n].user).join(' / ')))return;
+ await sync(d=>{for(const n of add){
+ const {user,units,score,percent,followers}=seed[n];
+ if(!/^[a-z0-9._*-]{2,64}$/.test(user)||Object.values(d.accounts).some(a=>a.user===user)||![units,score,percent,followers].every(v=>v===null||Number.isFinite(v)))throw Error('Profilo duplicato o valori non validi');
+ d.accounts[n]={user,start:{units,score,percent,followers},manual:[{at:'2026-12-12',units,score,percent,followers}]}
+ }})
+ }catch{msg('Verifica il file dei profili.')}finally{e.target.value=''}
+};
+el('keRead').onclick=()=>sync();
+el('keGrid').onclick=e=>{
+ const {ack,del}=e.target.dataset;
+ if(ack)sync(d=>{d.accounts[ack].publicPending=d.accounts[ack].pending=d.accounts[ack].pendingQty=0});
+ if(del){localStorage.removeItem('keImg'+del);e.target.previousElementSibling.remove();e.target.remove()}
+};
+el('keGrid').onsubmit=async e=>{
+ e.preventDefault();const f=e.target,n=f.dataset.n,err=f.lastElementChild;
+ try{
+ let user=f.elements.user.value.trim().replace(/^@/,'').replace(/^https:\/\/(?:www\.|m\.)?ebay\.(?:it|com|com\.au|co\.uk|de|fr)\/usr\/([^/?#]+).*$/i,'$1').toLowerCase();
+ user=({'https://ebay.io/m/fl6ecs':'kingintegratorialimentari','https://ebay.io/m/ja0yjs':'serda6262','https://ebay.io/m/9kg7kp':'va_453875','https://ebay.io/m/vxy8vl':'monene95'})[user]||user;
+ if(!/^[a-z0-9._*-]{2,64}$/.test(user))throw Error('Inserisci il nome utente eBay o il link del profilo /usr/.');
+ const num=k=>f.elements[k].value===''?null:Number(f.elements[k].value);
+ const file=f.querySelector('[type=file]').files[0];let pic;
+ if(file){const im=await createImageBitmap(file),cv=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(im.width,im.height));cv.width=im.width*scale;cv.height=im.height*scale;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);pic=cv.toDataURL('image/jpeg',.74);im.close()}
+ const values={units:num('units'),score:num('score'),percent:num('percent'),followers:num('followers')};
+ if(values.percent>100||[values.score,values.units,values.followers].some(k=>k!==null&&!Number.isSafeInteger(k)))throw Error('Controlla percentuale e quantità.');
+ const old=doc.accounts[n];if(old&&old.user!==user&&!confirm('Cambio profilo. Ripartire da zero per '+n+'? Lo storico precedente resta nelle versioni GitHub.'))return;
+ const ok=await sync(d=>{
+ if(Object.entries(d.accounts).some(([k,a])=>k!==n&&a.user===user))throw Error('Profilo già associato a un altro account.');
+ const prev=old?.user===user?old:{};
+ d.accounts[n]={...prev,user,start:prev.start||values,manual:[...(prev.manual||[]),{...values,at:new Date().toISOString()}].slice(-60)}
+ });
+ if(!ok){err.textContent=el('keMsg').textContent;return}
+ if(old?.user!==user)localStorage.removeItem('keImg'+n);
+ if(pic)localStorage.setItem('keImg'+n,pic);draw()
+ }catch(ex){if(err.isConnected)err.textContent=ex.message;else msg('Profilo salvato. Foto locale non salvata.')}
+};
+draw();el('ke').ontoggle=()=>{if(el('ke').open&&!ready)sync()};
+if(location.hash==='#ke')el('ke').open=true
+})();
+</script>
 <section class="card"><div class="eyebrow">SELEZIONA UN ACCOUNT</div><div class="tabs" id="accountTabs" role="group" aria-label="Filtra per account eBay"></div><div class="summary" aria-live="polite"><div><strong id="metricOrders">—</strong><small>Ordini</small></div><div><strong id="metricUnits">—</strong><small>Pezzi</small></div><div><strong id="metricItems">—</strong><small>Prodotti diversi</small></div></div><p id="status" class="notice" role="status">Lettura archivio in corso…</p></section>
 <section class="card"><h2 id="listTitle">📋 Ordini registrati</h2><div class="tools"><div class="search"><label for="search">Cerca cliente, prodotto, data o riferimento</label><input id="search" type="search" autocomplete="off" placeholder="Es. multivitamin, Gianni…"></div><div class="filter"><label for="sort">Ordina per</label><select id="sort"><option value="recent">Più recenti</option><option value="oldest">Più vecchi</option><option value="pieces">Più pezzi</option></select></div><button class="btn" id="refresh" type="button">↻ Aggiorna</button></div><p id="count" class="count" role="status"></p><div id="orders"></div><button id="more" class="loadmore" type="button" hidden>Mostra altri ordini ↓</button><p class="private">🔒 Questa pagina legge soltanto i dati del gestionale salvati nello stesso browser. Non registra nuovi ordini, non modifica scorte e non pubblica dati dei clienti su GitHub.</p></section>
 <footer>KING EUROPE · Collegamenti rapidi tra ordini, clienti e prodotti</footer>
@@ -69,14 +195,14 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 (()=>{'use strict';
 const KEY='king_europe_manager_EMERGENZA_2026_v1';
 const $=id=>document.getElementById(id);
-const accounts=['Giancarla','Vania','Serghei'];
+const accounts=['Giancarla','Vania','Serghei','Tonio','Monene'];
 const nameNorm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const qty=v=>{if(v===null||v===undefined||v==='')return 0;const n=Number(typeof v==='string'?v.trim().replace(',','.'):v);return Number.isFinite(n)&&n>0?n:0;};
 function digits(v){let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0039'))d=d.slice(4);else if(d.startsWith('39')&&d.length>=11)d=d.slice(2);return d;}
 function pickPhone(ref,o){const explicit=[o.customerPhone,o.buyerPhone,o.phone,o.telephone].filter(Boolean).map(digits).find(x=>x.length>=8&&x.length<=13);if(explicit)return explicit;const s=String(ref||'');const match=[...s.matchAll(/(?:\+\s?39|0039)(?:[\s.\/-]*\d){8,12}|\b(?:3\d{2}|0\d{2,4})(?:[\s.\/-]*\d){6,9}\b/g)];for(const m of match){const d=digits(m[0]);if(d.length>=8&&d.length<=13)return d;}return '';}
 function parseName(ref,o){const explicit=[o.customerName,o.buyerName,o.fullName].find(x=>typeof x==='string'&&x.trim());if(explicit)return explicit.trim();let s=String(ref||'').replace(/\b(?:telefono|tel|phone)\b[\s:]*/ig,' ');s=s.replace(/(?:\+\s?39|0039)(?:[\s.\/-]*\d){8,12}/g,' ');s=s.split(/\b(?:via|viale|piazza|piazzale|corso|strada|vicolo|largo|contrada|regione|localit[aà]|loc\.|frazione|v\.le|v\.)\b/i)[0];s=s.replace(/\b(?:italy|italia|malta)\b/ig,' ').replace(/\s+/g,' ').replace(/[.,;:–-]+$/,'').trim();if(s.length>75||!/[A-Za-zÀ-ÿ]/.test(s))return '';return s;}
-function ebayAccount(o){const raw=String(o?.platform??o?.accountName??o?.sellerAccount??o?.account??o?.store??'');const key=norm(raw);if(!/\bebay\b/.test(key))return null;if(/\bgiancarla\b/.test(key))return 'Giancarla';if(/\bvania\b/.test(key))return 'Vania';if(/\bserghei\b/.test(key))return 'Serghei';return 'Non assegnato';}
+function ebayAccount(o){const raw=String(o?.platform??o?.accountName??o?.sellerAccount??o?.account??o?.store??'');const key=norm(raw);if(!/\bebay\b/.test(key))return null;if(/\bgiancarla\b/.test(key))return 'Giancarla';if(/\bvania\b/.test(key))return 'Vania';if(/\bmonene\b/.test(key))return 'Monene';if(/\btonio\b/.test(key))return 'Tonio';if(/\bserghei\b/.test(key))return 'Serghei';return 'Non assegnato';}
 function dateInfo(o){const raw=o.orderDate||o.saleDate||o.date||o.createdAt||o.created_at||'';if(!raw)return {ts:0,label:'Data da verificare'};let dt;if(typeof raw==='number')dt=new Date(raw<1e11?raw*1000:raw);else{const m=String(raw).match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);dt=m?new Date(+m[3],+m[2]-1,+m[1]):new Date(raw);}return Number.isFinite(dt.getTime())?{ts:dt.getTime(),label:dt.toLocaleDateString('it-IT')}:{ts:0,label:'Data da verificare'};}
 function safeImage(v){const t=String(v||'').trim();if(/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(t))return t;try{const u=new URL(t);return u.protocol==='https:'?u.href:'';}catch{return '';}}
 function sku(v){return String(v?.catalogSku||v?.sku||v?.productSku||'').trim().toLowerCase();}
