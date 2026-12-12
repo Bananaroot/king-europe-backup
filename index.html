@@ -843,6 +843,21 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <a href="./king-laboratorio-scientifico.html"><span class="symbol">🔬</span>Laboratorio Scientifico V3</a>
 </nav>
 
+<style>
+#om .omTitle{display:flex;width:100%;text-align:left;align-items:center;padding:8px 0;gap:12px;border:0;color:#16394e;font-size:16px;line-height:1.32;overflow-wrap:anywhere}
+.omPicture{position:relative;display:grid;place-items:center;flex:none;width:66px;height:76px;border:1px solid #d6e5ec;background:#f3f8fa;border-radius:12px;font-size:26px;overflow:hidden}
+.omPicture img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white;padding:3px}
+#om .omTitle small{margin-top:5px;font-weight:600;color:#17675e}
+#om .omMetric{border:0;text-align:left;background:transparent;padding:2px;font-size:12px}
+#om .omMetric b{font-size:21px;color:#143a51}
+#om .omActions,.omSale{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;font-size:14px}
+.omSale{padding:10px;border-top:1px solid #cfe0e7}.omSale strong,.omSale div{flex-basis:100%}
+#omBack{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:1900;background:#105d58;color:white;border:2px solid white;padding:12px 19px;border-radius:30px;font-weight:750;box-shadow:0 3px 14px #14354436;white-space:nowrap}
+#omBack[hidden],#omPanel[hidden]{display:none}
+#omPanel{overflow-wrap:anywhere;border-left:4px solid #11665f}
+</style>
+<button id="omBack" type="button" hidden onclick="omReturn()">← Torna ai prodotti seguiti</button>
+<div id="omPanel" hidden class="card"></div>
 <div id="backbar" class="backbar hidden">
 <a class="btn" href="?page=home" onclick="return kingGoHome(event)">⌂ Torna alla Home</a>
 <a class="btn" href="./ordine-rapido.html">🧮 Convenienza</a>
@@ -1276,13 +1291,35 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 #om small:not(.oh small){color:#536e80}
 </style>
 <div class="card" id="om">
-<div class="oh"><small>KING EUROPE　 /　 OSTROVIT</small><h2>Prodotti seguiti</h2><small id="omDate">In attesa dei controlli GitHub</small></div>
+<div class="oh"><small>KING EUROPE　 /　 OSTROVIT</small><h2>Prodotti seguiti</h2><div class="omTime"><small>ULTIMO CONTROLLO</small><strong id="omDate">In attesa dei risultati</strong><small id="omRun"></small></div></div>
+<style>
+#om .omTime{border-top:1px solid #ffffff47;padding-top:10px;margin-top:12px}
+#om .omTime strong{display:block;color:white;font-size:clamp(18px,5vw,23px);line-height:1.55;font-variant-numeric:tabular-nums}
+#om #omRun{font-size:13px;font-weight:600}
+#om .omTime small:first-child{letter-spacing:1.4px;font-size:11px}
+#om #omBatch{width:100%;margin:7px 0}
+#om #omMatches button[aria-pressed=true]{border-color:#11796c;background:#d9f4e9;color:#115e50}
+#om #omPicked{margin:5px 0}
+#om article small strong{font-size:14px;color:#164b58}
+#omPicker{background:#f1f8f6;padding:10px 12px;border-radius:12px;margin:12px 0}
+#om #omPicker>summary{color:#10665e;font-size:16px}
+#om #omFind{width:100%;margin:8px 0}
+#omMatches{display:grid;gap:6px;max-height:300px;overflow:auto}
+#om #omMatches button{text-align:left;overflow-wrap:anywhere}
+#om #omMatches button:disabled{background:#d9ebe5;color:#456c63}
+</style>
+<details id="omPicker"><summary>🔍 Cerca e metti in osservazione</summary>
+<small>Seleziona uno o più prodotti. Puoi cambiare ricerca senza perdere le spunte.</small>
+<input id="omFind" type="search" placeholder="Nome o SKU nel catalogo" aria-label="Cerca nel catalogo completo" oninput="omSearch()">
+<div id="omMatches"></div><small id="omPicked" aria-live="polite"></small><button type="button" class="go" id="omBatch" hidden onclick="omCommit()">Aggiungi</button>
+<details><summary>Prodotto fuori catalogo</summary><div class="of"><input id="omNewName" maxlength="160" placeholder="Nome prodotto"><input id="omNewSku" maxlength="80" placeholder="SKU facoltativo"><button onclick="omNew()">Aggiungi alla lista</button></div></details>
+</details>
 <div class="og" id="omTabs"></div>
 <div class="of"><input id="omQ" placeholder="Nome o SKU" aria-label="Nome o SKU" oninput="omDraw()"><select id="omSort" aria-label="Ordina" onchange="omDraw()"><option value="sales">Più venduti</option><option value="stock">Meno scorte</option><option value="name">Nome A–Z</option></select></div>
-<div class="of"><button onclick="kbMonitorRefresh()">↻ Leggi risultati</button><button class="go" onclick="kbMonitorPublish()">Sincronizza link</button><button onclick="omAll()">＋ Segui tutto il catalogo con link</button></div>
+<div class="of"><button class="go" onclick="kmRun('now')">Controlla ora</button><button onclick="kbMonitorRefresh()">↻ Leggi risultati</button><button class="go" onclick="kbMonitorPublish()">Sincronizza link</button><button onclick="omAll()">＋ Segui tutto il catalogo con link</button></div>
 <small id="omMsg" role="status"></small><small id="omCount"></small>
 <div id="omRows"></div>
-<details><summary>Come leggere i dati</summary><small>Vendite eBay in pezzi negli ultimi 30 giorni e nei 30 precedenti, da ordini con data e quantità riconosciute. La proposta di riordino copre 30 giorni al ritmo recente, meno i pezzi in magazzino. Non considera ordini in arrivo o tempi di consegna. L’esaurimento del fornitore da solo non indica più domanda. Nessun acquisto automatico. I controlli oltre 48 ore sono da aggiornare.</small></details>
+<details><summary>Come leggere i dati</summary><small>Seguiti include anche i prodotti locali. Su GitHub mostra i prodotti inviati al monitor. Vendite eBay in pezzi negli ultimi 30 giorni e nei 30 precedenti, da ordini con data e quantità riconosciute. La proposta di riordino copre 30 giorni al ritmo recente, meno i pezzi in magazzino. Non considera ordini in arrivo o tempi di consegna. L’esaurimento del fornitore da solo non indica più domanda. Nessun acquisto automatico. I controlli oltre 48 ore sono da aggiornare.</small></details>
 </div>
 <div class="card" id="kingBlockedReordersCard">
   <h3>⏸ Riordini bloccati · fornitori senza disponibilità</h3>
@@ -1290,7 +1327,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
   <div id="kbTotals" class="kb-mini" aria-live="polite"></div>
   <div class="kb-monitor-box" id="kbMonitorBox">
    <strong>🤖 Monitor disponibilità · GitHub</strong>
-   <p>Controlli giornalieri a rotazione. Vengono pubblicati su GitHub <strong>solo nome del prodotto, SKU e indirizzi web</strong>, mai clienti, telefoni o magazzino. Nessun acquisto automatico.</p>
+   <p>Controlli giornalieri a rotazione. «Controlla ora» richiede una verifica dei link attivi. I prodotti senza link restano nella lista. Vengono pubblicati su GitHub <strong>solo nome del prodotto, SKU e indirizzi web</strong>, mai clienti, telefoni o magazzino. Nessun acquisto automatico.</p>
    <div id="kbMonitorInfo" class="kb-monitor-info" aria-live="polite">Monitor da configurare su GitHub.</div>
    <div class="actions">
     <button class="btn small" type="button" onclick="kbMonitorPublish()">☁️ Invia lista a GitHub</button>
@@ -1788,6 +1825,7 @@ Object.prototype.hasOwnProperty.call(pageNames,requested)
 ?requested:"home";
 
 function showPage(id){
+$('omBack').hidden=true;$('omPanel').hidden=true;
 document.querySelectorAll(".page").forEach(el=>{
 el.classList.toggle("active",el.id===id);
 });
@@ -1837,6 +1875,7 @@ function kingInternalNavigate(url, replace=false){
   if(product&&$("oProduct"))$("oProduct").value=product;
  }
  window.scrollTo(0,0);
+ if(page==='strategiche'&&target.hash==='#om')requestAnimationFrame(()=>{omDraw();$('om').scrollIntoView()});
  if(page==='centro' && target.searchParams.get('focus')==='riordino'){
   requestAnimationFrame(()=>{
    const panel=document.getElementById('kingReorderCard');
@@ -4963,10 +5002,113 @@ function kbMonitorAllowed(url){
  try{const u=new URL(String(url||''));return u.protocol==='https:'&&/^(?:www\.)?ostrovit\.com$/i.test(u.hostname)&& /^(?:\/en|\/pl)?\/products\//.test(u.pathname)&&!u.username&&!u.password&&!u.port&&url.length<=800}catch{return false}
 }
 const omOfficial={"25495": "https://ostrovit.com/pl/products/ostrovit-kolagen-morski-kwas-hialuronowy-witamina-c-120-kapsulek-25495.html", "26485": "https://ostrovit.com/pl/products/ostrovit-3c-cla-carnitine-chromium-150-g-26485.html", "25830": "https://ostrovit.com/pl/products/ostrovit-acetylo-l-karnityna-200-g-25830.html", "26098": "https://ostrovit.com/pl/products/ostrovit-ocet-jablkowy-vege-90-kapsulek-26098.html", "25037": "https://ostrovit.com/pl/products/ostrovit-adek-200-tabletek-25037.html", "26073": "https://ostrovit.com/pl/products/ostrovit-czarny-czosnek-vege-90-kapsulek-26073.html", "20645": "https://ostrovit.com/pl/products/ostrovit-czosnek-90-kapsulek-20645.html", "27429": "https://ostrovit.com/pl/products/ostrovit-ala-60-kapsulek-27429.html", "19895": "https://ostrovit.com/pl/products/ostrovit-ala-90-tabletek-19895.html", "25837": "https://ostrovit.com/pl/products/ostrovit-appetite-control-60-kapsulek-25837.html", "25871": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-adek-10-g-25871.html", "25890": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-adek-10-g-x-24-box-25890.html", "25872": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-biotyna-10-g-25872.html", "26031": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-biotyna-300-g-26031.html", "25873": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-brain-focus-10-g-25873.html", "25875": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-flex-10-g-25875.html", "25876": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-good-night-10-g-25876.html", "25877": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-l-karnityna-10-g-25877.html", "25878": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-pear-power-10-g-25878.html", "25880": "https://ostrovit.com/pl/products/ostrovit-aqua-kick-witamina-c-10-g-25880.html", "26049": "https://ostrovit.com/pl/products/ostrovit-atp-vege-60-kapsulek-26049.html", "18132": "https://ostrovit.com/pl/products/ostrovit-berberyna-vege-90-tabletek-18132.html", "27204": "https://ostrovit.com/pl/products/ostrovit-beta-karoten-plus-120-kapsulek-27204.html", "26010": "https://ostrovit.com/pl/products/ostrovit-betaina-hcl-vege-90-kapsulek-26010.html", "25039": "https://ostrovit.com/pl/products/ostrovit-biotyna-plus-100-tabletek-25039.html", "26671": "https://ostrovit.com/pl/products/ostrovit-kwas-borowy-vege-120-kapsulek-26671.html", "25389": "https://ostrovit.com/pl/products/ostrovit-maslan-sodu-90-kapsulek-25389.html", "25608": "https://ostrovit.com/pl/products/ostrovit-kofeina-vege-200-tabletek-25608.html", "26054": "https://ostrovit.com/pl/products/ostrovit-chaga-vege-60-kapsulek-26054.html", "26011": "https://ostrovit.com/pl/products/ostrovit-chlorella-250-g-26011.html", "25222": "https://ostrovit.com/pl/products/ostrovit-chlorella-vege-1000-tabletek-25222.html", "25806": "https://ostrovit.com/pl/products/ostrovit-chlorella-vege-1000-tabletek-spirulina-vege-1000-tabletek-25806.html", "27252": "https://ostrovit.com/pl/products/ostrovit-chondroityna-120-tabletek-27252.html", "25610": "https://ostrovit.com/pl/products/ostrovit-chrom-200-ug-200-tabletek-25610.html", "19134": "https://ostrovit.com/pl/products/ostrovit-cla-zielona-herbata-l-karnityna-90-kapsulek-19134.html", "16722": "https://ostrovit.com/pl/products/ostrovit-cla-1000-mg-180-kapsulek-16722.html", "16668": "https://ostrovit.com/pl/products/ostrovit-cla-1000-mg-90-kapsulek-16668.html", "27411": "https://ostrovit.com/pl/products/ostrovit-cholina-inozytol-120-kapsulek-27411.html", "24824": "https://ostrovit.com/pl/products/ostrovit-kolagen-witamina-c-400-g-24824.html", "27123": "https://ostrovit.com/pl/products/ostrovit-kolagen-witamina-c-400-g-27123.html", "26691": "https://ostrovit.com/pl/products/ostrovit-kolagen-matcha-210-g-26691.html", "26009": "https://ostrovit.com/pl/products/ostrovit-kolagen-witamina-c-400-g-26009.html", "16709": "https://ostrovit.com/pl/products/ostrovit-kolagen-witamina-c-90-tabletek-16709.html", "16713": "https://ostrovit.com/pl/products/ostrovit-witamina-b-complex-90-tabletek-16713.html", "16618": "https://ostrovit.com/pl/products/ostrovit-monohydrat-kreatyny-500-g-16618.html", "16620": "https://ostrovit.com/pl/products/ostrovit-monohydrat-kreatyny-500-g-16620.html", "16622": "https://ostrovit.com/pl/products/ostrovit-monohydrat-kreatyny-500-g-16622.html", "16623": "https://ostrovit.com/pl/products/ostrovit-monohydrat-kreatyny-500-g-16623.html", "16624": "https://ostrovit.com/pl/products/ostrovit-monohydrat-kreatyny-500-g-16624.html", "16625": "https://ostrovit.com/pl/products/ostrovit-monohydrat-kreatyny-500-g-16625.html", "16743": "https://ostrovit.com/pl/products/ostrovit-monohydrat-kreatyny-500-g-16743.html", "26770": "https://ostrovit.com/pl/products/ostrovit-kurkumina-czarny-pieprz-imbir-vege-90-kapsulek-26770.html", "27379": "https://ostrovit.com/pl/products/ostrovit-d-mannoza-120-kapsulek-27379.html", "27378": "https://ostrovit.com/pl/products/ostrovit-d-ryboza-120-kapsulek-27378.html", "26120": "https://ostrovit.com/pl/products/ostrovit-diet-spaghetti-carrot-konjac-noodles-250-g-26120.html", "27274": "https://ostrovit.com/pl/products/ostrovit-diosmina-hesperydyna-rutyna-ruskogenina-witamina-c-60-kapsulek-27274.html", "26403": "https://ostrovit.com/pl/products/ostrovit-elektrolity-20-tabletek-musujacych-26403.html", "26268": "https://ostrovit.com/pl/products/ostrovit-elektrolity-90-tabletek-26268.html", "25278": "https://ostrovit.com/pl/products/ostrovit-skrzyp-polny-vege-90-kapsulek-25278.html", "26224": "https://ostrovit.com/pl/products/ostrovit-erytrytol-1000-g-26224.html", "25849": "https://ostrovit.com/pl/products/ostrovit-ekstrakt-z-afrykanskiego-mango-100-g-25849.html", "26228": "https://ostrovit.com/pl/products/ostrovit-extra-green-detox-200-g-26228.html", "24454": "https://ostrovit.com/pl/products/ostrovit-fat-burner-extreme-90-kapsulek-24454.html", "23724": "https://ostrovit.com/pl/products/ostrovit-fat-burner-for-women-60-kapsulek-23724.html", "24156": "https://ostrovit.com/pl/products/ostrovit-fat-burner-vege-60-kapsulek-24156.html", "25486": "https://ostrovit.com/pl/products/ostrovit-ferr-aid-60-kapsulek-25486.html", "24302": "https://ostrovit.com/pl/products/ostrovit-kozieradka-vege-90-kapsulek-24302.html", "26630": "https://ostrovit.com/pl/products/ostrovit-flex-regen-120-tabletek-26630.html", "27363": "https://ostrovit.com/pl/products/ostrovit-lisc-melisy-120-kapsulek-27363.html", "27275": "https://ostrovit.com/pl/products/ostrovit-gaba-plus-vege-120-kapsulek-27275.html", "26802": "https://ostrovit.com/pl/products/ostrovit-milorzab-japonski-vege-60-kapsulek-26802.html", "25609": "https://ostrovit.com/pl/products/ostrovit-zen-szen-syberyjski-vege-120-tabletek-25609.html", "27157": "https://ostrovit.com/pl/products/ostrovit-glukozamina-msm-chondroityna-witamina-c-90-tabletek-27157.html", "26871": "https://ostrovit.com/pl/products/ostrovit-glukozamina-msm-chondroityna-150-g-26871.html", "25327": "https://ostrovit.com/pl/products/ostrovit-glutation-vege-90-kapsulek-25327.html", "27360": "https://ostrovit.com/pl/products/ostrovit-glicyna-120-kapsulek-27360.html", "27417": "https://ostrovit.com/pl/products/ostrovit-glicyna-500-g-27417.html", "16706": "https://ostrovit.com/pl/products/ostrovit-guarana-vege-90-tabletek-16706.html", "25292": "https://ostrovit.com/pl/products/ostrovit-hydro-out-diuretyk-90-kapsulek-25292.html", "26064": "https://ostrovit.com/pl/products/ostrovit-kadzidlowiec-indyjski-vege-90-tabletek-26064.html", "26839": "https://ostrovit.com/pl/products/ostrovit-inulina-500-g-26839.html", "27115": "https://ostrovit.com/pl/products/ostrovit-jod-jodek-potasu-200-ug-120-tabletek-27115.html", "18149": "https://ostrovit.com/pl/products/ostrovit-keep-sleep-melatonina-180-tabletek-18149.html", "25611": "https://ostrovit.com/pl/products/ostrovit-keep-sleep-melatonina-300-tabletek-25611.html", "25038": "https://ostrovit.com/pl/products/ostrovit-kelp-vege-250-tabletek-25038.html", "26818": "https://ostrovit.com/pl/products/ostrovit-ksm-66-ashwagandha-vege-120-kapsulek-26818.html", "27373": "https://ostrovit.com/pl/products/ostrovit-prolina-60-kapsulek-27373.html", "26074": "https://ostrovit.com/pl/products/ostrovit-l-teanina-90-kapsulek-26074.html", "26570": "https://ostrovit.com/pl/products/ostrovit-l-tyrozyna-120-kapsulek-26570.html", "27367": "https://ostrovit.com/pl/products/ostrovit-lizyna-120-kapsulek-27367.html", "19882": "https://ostrovit.com/pl/products/ostrovit-maca-vege-90-tabletek-19882.html", "16775": "https://ostrovit.com/pl/products/ostrovit-magnez-potas-60-tabletek-16775.html", "25673": "https://ostrovit.com/pl/products/ostrovit-cytrynian-magnezu-400-mg-b6-90-tabletek-25673.html", "26641": "https://ostrovit.com/pl/products/ostrovit-glicynian-magnezu-90-kapsulek-26641.html", "16774": "https://ostrovit.com/pl/products/ostrovit-magnez-max-vitamin-60-tabletek-16774.html", "24176": "https://ostrovit.com/pl/products/ostrovit-afrykanskie-mango-vege-60-kapsulek-24176.html", "26005": "https://ostrovit.com/pl/products/ostrovit-kolagen-morski-200-g-26005.html", "26033": "https://ostrovit.com/pl/products/ostrovit-matcha-zielona-herbata-w-proszku-100-g-26033.html", "16719": "https://ostrovit.com/pl/products/ostrovit-mg-b6-90-tabletek-16719.html", "16718": "https://ostrovit.com/pl/products/ostrovit-mgzb-90-tabletek-16718.html", "19116": "https://ostrovit.com/pl/products/ostrovit-mgzb-ultra-120-tabletek-19116.html", "16717": "https://ostrovit.com/pl/products/ostrovit-msm-90-tabletek-16717.html", "16752": "https://ostrovit.com/pl/products/ostrovit-msm-plus-300-g-16752.html", "10838": "https://ostrovit.com/pl/products/ostrovit-multivitamin-dailyset-90-tabletek-10838.html", "27309": "https://ostrovit.com/pl/products/ostrovit-nac-120-kapsulek-27309.html", "27273": "https://ostrovit.com/pl/products/ostrovit-naturalna-witamina-c-z-dzikiej-rozy-60-kapsulek-27273.html", "26664": "https://ostrovit.com/pl/products/ostrovit-omega-3-adek-90-kapsulek-26664.html", "19024": "https://ostrovit.com/pl/products/ostrovit-omega-3-180-kapsulek-19024.html", "11194": "https://ostrovit.com/pl/products/ostrovit-omega-3-90-kapsulek-11194.html", "26140": "https://ostrovit.com/pl/products/ostrovit-omega-3-easy-to-swallow-90-kapsulek-26140.html", "25585": "https://ostrovit.com/pl/products/ostrovit-omega-3-extreme-90-kapsulek-25585.html", "18383": "https://ostrovit.com/pl/products/ostrovit-omega-3-ultra-90-kapsulek-18383.html", "21524": "https://ostrovit.com/pl/products/ostrovit-omega-3-6-9-180-kapsulek-21524.html", "25526": "https://ostrovit.com/pl/products/ostrovit-omega-3-6-9-30-kapsulek-25526.html", "19128": "https://ostrovit.com/pl/products/ostrovit-omega-3-6-9-90-kapsulek-19128.html", "25957": "https://ostrovit.com/pl/products/ostrovit-paba-vege-120-kapsulek-25957.html", "26899": "https://ostrovit.com/pl/products/ostrovit-pharma-dailyset-sport-60-kapsulek-26899.html", "26115": "https://ostrovit.com/pl/products/ostrovit-bacillus-coagulans-60-kapsulek-26115.html", "27421": "https://ostrovit.com/pl/products/ostrovit-pre-workout-240-g-27421.html", "25979": "https://ostrovit.com/pl/products/ostrovit-koenzym-q10-100-kapsulek-25979.html", "16721": "https://ostrovit.com/pl/products/ostrovit-q10-coenzyme-120-softgels-16721.html", "26166": "https://ostrovit.com/pl/products/ostrovit-quatro-mushroom-blend-vege-100-g-26166.html", "25166": "https://ostrovit.com/pl/products/ostrovit-kwercetyna-vege-90-kapsulek-25166.html", "26051": "https://ostrovit.com/pl/products/ostrovit-reishi-vege-60-kapsulek-26051.html", "25831": "https://ostrovit.com/pl/products/ostrovit-selen-220-tabletek-25831.html", "27137": "https://ostrovit.com/pl/products/ostrovit-shilajit-90-kapsulek-27137.html", "25826": "https://ostrovit.com/pl/products/ostrovit-soplowka-jezowata-vege-60-kapsulek-25826.html", "25223": "https://ostrovit.com/pl/products/ostrovit-spirulina-vege-1000-tabletek-25223.html", "19650": "https://ostrovit.com/pl/products/ostrovit-spirulina-90-tabletek-19650.html", "26642": "https://ostrovit.com/pl/products/ostrovit-stabilolactic-100-tabletek-26642.html", "27372": "https://ostrovit.com/pl/products/ostrovit-treonina-90-kapsulek-27372.html", "25690": "https://ostrovit.com/pl/products/ostrovit-triple-magnesium-b6-p-5-p-90-kapsulek-25690.html", "25783": "https://ostrovit.com/pl/products/ostrovit-triple-zinc-90-kapsulek-25783.html", "18155": "https://ostrovit.com/pl/products/ostrovit-tryptofan-200-g-18155.html", "19111": "https://ostrovit.com/pl/products/ostrovit-vit-min-forte-120-tabletek-19111.html", "26034": "https://ostrovit.com/pl/products/ostrovit-vit-min-w-proszku-150-g-26034.html", "25492": "https://ostrovit.com/pl/products/ostrovit-witamina-k2-mk-7-90-tabletek-25492.html", "27418": "https://ostrovit.com/pl/products/ostrovit-witamina-a-120-kapsulek-27418.html", "26820": "https://ostrovit.com/pl/products/ostrovit-witamina-b1-tiamina-60-kapsulek-26820.html", "27114": "https://ostrovit.com/pl/products/ostrovit-witamina-b12-120-tabletek-27114.html", "26819": "https://ostrovit.com/pl/products/ostrovit-witamina-b6-p-5-p-60-kapsulek-26819.html", "25659": "https://ostrovit.com/pl/products/ostrovit-witamina-c-1000-mg-120-kapsulek-25659.html", "10440": "https://ostrovit.com/pl/products/ostrovit-witamina-c-1000-mg-90-tabletek-10440.html", "13972": "https://ostrovit.com/pl/products/ostrovit-witamina-d3-k2-wapn-90-tabletek-13972.html", "16704": "https://ostrovit.com/pl/products/ostrovit-witamina-d3-k2-90-tabletek-16704.html", "20690": "https://ostrovit.com/pl/products/ostrovit-witamina-d3-2000-iu-60-kapsulek-20690.html", "19118": "https://ostrovit.com/pl/products/ostrovit-witamina-d3-4000-iu-k2-100-tabletek-19118.html", "25299": "https://ostrovit.com/pl/products/ostrovit-witamina-d3-4000-iu-k2-110-tabletek-25299.html", "26406": "https://ostrovit.com/pl/products/ostrovit-witaminy-i-mineraly-20-tabletek-musujacych-26406.html", "24815": "https://ostrovit.com/pl/products/ostrovit-pikolinian-cynku-150-tabletek-24815.html"};
-let omTab='follow',omList=[];
+let omTab='follow',omList=[],omBasket=new Map();
+function omPicture(x){
+ const photo=[x.catalog,...(x.stockRows||[]),x.local,x].filter(Boolean).map(p=>kingPhotoFor(p)).find(Boolean);
+ return '<span class="omPicture"><span aria-hidden="true">📦</span>'+(photo?'<img loading="lazy" decoding="async" alt="" src="'+esc(photo)+'" onerror="this.remove()">':'')+'</span>'
+}
+function omCard(x,i){
+ const button=(type,label)=>'<button type="button" class="omMetric" onclick="omGo('+i+',\''+type+'\')">'+label+'</button>';
+ const q=x.qty??'—';
+ return '<button type="button" class="omTitle" onclick="omGo('+i+',\'prodotti\')">'+omPicture(x)+'<span>'+esc(x.name)+'<small>SKU '+esc(x.sku||'—')+' · Apri prodotto ›</small></span></button>'+
+ '<small><strong>Controllo · '+(x.m?.checkedAt?new Date(x.m.checkedAt).toLocaleString('it-IT'):'—')+'</strong></small>'+
+ '<div class="metrics">'+button('magazzino','Magazzino ›<b>'+q+'</b>')+button('recent','eBay · 30 gg ›<b>'+x.sold+'</b>')+button('past','30 gg prima ›<b>'+x.before+'</b>')+'</div>'+
+ '<div class="omActions"><button type="button" onclick="omGo('+i+',\'orders\')">Ordini e clienti ›</button>'+(x.urls.length?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.urls[0])+'">OstroVit ↗</a>':'')+'</div>'
+}
+let omOrigin=null;
+function omReturn(){
+ if(!omOrigin)return;
+ const from=omOrigin;omOrigin=null;
+ $('omBack').hidden=true;kingInternalNavigate(from.url,true);omDraw();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=Array.from($('omRows').children).find(el=>el.dataset.omkey===from.key);if(a)window.scrollBy(0,a.getBoundingClientRect().top-from.top);else window.scrollTo(0,from.y)}))
+}
+function omGo(i,mode){
+ const x=omList[i];if(!x)return;
+ const a=Array.from($('omRows').children).find(el=>el.dataset.omkey===x.key);
+ omOrigin={key:x.key,url:location.href,y:scrollY,top:a?.getBoundingClientRect().top||0};
+ const q=x.sku||x.name,bar=$('omBack');
+ const dest=mode==='prodotti'||mode==='magazzino'?mode:'ordini';
+ kingInternalNavigate('?page='+dest+'&from=monitor',true);
+ bar.hidden=false;
+ const panel=$('omPanel');panel.replaceChildren();
+ const title=document.createElement('h3');title.textContent=x.name;panel.append(title);
+ const note=document.createElement('p');panel.append(note);
+ let target=panel;
+ if(mode==='prodotti'){
+ $('kingCatalogFind').value=q;kingCatalogFilter();
+ const found=x.catalog&&Array.from(document.querySelectorAll('#productList [data-king-catalog-row]')).find(el=>!el.classList.contains('hidden')&&el.dataset.search===(x.catalog.name+' '+kingSkuOf(x.catalog)).toLocaleLowerCase('it-IT'));
+ if(found){target=found;note.textContent='Scheda catalogo · SKU '+(x.sku||'—')}
+ else{note.textContent='Scheda del monitor · SKU '+(x.sku||'—')+' · Nessuna scheda catalogo collegata.';panel.insertAdjacentHTML('beforeend',omPicture(x))}
+ }else if(mode==='magazzino'){
+ $('stockSearch').value=q;renderStockSearch();
+ note.textContent=x.stockRows?.length?'Scorta totale · '+x.qty+' pz':'Nessuna giacenza collegata a questo prodotto.';
+ if(x.stockRows?.length){for(const row of x.stockRows){const box=getBox(row.boxId),p=document.createElement('p');p.textContent=(box?.name||'Senza scatola')+' · '+boxLocation(box)+' · '+row.qty+' pz';panel.append(p)}}
+ }else{
+ const entries=(x.orders||[]).filter(e=>mode==='orders'||mode===e.period).sort((a,b)=>b.t-a.t);
+ note.textContent=({orders:'Storico eBay',recent:'eBay · Ultimi 30 giorni',past:'eBay · 30 giorni precedenti'})[mode]+(entries.length?'':' · Nessuna vendita collegata');
+ for(const e of entries){
+ const p=document.createElement('div'),c=kingEbayClientOf(e.o);p.className='omSale';
+ const head=document.createElement('strong');head.textContent=(e.t?new Date(e.t).toLocaleDateString('it-IT'):'Data mancante')+' · '+e.qty+' pz · '+kingEbayAccountOf(e.o);p.append(head);
+ const buyer=document.createElement('div');buyer.textContent=c.buyer;p.append(buyer);
+ const link=document.createElement('a');link.textContent='Rubrica ↗';link.target='_blank';link.rel='noopener noreferrer';link.href='./clienti.html'+(c.lookup?'?cliente='+encodeURIComponent(c.lookup):'');p.append(link);
+ const row=Array.from($('orderList').children)[db.orders.indexOf(e.o)];
+ if(row){const btn=document.createElement('button');btn.className='btn small';btn.textContent='Vedi ordine';btn.type='button';btn.onclick=()=>omFocus(row);p.append(btn)}
+ panel.append(p)
+ }
+ }
+ $(dest).prepend(panel);panel.hidden=false;
+ requestAnimationFrame(()=>omFocus(target))
+}
+function omFocus(el){el.scrollIntoView({block:'start'});window.scrollBy(0,-95);el.animate([{outline:'3px solid #148c7b'},{outline:'3px solid transparent'}],{duration:2000})}
+
 function omKey(p){return kbIdFor({sku:kingSkuOf(p),name:p.name})}
 function omUrls(p){
  return [...new Set([...(Array.isArray(p.links)?ksLinks(p):[]),p.link_acquisto_1,p.link_acquisto_2,p.link_acquisto_3,p.productUrl,p.url,p.link,p.supplierUrl,...(Array.isArray(p.supplierLinks)?p.supplierLinks:[])].filter(u=>typeof u==='string'&&kbMonitorAllowed(u)))].slice(0,4)
+}
+function omPending(){return JSON.parse(localStorage.getItem('king_om_picks')||'{}')}
+function omPicks(d){
+ const set=new Map((d?.personal||[]).map(x=>[x.key,x]));
+ for(const [k,v] of Object.entries(omPending())){if(v)set.set(k,v);else set.delete(k)}
+ return [...set.values()]
+}
+function omCommit(){
+ if(!omBasket.size)return;
+ const pending=omPending(),prefs=JSON.parse(localStorage.getItem('king_om_urls_v1')||'{}');
+ for(const [key,x] of omBasket){pending[key]={key,name:x.name.slice(0,160),sku:x.sku.slice(0,80)};if(prefs[key]==='off')delete prefs[key]}
+ localStorage.setItem('king_om_picks',JSON.stringify(pending));localStorage.setItem('king_om_urls_v1',JSON.stringify(prefs));
+ omBasket.clear();omTab='mine';$('omQ').value='';$('omFind').value='';$('omPicker').open=false;omDraw();omSearch();void kmRun('picks')
+}
+function omChoose(i){
+ const x=omList[i];if(!x)return;
+ const pending=omPending();
+ if(x.pick&&!confirm('Rimuovere dalla lista personale? Il prodotto resta nel catalogo e, se già monitorato, nei Seguiti.'))return;
+ pending[x.key]=x.pick?null:{key:x.key,name:x.name.slice(0,160),sku:x.sku.slice(0,80)};
+ localStorage.setItem('king_om_picks',JSON.stringify(pending));
+ if(!x.pick&&x.off){const a=JSON.parse(localStorage.getItem('king_om_urls_v1')||'{}');delete a[x.key];localStorage.setItem('king_om_urls_v1',JSON.stringify(a))}
+ omTab='mine';$('omQ').value='';$('omFind').value='';$('omMatches').replaceChildren();$('omPicker').open=false;
+ omDraw();void kmRun('picks')
+}
+function omSearch(){
+ const q=$('omFind').value.trim(),box=$('omMatches');box.replaceChildren();
+ $('omPicked').textContent=Array.from(omBasket.values(),x=>x.name).join(' · ');
+ $('omBatch').hidden=!omBasket.size;$('omBatch').textContent='Metti in osservazione ('+omBasket.size+')';
+ if(!q)return;
+ const rows=omList.map((x,i)=>({x,i})).filter(({x})=>kingSearchMatch(x.name+' '+x.sku,q)).sort((a,b)=>Number(b.x.sku===q)-Number(a.x.sku===q));
+ for(const {x,i} of rows){
+ const b=document.createElement('button');b.type='button';b.disabled=!!x.pick;
+ b.setAttribute('aria-pressed',String(omBasket.has(x.key)));b.textContent=(x.pick?'✓ In osservazione · ':omBasket.has(x.key)?'☑ ':'＋ ')+x.name+' · '+(x.sku||'senza SKU')+(x.urls.length?'':' · link mancante');
+ b.onclick=()=>{const scroll=box.scrollTop;if(omBasket.has(x.key))omBasket.delete(x.key);else omBasket.set(x.key,x);omSearch();box.scrollTop=scroll};box.append(b)
+ }
+ if(!rows.length)box.textContent='Nessun prodotto trovato. Prova lo SKU oppure aggiungilo per nome.'
+}
+function omNew(){
+ const name=$('omNewName').value.trim(),sku=$('omNewSku').value.trim();
+ if(!kingSearchNormalize(name))return alert('Scrivi il nome del prodotto.');
+ const key=kbIdFor({name,sku});
+ let i=omList.findIndex(x=>x.key===key||(!sku&&kingSearchNormalize(x.name)===kingSearchNormalize(name)));
+ if(i>=0&&omList[i].pick)return alert('Già nella tua lista.');
+ if(i<0)i=omList.push({name,sku,key})-1;
+ omChoose(i);$('omNewName').value='';$('omNewSku').value=''
 }
 function omData(remote=kbMonitorLatest){
  const map=new Map(),ids=new Map(),pids=new Map(),names=new Map();
@@ -4978,8 +5120,8 @@ function omData(remote=kbMonitorLatest){
  const n=kingSearchNormalize(x.name);if(n)names.set(n,names.has(n)&&names.get(n)!==x?null:x);return x
  }
  for(const p of KING_CATALOG_DATA)add({...p,name:p.nome});
- for(const p of db.products||[]){const x=add(p);if(x&&p.id!=null)pids.set(String(p.id),x)}
- for(const p of db.stock||[]){const x=add(p);if(!x)continue;if(p.id!=null)ids.set(String(p.id),x);if(p.qty!=null&&p.qty!==''&&Number.isFinite(+p.qty))x.qty=(x.qty??0)+Math.max(0,+p.qty)}
+ for(const p of db.products||[]){const x=add(p);if(x)x.catalog=p;if(x&&p.id!=null)pids.set(String(p.id),x)}
+ for(const p of db.stock||[]){const x=add(p);if(!x)continue;(x.stockRows??=[]).push(p);if(p.id!=null)ids.set(String(p.id),x);if(p.qty!=null&&p.qty!==''&&Number.isFinite(+p.qty))x.qty=(x.qty??0)+Math.max(0,+p.qty)}
  for(const p of ksData())add(p);
  for(const p of kbData()){const x=add(p);if(!x)continue;x.local=p;x.key=p.key||'id:'+p.id;if(p.stage==='blocked'&&kbLinks(p).some(kbMonitorAllowed))x.urls=kbLinks(p).filter(kbMonitorAllowed)}
  for(const p of remote?.items||[]){const x=map.get(omKey(p))||add(p);if(!x)continue;x.remote=p;x.key=p.key;if(!x.local||!x.urls.length)x.urls=p.urls.filter(kbMonitorAllowed)}
@@ -4987,21 +5129,29 @@ function omData(remote=kbMonitorLatest){
  const since=day(-29),prev=day(-59),end=day(1);
  for(const o of db.orders||[]){
  if(!kingEbayAccountOf(o)||o.cancelled||/annullat|cancelled|canceled/i.test(o.status||''))continue;
- const t=kingEbayDate(o).ts;if(!t||t<prev||t>=end)continue;
+ const t=kingEbayDate(o).ts;
  const lines=o.items?.length&&Array.isArray(o.items)?o.items:[o];
  for(const l of lines){
  const one=lines.length===1,sku=String(l.sku||l.catalogSku||l.productSku||(one&&o.catalogSku)||'').trim().toLowerCase();
  const x=map.get('sku:'+sku)||ids.get(String(l.stockId??l.stockItemId??l.product??(one?o.product:null)))||pids.get(String(l.catalogProductId??l.productId))||names.get(kingSearchNormalize(l.productName||l.name||l.title||(one?o.productName:'')||''));
- if(x)x[t>=since?'sold':'before']+=kingEbayReadQty(l)||(one?kingEbayReadQty(o):0);
+ if(x){
+ const qty=kingEbayReadQty(l)||(one?kingEbayReadQty(o):0);
+ const period=t>=since&&t<end?'recent':t>=prev&&t<since?'past':'other';
+ if(period!=='other')x[period==='recent'?'sold':'before']+=qty;
+ const list=x.orders??=[];const prior=list.find(e=>e.o===o);if(prior)prior.qty+=qty;else list.push({o,t,qty,period})
+ }
  }}
+ for(const pick of omPicks(remote)){
+ const x=map.get(omKey(pick))||add(pick);if(x)x.pick=true;
+ }
  const manual=JSON.parse(localStorage.getItem('king_om_urls_v1')||'{}');
  for(const x of map.values()){
  if(kbMonitorAllowed(manual[x.key]))x.urls=[manual[x.key]];
- if(!x.urls.length&&omOfficial[x.sku]){x.urls=[omOfficial[x.sku]];x.auto=true}
+ if(!x.urls.length&&omOfficial[x.sku]){x.urls=[omOfficial[x.sku]];x.auto=!x.pick}
  if(manual[x.key]==='off'){x.off=true;x.urls=[]}
  
  const m=kbMonitorLatest?.results?.[x.key];
- x.follow=!!x.remote||(!x.auto&&x.urls.length>0)||!!x.local;
+ x.follow=!!x.pick||!!x.remote||(!x.auto&&x.urls.length>0)||!!x.local;
  if(x.off)x.follow=false;
  x.m=m;x.fresh=!x.off&&m&&Date.now()-Date.parse(m.checkedAt)<172800000&&x.remote?.urls.every(u=>m.links?.[u]);
  x.out=x.fresh&&m.status==='unavailable';x.yes=x.fresh&&m.status==='available';
@@ -5016,23 +5166,27 @@ function kbMonitorItems(remote){
 function omDraw(){
  if(!$('omRows'))return;
  omList=omData();
- const filters={follow:['Seguiti',x=>x.follow],out:['Esauriti con scorte',x=>x.out&&x.qty>0],need:['Da riordinare',x=>x.need>0],yes:['Disponibili',x=>x.yes],missing:['Link mancanti',x=>!x.urls.length&&!x.off],auto:['Pronti da seguire',x=>x.auto&&!x.remote],all:['Catalogo',()=>true]};
+ const filters={follow:['Seguiti',x=>x.follow],out:['Esauriti con scorte',x=>x.out&&x.qty>0],need:['Da riordinare',x=>x.need>0],yes:['Disponibili',x=>x.yes],missing:['Link mancanti',x=>!x.urls.length&&!x.off],auto:['Pronti da seguire',x=>x.auto&&!x.remote],all:['Catalogo',()=>true],mine:['★ In osservazione',x=>x.pick],empty:['Esauriti da OstroVit',x=>x.out],online:['Su GitHub',x=>!!x.remote]};
  $('omTabs').innerHTML=Object.entries(filters).map(([k,[label,f]])=>'<button class="'+(omTab===k?'on':'')+'" onclick="omTab=\''+k+'\';omDraw()"><b>'+omList.filter(f).length+'</b>'+label+'</button>').join('');
  const q=$('omQ').value.trim(),sort=$('omSort').value;
  const rows=omList.filter(filters[omTab][1]).filter(x=>!q||kingSearchMatch(x.name+' '+x.sku,q));
  rows.sort((a,b)=>(sort==='sales'?b.sold-a.sold:sort==='stock'?(a.qty??Infinity)-(b.qty??Infinity):0)||a.name.localeCompare(b.name,'it'));
  const date=v=>v?new Date(v).toLocaleString('it-IT'):'—';
- $('omDate').textContent='Ultima esecuzione '+date(kbMonitorLatest?.lastRun)+' · '+(kbMonitorLatest?.items?.length||0)+' su GitHub';
+ const last=kbMonitorLatest?.lastRun;
+ $('omDate').textContent=last?date(last).replace(', ','  ·  '):'In attesa dei risultati';
+ const checked=kbMonitorLatest?.runs?.at(-1)?.checked;
+ $('omRun').textContent=kbMonitorLatest?((kbMonitorLatest.items||[]).length+((kbMonitorLatest.items||[]).length===1?' prodotto su GitHub':' prodotti su GitHub')+(checked==null?'':' · '+checked+(checked===1?' link verificato':' link verificati'))):'Leggi risultati per aggiornare';
+ 
  $('omCount').textContent=rows.length+(rows.length===1?' risultato':' risultati')+' · Vendite in pezzi · — indica un dato mancante';
  $('omRows').innerHTML=rows.map(x=>{
  const i=omList.indexOf(x),m=x.m,links=x.remote?.urls||x.urls;
- return '<article><span class="oa '+(x.out?'out':x.yes?'yes':'')+'">'+x.label+'</span><h4>'+esc(x.name)+'</h4><small>SKU '+esc(x.sku||'—')+' · Controllo '+date(m?.checkedAt)+'</small><div class="metrics"><div>Magazzino<b>'+(x.qty??'—')+'</b></div><div>eBay · 30 gg<b>'+x.sold+'</b></div><div>30 gg prima<b>'+x.before+'</b></div></div>'+
- (x.out&&x.qty>0?'<strong>Hai ancora '+x.qty+' pezzi da vendere</strong>':'')+
+ return '<article data-omkey="'+esc(x.key)+'"><span class="oa '+(x.out?'out':x.yes?'yes':'')+'">'+x.label+'</span>'+omCard(x,i)+
+ (x.out&&x.qty>0?'<strong>Hai ancora '+x.qty+(x.qty===1?' pezzo':' pezzi')+' da vendere</strong>':'')+
  (x.need>0?'<small>Riordino suggerito per 30 giorni · '+x.need+' pz'+(x.yes?' · Ordinabile':' · Verifica il fornitore')+'</small>':'')+
- '<details><summary>Link e verifiche</summary>'+links.filter(kbMonitorAllowed).map((u,j)=>'<small><a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Scheda '+(j+1)+' ↗</a> · '+esc(m?.links?.[u]?.detail||'In attesa')+'</small>').join('')+
+ '<div class="of"><button onclick="omChoose('+i+')">'+(x.pick?'★ Rimuovi da osservazione':'☆ Metti in osservazione')+'</button></div><details><summary>Link e verifiche</summary>'+links.filter(kbMonitorAllowed).map((u,j)=>'<small><a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Scheda '+(j+1)+' ↗</a> · '+esc(m?.links?.[u]?.detail||'In attesa')+'</small>').join('')+
  (kbMonitorLatest?.history||[]).filter(h=>h.sku?String(h.sku)===x.sku:h.name===x.name).slice(-5).reverse().map(h=>'<small>'+date(h.at)+' · '+esc(h.detail)+'</small>').join('')+
  '<div class="of"><button onclick="omToggle('+i+')">'+(x.off?'Riattiva':x.auto&&!x.remote?'Segui prodotto':'Sospendi')+'</button><button onclick="omAdd('+i+')">Modifica link</button></div></details>'+(!x.urls.length&&!x.off?'<button onclick="omAdd('+i+')">Aggiungi link OstroVit</button>':'')+'</article>'
- }).join('')||'<p>Nessun prodotto in questa vista. Apri Catalogo per vedere tutti gli articoli.</p>';
+ }).join('')||(omTab==='mine'?'<p>Usa la lente per creare la tua lista. I prodotti già monitorati sono in Seguiti.</p>':'<p>Nessun prodotto in questa vista.</p>');
 }
 let omBulk=false;
 async function omAll(){
@@ -5117,11 +5271,24 @@ async function kmSync(write,id){
  }else if(r.status!==404)throw fail(r);
  let d=old,changed=false;
  if(write){
+ const snapshot=JSON.stringify(omPending());
  d=kbMonitorDoc(old);
- if(!omBulk&&d.items.length>old.items.length+1&&!confirm('Sincronizzare tutti i prodotti con link diretti OstroVit? Totale '+d.items.length+'. Magazzino e ordini restano esclusi.'))throw Error('Lista invariata.');
- if(!d.items.length&&!old.items.length){kmShow(repo+' · Nessun link diretto in pausa da inviare.',id);return;}
+ if(write==='picks'||write==='now'){
+ const wanted=new Set(Object.entries(omPending()).filter(([k,v])=>v).map(([k])=>k));
+ const keep=new Map(old.items.map(x=>[x.key,x]));
+ for(const item of d.items)if(wanted.has(item.key)&&!keep.has(item.key))keep.set(item.key,item);
+ d.items=[...keep.values()];d.results=old.results||{};
+ }
+ const picksChanged=JSON.stringify(d.personal)!==JSON.stringify(old.personal||[]);
+ if(write==='now'){
+ if(!wf.ok)throw Error('Installa prima il controllo nel repository privato.');
+ if(!d.items.length)throw Error('Aggiungi almeno una scheda con link diretto.');
+ d.requestedAt=new Date().toISOString();
+ }
+ if(write!=='picks'&&!omBulk&&d.items.length>old.items.length+1&&!confirm('Sincronizzare tutti i prodotti con link diretti OstroVit? Totale '+d.items.length+'. Magazzino e ordini restano esclusi.'))throw Error('Lista invariata.');
+ if(!picksChanged&&!d.items.length&&!old.items.length){kmShow(repo+' · Nessun link diretto in pausa da inviare.',id);return;}
  if(id&&!d.items.some(i=>i.key===String(kbFind(id)?.key||'id:'+id)))throw Error('Scheda esclusa. Verifica i link diretti.');
- if(JSON.stringify(old.items)!==JSON.stringify(d.items)){
+ if(write==='now'||picksChanged||JSON.stringify(old.items)!==JSON.stringify(d.items)){
  const removed=old.items.some(x=>!d.items.some(y=>y.key===x.key&&x.urls.every(u=>y.urls.includes(u))));
  if(removed&&!confirm(d.items.length?'La nuova lista sostituirà alcuni link già monitorati. Continuare?':'La lista locale è vuota. Fermare il monitoraggio di tutti i link remoti?'))throw Error('Lista remota invariata.');
  const content=btoa(Array.from(new TextEncoder().encode(JSON.stringify(d,null,2)),b=>String.fromCharCode(b)).join(''));
@@ -5129,10 +5296,11 @@ async function kmSync(write,id){
  if([409,422].includes(put.status)&&attempt<2)continue;
  if(!put.ok)throw fail(put);changed=true;
  }else d=old;
+ if(snapshot===JSON.stringify(omPending()))localStorage.removeItem('king_om_picks');
  }
- kbMonitorLatest=d;kbMonitorSummary();omDraw();
+ kbMonitorLatest=d;kbMonitorSummary();omDraw();omSearch();
  const n=d.items.reduce((z,x)=>z+x.urls.length,0);
- const msg=repo+'/king-sync-test · '+n+' link '+(changed?'inviati':'su GitHub')+(wf.status===404?' · Installa il controllo in questo repository.':!wf.ok?' · Workflow da verificare.':changed?' · Attendi il risultato e aggiorna.':' · Ultimo controllo '+(d.lastRun?new Date(d.lastRun).toLocaleString('it-IT'):'ancora da eseguire'));
+ const msg=write==='picks'?'Lista salvata su GitHub · '+d.personal.length+' in osservazione. Il controllo richiede un link diretto.':write==='now'?'Richiesta inviata per tutti i link attivi. Tra qualche minuto premi Leggi risultati.':repo+'/king-sync-test · '+n+' link '+(changed?'inviati':'su GitHub')+(wf.status===404?' · Installa il controllo in questo repository.':!wf.ok?' · Workflow da verificare.':changed?' · Attendi il risultato e aggiorna.':' · Ultimo controllo '+(d.lastRun?new Date(d.lastRun).toLocaleString('it-IT'):'ancora da eseguire'));
  if(!write&&!document.querySelector('#kbList details[open]')&&!document.activeElement?.closest('#kbList'))kbRender();
  kmShow(msg,id);return;
  }
@@ -5140,7 +5308,7 @@ async function kmSync(write,id){
 function kbMonitorDoc(existing){
  const items=kbMonitorItems(existing),old=existing&&typeof existing==='object'?existing:{};
  const results={};for(const item of items){const previous=old.results?.[item.key];if(previous&&typeof previous==='object'&&item.urls.length===Object.keys(previous.links||{}).length&&item.urls.every(url=>previous.links?.[url]))results[item.key]=previous;}
- return {schema:2,items,results,history:Array.isArray(old.history)?old.history.slice(-120):[],runs:Array.isArray(old.runs)?old.runs.slice(-60):[],lastRun:old.lastRun||null,updatedAt:new Date().toISOString()};
+ return {schema:2,personal:omPicks(old),items,results,history:Array.isArray(old.history)?old.history.slice(-120):[],runs:Array.isArray(old.runs)?old.runs.slice(-60):[],lastRun:old.lastRun||null,updatedAt:new Date().toISOString()};
 }
 function kbMonitorDownload(){
  const data=kbMonitorDoc(kbMonitorLatest);
