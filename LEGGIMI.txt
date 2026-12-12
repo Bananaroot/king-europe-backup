@@ -1,20 +1,45 @@
-KING EUROPE — RUBRICA CLIENTI NELLA HOME
+VERSIONE HOME V3 · Usa questa versione al posto della V2. Carica i tre HTML nella radice di king-europe-backup. Nel repository privato king-sync-test crea .github/workflows/king-ebay.yml incollando tutto Codice-eBay.txt (identico al file YML). Poi Actions > KING eBay giornaliero > Run workflow. Se il JSON non esiste, viene creato con i quattro profili iniziali. In questo caso salta l’importazione manuale. Autorizza SYNC e premi Aggiorna da GitHub nella Home. Usa + Foto con una foto quadrata. I file TXT, JSON e YML contengono dati dei profili e devono restare privati.
 
-Questo pacchetto contiene SOLTANTO due pagine da mettere nella stessa cartella del repository GitHub Pages:
-1. index.html — versione del precedente pacchetto BESTSELLER già corretto, con 2 soli collegamenti HTML aggiunti: voce nel menu e riquadro nella Home.
-2. clienti.html — rubrica precedente, con due link aggiunti in fondo (Home e Ordini registrati).
+MONENE · VERSIONE 2 · Sostituisce lo ZIP precedente
+Carica solo i tre HTML nella radice pubblica. Il file profili-iniziali.json resta sul telefono. Dopo avere attivato SYNC apri Monitor account eBay > Importa i dati iniziali e scegli quel file. I profili già presenti non vengono sovrascritti. Le iniziali o le foto locali aprono i quattro link brevi comunicati. Tonio resta da configurare. Per Giancarla hai fornito il nome del negozio. Se diverso, inserisci l'ID utente del venditore prima di collegare le API. Ricopia i valori quando cambi identità.
+Nella pagina Ordine rapido puoi selezionare anche Monene e Tonio.
+Se hai già installato king-ebay.yml, modifica quel file nel repository privato sostituendone tutto il testo.
 
-INSTALLAZIONE
-- Salva prima una copia del tuo index.html attuale.
-- Se l'index.html attuale coincide con quello della patch BESTSELLER fornita in precedenza, puoi caricare questi 2 file.
-- Se nel frattempo è stato modificato l'index.html, NON sostituirlo: applica soltanto il contenuto di 02_SOLO_RIGHE_DA_AGGIUNGERE.txt, oppure chiedi all'altra chat di trasferire i due link al tuo index corrente.
-- La pagina clienti.html legge esclusivamente il localStorage del sito, chiave king_europe_manager_EMERGENZA_2026_v1. Se gli ordini sono soltanto nell'archivio cloud e non nel salvataggio locale del browser, la rubrica potrebbe risultare vuota: in quel caso serve collegare la lettura al medesimo archivio autorizzato di ordine-rapido.html, senza rendere pubblici i dati clienti.
+I follower e gli oggetti venduti sono valori del profilo pubblico. Puoi aggiornarli manualmente. Il controllo web facoltativo si abilita solo se hai il permesso di eBay per l'accesso automatico, tramite Settings > Secrets and variables > Actions > Variables, variabile EBAY_PUBLIC_AUTHORIZED con valore true nel repository privato. Prova a leggere le pagine italiane /usr/ e /str/ dai nomi salvati. Non segue redirect. Se le pagine sono bloccate, dinamiche, prive di contatori o ambigue conserva i dati precedenti. Rilevazione non verificata dal vivo. I cambiamenti pubblici e gli ordini API possono riflettere la stessa vendita, non sommarli. La percentuale e il punteggio API hanno priorità quando disponibili. Il numero di feedback positivi degli ultimi 365 giorni è un conteggio separato quando restituito da GetFeedback.
 
-NON SONO STATI MODIFICATI: funzioni Bestseller, ordini, magazzino, sincronizzazione, menu esistente (oltre all'aggiunta di una voce), header, Worker o database.
+KING EUROPE | Monitor account eBay
+Aggiornamento per il backup · 12 dicembre 2026
 
-PAGINE
-Home: https://bananaroot.github.io/
-Rubrica: https://bananaroot.github.io/clienti.html
-Ordini: https://bananaroot.github.io/ordine-rapido.html#historySection
+1. INTERFACCIA
+Estrai lo ZIP in File su iPhone. Nel ramo main di Bananaroot/king-europe-backup carica insieme index.html, ordine-rapido.html e centro-ordini-ebay.html nella radice. Conferma il commit. Conserva una copia delle tre pagine precedenti se hai effettuato altre modifiche.
+Apri la Home, autorizza SYNC come per OstroVit, poi tocca Monitor account eBay nella stessa scheda. Puoi arrivarci anche dal Centro vendite eBay.
+Conferma serda6262 solo se è il profilo giusto. Per ciascun account inserisci il nome utente effettivo oppure il link ebay.it/usr/..., il contatore venduti e il punteggio feedback. Tonio è un'etichetta interna per il secondo account, anche se su eBay ha ancora il tuo nome. Non cambia gli ordini storici.
+La foto è facoltativa, ridimensionata e locale al browser. Trascrivi i numeri a mano. Salva un profilo per volta. SYNC crea king-sync-test/king-ebay-accounts.json nel repository privato. Non devi caricare il JSON. Se hai un conflitto, rileggi prima di compilare di nuovo.
 
-SICUREZZA: non pubblicare mai i file JSON con nomi, indirizzi e telefoni in repository pubblici. La rubrica usa il browser, non salva dati personali nel repository.
+2. ACCESSO EBAY PER IL CONTROLLO GIORNALIERO
+Il token SYNC salva il JSON. Per leggere vendite e feedback occorre anche l'accesso eBay di produzione. Non inviare password o token in chat, nel sito pubblico, nel JSON o nel codice.
+Usa un'app del programma eBay Developers con chiavi Production attive su https://developer.ebay.com/my/keys
+Per ciascun venditore autorizzato serve il flusso OAuth Authorization Code con il consenso del titolare e scope https://api.ebay.com/oauth/api_scope per Trading API. Configura il redirect dell'app (RuName), fai accedere un venditore alla volta sulla pagina eBay di consenso e scambia il codice nel backend dell'app per ottenere il refresh_token. Non usare il token temporaneo, un token Sandbox o un App Token. Il pacchetto non comprende un servizio di callback OAuth.
+Guida ufficiale https://developer.ebay.com/develop/guides/sell/authorization
+Nel repository PRIVATO apri https://github.com/Bananaroot/king-sync-test/settings/secrets/actions
+New repository secret, uno alla volta. I primi due sono dell'app, gli altri dei singoli venditori.
+EBAY_CLIENT_ID       App ID
+EBAY_CLIENT_SECRET   Cert ID
+EBAY_REFRESH_SERGHEI
+EBAY_REFRESH_GIANCARLA
+EBAY_REFRESH_VANIA
+EBAY_REFRESH_TONIO
+EBAY_REFRESH_MONENE
+Puoi iniziare con un solo venditore. Se il consenso scade o viene revocato, rinnova il suo segreto.
+
+3. INSTALLAZIONE DEL CONTROLLO
+Solo in Bananaroot/king-sync-test privato, apri
+https://github.com/Bananaroot/king-sync-test/new/main?filename=.github/workflows/king-ebay.yml
+Incolla tutto il testo di king-ebay.yml e conferma su main. Python è già incluso. Non sostituire king-stock-monitor.yml. GitHub Actions deve essere abilitato e poter scrivere il JSON su main.
+Apri Actions > KING eBay giornaliero > Run workflow. Poi nel Centro vendite premi Leggi risultati GitHub. Verifica la data di lettura riuscita su ogni scheda anche se Actions è verde. Il controllo parte anche a ogni modifica del JSON dal gestionale e ogni giorno alle 06:17 e 15:17 UTC (07:17 e 16:17 in inverno, 08:17 e 17:17 in estate in Italia, possibili ritardi).
+Se manca l'autorizzazione, la scheda conserva i valori precedenti e indica il problema.
+
+4. LETTURA DEI RISULTATI
+La prima lettura riuscita stabilisce il riferimento. Le successive confrontano ordini eBay completati, quantità, punteggio feedback e percentuale positiva quando disponibile. Le vendite iniziali trascritte dal profilo restano separate. Un ordine può contenere più pezzi. Il punteggio feedback può includere attività da acquirente.
+Apri il monitor per aggiornare i dati o premi Leggi risultati GitHub. Gli avvisi cumulativi si chiudono con Segna come letti. Nessun messaggio esterno, nessun acquisto e nessuna modifica automatica di ordini o magazzino.
+Si conservano le ultime 300 letture, con identificatori di ordine trasformati in hash per evitare doppioni. Sono riletti tre giorni sovrapposti per intercettare ritardi. Pagamenti più tardivi possono sfuggire. Resi e annullamenti successivi non vengono stornati. Oltre 26 giorni di interruzione riconcilia gli ordini nel pannello eBay prima di ripartire con una nuova base. Non usare questi contatori come rendiconto contabile.

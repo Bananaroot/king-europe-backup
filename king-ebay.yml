@@ -114,7 +114,9 @@ jobs:
            a['publicStatus']='Contatori pubblici letti'
           
           def main():
-           if not path.exists():print('Configura i profili nel Centro vendite');return
+           if not path.exists():
+            path.parent.mkdir(exist_ok=True)
+            path.write_text('{"schema": 1, "accounts": {"Serghei": {"user": "serda6262", "start": {"units": 67, "followers": 13, "percent": 100, "score": 51}, "manual": [{"at": "2026-12-12", "units": 67, "followers": 13, "percent": 100, "score": 51}]}, "Vania": {"user": "va_453875", "start": {"units": 12, "followers": 4, "percent": 100, "score": 5}, "manual": [{"at": "2026-12-12", "units": 12, "followers": 4, "percent": 100, "score": 5}]}, "Giancarla": {"user": "kingintegratorialimentari", "start": {"units": 57, "followers": 11, "percent": 100, "score": null}, "manual": [{"at": "2026-12-12", "units": 57, "followers": 11, "percent": 100, "score": null}]}, "Monene": {"user": "monene95", "start": {"units": null, "followers": 3, "percent": null, "score": null}, "manual": [{"at": "2026-12-12", "units": null, "followers": 3, "percent": null, "score": null}]}}}')
            d=json.loads(path.read_text())
            if d['schema']!=1:raise ValueError()
            now=datetime.now(timezone.utc)
@@ -143,7 +145,7 @@ jobs:
           test -f "$f" || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "$f"
+          git add --sparse -- "$f"
           git diff --cached --quiet && exit 0
           git commit -m 'KING eBay aggiornamento contatori'
           git pull --rebase origin "$GITHUB_REF_NAME"

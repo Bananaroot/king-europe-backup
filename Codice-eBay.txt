@@ -1,0 +1,152 @@
+name: KING eBay giornaliero
+on:
+  schedule:
+    - cron: '17 6,15 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['king-sync-test/king-ebay-accounts.json']
+permissions:
+  contents: write
+concurrency:
+  group: king-ebay
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.event.repository.private && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            king-sync-test/king-ebay-accounts.json
+          sparse-checkout-cone-mode: false
+      - name: Leggi account
+        env:
+          APP: ${{ secrets.EBAY_CLIENT_ID }}
+          CERT: ${{ secrets.EBAY_CLIENT_SECRET }}
+          SERGHEI: ${{ secrets.EBAY_REFRESH_SERGHEI }}
+          GIANCARLA: ${{ secrets.EBAY_REFRESH_GIANCARLA }}
+          VANIA: ${{ secrets.EBAY_REFRESH_VANIA }}
+          PUBLIC_OK: ${{ vars.EBAY_PUBLIC_AUTHORIZED }}
+          MONENE: ${{ secrets.EBAY_REFRESH_MONENE }}
+          TONIO: ${{ secrets.EBAY_REFRESH_TONIO }}
+        run: |
+          python3 - <<'PY'
+          import os,json,hashlib,base64,urllib.request as web,urllib.parse as url,xml.etree.ElementTree as ET
+          from datetime import datetime,timezone,timedelta
+          from pathlib import Path
+          path=Path('king-sync-test/king-ebay-accounts.json')
+          def token(n):
+           auth=base64.b64encode((os.environ['APP']+':'+os.environ['CERT']).encode()).decode()
+           data=url.urlencode(dict(grant_type='refresh_token',refresh_token=os.environ[n.upper()])).encode()
+           req=web.Request('https://api.ebay.com/identity/v1/oauth2/token',data,{'Authorization':'Basic '+auth,'Content-Type':'application/x-www-form-urlencoded'})
+           return json.load(web.urlopen(req,timeout=25))['access_token']
+          def call(tok,name,body=''):
+           headers={'X-EBAY-API-IAF-TOKEN':tok,'X-EBAY-API-CALL-NAME':name,'X-EBAY-API-SITEID':'101','X-EBAY-API-COMPATIBILITY-LEVEL':'1477','Content-Type':'text/xml'}
+           data=f'<{name}Request xmlns="urn:ebay:apis:eBLBaseComponents">{body}</{name}Request>'.encode()
+           xml=ET.fromstring(web.urlopen(web.Request('https://api.ebay.com/ws/api.dll',data,headers),timeout=30).read())
+           for item in xml.iter():item.tag=item.tag.split('}')[-1]
+           if xml.findtext('Ack') not in ('Success','Warning'):raise ValueError()
+           return xml
+          def stamp(dt):return dt.strftime('%Y-%m-%dT%H:%M:%SZ')
+          def update(a,tok,now):
+           user=call(tok,'GetUser').find('User')
+           if user.findtext('UserID','').lower()!=a['user']:return 'Account autorizzato diverso dal profilo salvato'
+           h=a.get('history',[])
+           prev=h[-1] if h else {}
+           start=datetime.fromisoformat(prev['at']) if h else now
+           if now-start>timedelta(days=26):return 'Oltre 26 giorni senza dati. Verifica gli ordini e ripristina la base'
+           begin=stamp(start-timedelta(days=3))
+           end=stamp(now)
+           seen={k:v for k,v in a.get('seen',{}).items() if v>=begin}
+           add=qty=0
+           for page in range(1,51):
+            res=call(tok,'GetOrders',f'<CreateTimeFrom>{begin}</CreateTimeFrom><CreateTimeTo>{end}</CreateTimeTo><OrderRole>Seller</OrderRole><OrderStatus>Completed</OrderStatus><Pagination><EntriesPerPage>100</EntriesPerPage><PageNumber>{page}</PageNumber></Pagination>')
+            for o in res.findall('OrderArray/Order'):
+             if o.findtext('OrderStatus')!='Completed':continue
+             k=hashlib.sha256(o.findtext('OrderID').encode()).hexdigest()[:24]
+             if k in seen:continue
+             q=sum(int(l.findtext('QuantityPurchased')) for l in o.findall('TransactionArray/Transaction'))
+             if q<=0:raise ValueError()
+             seen[k]=stamp(datetime.fromisoformat(o.findtext('CreatedTime')).astimezone(timezone.utc))
+             if h:add+=1;qty+=q
+            if res.findtext('HasMoreOrders') in ('false','0'):break
+            if res.findtext('HasMoreOrders') not in ('true','1'):raise ValueError()
+           else:raise ValueError()
+           score=user.findtext('FeedbackScore')
+           score=int(score) if score is not None else None
+           old=prev.get('score',a['start'].get('score'))
+           positive=None
+           try:
+            feedback=call(tok,'GetFeedback','<DetailLevel>ReturnSummary</DetailLevel>')
+            positive=next(int(i.findtext('Count')) for i in feedback.findall('FeedbackSummary/PositiveFeedbackPeriods') if i.findtext('PeriodInDays')=='365')
+           except Exception:pass
+           h.append(dict(at=end,positive=positive,orders=prev.get('orders',0)+add,units=prev.get('units',0)+qty,add=add,qty=qty,score=score,percent=user.findtext('PositiveFeedbackPercent'),delta=score-old if score!=None and old!=None else None))
+           a.update(history=h[-300:],seen=seen,pending=a.get('pending',0)+add,pendingQty=a.get('pendingQty',0)+qty)
+           return ''
+          def public(a,now):
+           import re,html
+           u=a['user']
+           if not re.fullmatch(r'[a-z0-9._*-]{2,64}',u):raise ValueError()
+           target='https://www.ebay.it/'+('str/' if u=='kingintegratorialimentari' else 'usr/')+u
+           class Direct(web.HTTPRedirectHandler):
+            def redirect_request(self,*args):return None
+           response=web.build_opener(Direct).open(web.Request(target,headers={'Accept-Language':'it-IT','User-Agent':'KING-Europe-Profile/1.0'}),timeout=20)
+           raw=response.read(4000000).decode('utf8','ignore')
+           raw=re.sub(r'<(script|style)\b.*?</\1>',' ',raw,flags=re.I|re.S)
+           txt=' '.join(html.unescape(re.sub('<[^>]+>',' ',raw)).lower().split())
+           if u not in txt or 'captcha' in txt:raise ValueError()
+           def single(pattern):
+            found=set(re.findall(pattern,txt))
+            if len(found)!=1:raise ValueError()
+            return int(found.pop())
+           followers=single(r'(?:seguito da |(?<![\d.,]))(\d+) (?:persone\b|follower[s]?\b)')
+           units=single(r'(?<![\d.,])(\d+) (?:oggett[oi] vendut[oi]|items? sold)\b')
+           pct=re.search(r'(\d{1,3}(?:[.,]\d+)?)\s*% (?:di )?(?:feedback positivi|positive feedback)',txt)
+           if not pct:raise ValueError()
+           percent=float(pct[1].replace(',','.'))
+           if percent>100:raise ValueError()
+           log=a.get('publicLog',[])
+           prior=max(log[-1:]+a.get('manual',[])[-1:],key=lambda t:t['at'],default=a['start'])
+           if prior.get('units')!=None:a['publicPending']=a.get('publicPending',0)+max(0,units-prior['units'])
+           a['publicLog']=(log+[dict(at=stamp(now),followers=followers,units=units,percent=percent,score=prior.get('score'))])[-180:]
+           a['publicStatus']='Contatori pubblici letti'
+          
+          def main():
+           if not path.exists():
+            path.parent.mkdir(exist_ok=True)
+            path.write_text('{"schema": 1, "accounts": {"Serghei": {"user": "serda6262", "start": {"units": 67, "followers": 13, "percent": 100, "score": 51}, "manual": [{"at": "2026-12-12", "units": 67, "followers": 13, "percent": 100, "score": 51}]}, "Vania": {"user": "va_453875", "start": {"units": 12, "followers": 4, "percent": 100, "score": 5}, "manual": [{"at": "2026-12-12", "units": 12, "followers": 4, "percent": 100, "score": 5}]}, "Giancarla": {"user": "kingintegratorialimentari", "start": {"units": 57, "followers": 11, "percent": 100, "score": null}, "manual": [{"at": "2026-12-12", "units": 57, "followers": 11, "percent": 100, "score": null}]}, "Monene": {"user": "monene95", "start": {"units": null, "followers": 3, "percent": null, "score": null}, "manual": [{"at": "2026-12-12", "units": null, "followers": 3, "percent": null, "score": null}]}}}')
+           d=json.loads(path.read_text())
+           if d['schema']!=1:raise ValueError()
+           now=datetime.now(timezone.utc)
+           d['lastRun']=stamp(now)
+           for n in ('Serghei','Giancarla','Vania','Tonio','Monene'):
+            a=d['accounts'].get(n)
+            if not a:continue
+            a['attempt']=stamp(now)
+            if os.getenv('PUBLIC_OK')=='true':
+             try:public(a,now)
+             except Exception:a['publicStatus']='Profilo non verificabile. Conservati i dati precedenti.'
+            try:
+             if not all(os.getenv(k) for k in ('APP','CERT',n.upper())):err='Autorizzazione eBay mancante'
+             else:err=update(a,token(n),now)
+            except Exception:err='Lettura incompleta. Verifica API e autorizzazione'
+            a['error']=err
+            print(n,err or 'OK')
+           out=json.dumps(d,separators=(',',':'))
+           if len(out)>950000:raise ValueError('Archivio troppo grande')
+           path.write_text(out)
+          if __name__=='__main__':main()
+          PY
+      - name: Salva i contatori
+        run: |
+          f=king-sync-test/king-ebay-accounts.json
+          test -f "$f" || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse -- "$f"
+          git diff --cached --quiet && exit 0
+          git commit -m 'KING eBay aggiornamento contatori'
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push

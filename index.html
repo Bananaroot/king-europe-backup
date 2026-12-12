@@ -899,11 +899,29 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <!-- KING HOME ACCOUNT PANORAMA v1: le vendite restano nell'archivio ordini esistente -->
 <div class="card king-ebay-panel" id="kingEbayPanel">
  <div class="king-ebay-header">
-  <div><div class="eyebrow">EBAY · I TUOI CINQUE NEGOZI</div><h3 style="margin:8px 0 0">📊 Vendite per account</h3><p>Una panoramica degli ordini registrati. Tocca un account per i dettagli.</p></div>
+  <div><div class="eyebrow">EBAY · I TUOI CINQUE NEGOZI</div><h3 style="margin:8px 0 0">📊 Vendite per account</h3><p>Tocca la foto per aprire il profilo o gli ordini per vedere le vendite registrate.</p></div>
   <span class="king-ebay-total" id="kingEbayTotal">Calcolo vendite…</span>
  </div>
  <div class="actions" style="margin:0 0 12px"><a class="btn small" href="./centro-ordini-ebay.html">📦 Apri Centro vendite eBay →</a><a class="btn small" href="./centro-ordini-ebay.html#ke">Monitor account eBay</a></div>
- <div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
+ <style>
+#kingEbayCards{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:13px}
+.kep{border:1px solid #c5dbe3;border-radius:20px;overflow:hidden;background:white;color:#163d50;min-width:0}
+.kep .bar{background:linear-gradient(116deg,#11324c,#116760);display:flex;align-items:center;gap:12px;padding:14px;color:white}
+.kep .face{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#d6f1ed;color:#135368;font-weight:900;font-size:23px;text-decoration:none}
+.kep img{width:52px;height:52px;object-fit:cover}
+.kep .info{flex:1;overflow-wrap:anywhere;line-height:1.4}
+.kep .info strong{display:block;color:white;font-size:18px}
+.kep .bar button{font-size:13px;color:white;background:#ffffff20;border:1px solid #ffffff60;padding:8px;border-radius:10px}
+.kep .counts{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:15px 3px 8px;font-size:12px}
+.kep .counts b{display:block;font-size:21px;color:#0b655e}
+.kep .foot{font-size:13px;padding:8px 13px 13px;line-height:1.55}
+.kep .news{display:block;padding:7px;background:#fff2da;color:#814800;border-radius:8px}
+.kep .king-ebay-card{margin-top:8px;font-size:14px}
+</style>
+<button type="button" class="btn small" onclick="keRefresh()">Aggiorna da GitHub</button>
+<small id="keHomeStatus" role="status"></small>
+<input hidden type="file" accept="image/*" id="keHomePhoto" onchange="kePhoto(this)">
+<div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
  <div class="king-ebay-details" id="kingEbayDetails" aria-live="polite" hidden></div>
  <small id="kingEbayUnassigned" style="display:block;margin-top:8px"></small>
 </div>
@@ -3602,6 +3620,40 @@ function kingEbayRecentOrderMarkup(order){
  const detailsMarkup=fields.map(([label,value])=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('');
  return `<li class="king-ebay-order"><div class="king-ebay-order-head"><span class="king-ebay-order-date">${esc(order.date||'Data da verificare')} · ${esc(seller)}</span><span class="king-ebay-order-pieces">${Number(order.pieces)||0} pz</span></div><div class="king-ebay-order-client">👤 <strong>${esc(person.buyer)}</strong>${person.phone?`<span>· ${esc(person.phone)}</span>`:''}</div><div class="king-ebay-order-lines">${lines.length?lines.map(kingEbayRecentOrderLineMarkup).join(''):'<div class="king-ebay-order-line king-ebay-order-empty"><span class="king-ebay-order-title">Nessuna riga disponibile</span></div>'}</div><div class="king-ebay-order-links"><a href="${esc(clientLink)}">👤 Cliente · Rubrica ↗</a></div><details class="king-ebay-order-details"><summary>Dettagli completi dell'ordine</summary><dl>${detailsMarkup}</dl></details></li>`;
 }
+function keKey(){const c=JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}');return 'keHome3:'+[c.owner||'Bananaroot',c.repo||'king-sync-test',c.branch||'main'].join('/')}
+function keHome(n,g,active){
+ const d=JSON.parse(localStorage.getItem(keKey())||'{}'),a=d.accounts?.[n]||{},r=a.history?.at(-1)||{},s=[...(a.manual||[]),...(a.publicLog||[])].sort((a,b)=>b.at.localeCompare(a.at))[0]||a.start||{};
+ const code={Giancarla:'fl6eCS',Serghei:'JA0YjS',Vania:'9Kg7kp',Monene:'VXY8Vl'}[n],pic=localStorage.getItem('keImg'+n);
+ const link=code?'https://ebay.io/m/'+code:a.user?'https://www.ebay.it/usr/'+encodeURIComponent(a.user):'./centro-ordini-ebay.html#ke';
+ const date=t=>t?new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—';
+ const pct=r.percent??s.percent,score=r.score??s.score;
+ return `<article class="kep"><div class="bar"><a class="face" aria-label="Profilo ${n}" href="${esc(link)}" target="_blank" rel="noopener">${pic&&pic.startsWith('data:image/')?'<img alt="" src="'+esc(pic)+'">':n[0]}</a><div class="info"><strong>eBay · ${n}</strong>${esc(a.user||'Profilo da sincronizzare')}</div><button type="button" onclick="$('keHomePhoto').dataset.name='${n}';$('keHomePhoto').click()">${pic?'Cambia':'+ Foto'}</button></div>
+ <div class="counts"><div><b>${esc(String(s.followers??'—'))}</b>Follower</div><div><b>${pct==null?'—':esc(String(pct))+'%'}</b>Feedback +</div><div><b>${esc(String(s.units??'—'))}</b>Venduti</div></div>
+ <div class="foot">Punteggio ${esc(String(score??'—'))} · Positivi 365 gg ${esc(String(r.positive??'—'))}<br>Profilo ${date(s.at)} · ${s===a.publicLog?.at(-1)?'web':'manuale'}<br>Controllo eBay ${date(r.at)}
+ ${a.error?'<br>'+esc(a.error):''}${a.pending?'<a class="news" href="./centro-ordini-ebay.html#ke">+'+esc(String(a.pending))+' ordini eBay · verifica</a>':''}${a.publicPending?'<a class="news" href="./centro-ordini-ebay.html#ke">+'+esc(String(a.publicPending))+' venduti sul profilo</a>':''}
+ <button type="button" class="king-ebay-card" aria-expanded="${active}" aria-controls="kingEbayDetails" onclick="kingEbaySelect('${n}')">${g.orders} ordini registrati · ${g.units} pz ›</button></div></article>`
+}
+async function kePhoto(el){
+ if(!el.files.length)return;
+ try{const img=await createImageBitmap(el.files[0]),c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=220;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,220,220);img.close();localStorage.setItem('keImg'+el.dataset.name,c.toDataURL('image/jpeg',.84));kingEbaySummaryRender()}catch{$('keHomeStatus').textContent='Foto non salvata. Prova un JPEG.'}el.value=''
+}
+async function keRefresh(){
+ const status=$('keHomeStatus'),token=sessionStorage.getItem('KING_SYNC_TOKEN');
+ if(!token){status.textContent=' Autorizza SYNC per leggere il backup privato.';return}
+ try{
+ const key=keKey(),[owner,repo,branch]=key.slice(8).split('/');
+ if(![owner,repo].every(x=>/^[\w-][\w.-]*$/.test(x))||JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}').enabled===false)throw Error();
+ const root='https://api.github.com/repos/'+owner+'/'+repo;
+ const read=async path=>{const r=await fetch(root+path,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error'});if(!r.ok)throw Error();return r.json()};
+ if(!(await read('')).private)throw Error();
+ const f=await read('/contents/king-sync-test/king-ebay-accounts.json?ref='+encodeURIComponent(branch));
+ const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content),c=>c.charCodeAt(0))));
+ if(d.schema!==1||!d.accounts)throw Error();
+ localStorage.setItem(key,JSON.stringify(d));kingEbaySummaryRender();status.textContent=' Dati letti da GitHub.'
+ }catch{status.textContent=' Lettura non riuscita. Controlla SYNC e il primo avvio del monitor.'}
+}
+window.addEventListener('pageshow',()=>{if(sessionStorage.getItem('KING_SYNC_TOKEN')&&$('kingEbayPanel')?.offsetWidth)keRefresh()})
+
 function kingEbaySummaryRender(){
  const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
  if(!root||!cards||!totalEl||!details||!unassigned)return;
@@ -3612,11 +3664,11 @@ function kingEbaySummaryRender(){
  totalEl.textContent=`${count} ordini eBay · ${totalPieces} pezzi`;
  cards.innerHTML=names.map(n=>{
   const g=groups[n],active=kingEbaySelected===n;
-  return `<button type="button" class="king-ebay-card" aria-expanded="${active}" aria-controls="kingEbayDetails" onclick="kingEbaySelect('${n}')"><span class="king-ebay-name">🛍️ ${n}</span><span class="king-ebay-num">${g.orders}</span><span class="king-ebay-caption">ordini</span><span class="king-ebay-pieces">${g.units} pezzi venduti</span><span class="king-ebay-bar"><span style="width:${100*g.orders/max}%"></span></span></button>`;
+  return keHome(n,g,active);
  }).join('');
  if(groups['Non assegnato'].orders){
   unassigned.textContent=`⚠️ ${groups['Non assegnato'].orders} ordini eBay senza account riconoscibile (${groups['Non assegnato'].units} pezzi): restano nel totale, ma non sono attribuiti a Giancarla, Vania, Serghei, Tonio o Monene.`;
- }else unassigned.textContent='I dati si aggiornano con gli ordini salvati; non viene creato un archivio separato.';
+ }else unassigned.textContent='I contatori del profilo e gli ordini registrati hanno fonti diverse. Non sommarli.';
  if(!kingEbaySelected||!groups[kingEbaySelected]){details.hidden=true;details.innerHTML='';return;}
  const g=groups[kingEbaySelected];details.hidden=false;
  const top=[...g.items.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it')).slice(0,6);

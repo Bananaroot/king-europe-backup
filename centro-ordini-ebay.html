@@ -137,7 +137,7 @@ async function sync(change){
  if(!r.ok)throw Error('Salvataggio fallito '+r.status+'. Rileggi GitHub e riprova.');
  obj.sha=(await r.json()).content.sha;
  }
- doc=d;sha=obj.sha;ready=true;draw();
+ doc=d;sha=obj.sha;ready=true;localStorage.setItem('keHome3:'+c.owner+'/'+c.repo+'/'+c.branch,JSON.stringify(d));draw();
  msg((change?'Salvato su GitHub. ':'')+'Ultimo tentativo automatico '+fmt(d.lastRun)+' · '+Object.keys(d.accounts).length+'/5 configurati');
  return true
  }catch(e){msg(e.message);return false}finally{busy=false}
