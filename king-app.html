@@ -43,6 +43,27 @@ section{overflow-wrap:anywhere;scroll-margin:10px}
 <main id="settings">
 <header><div><img src="king-app.png" width="42" height="42" alt="">KING EUROPE</div><h1>Centro permessi</h1><p>V5 · Permessi, Bluetooth e lettore</p></header>
 <div id="links"><button data-go="privacy">Permessi</button><button data-go="device">Bluetooth LE</button><button data-go="listen">Prova casse</button><button data-go="player">MP3 · YouTube</button></div>
+<section id="device"><h2 id="state">Nessun dispositivo</h2><p id="msg" role="status">Attiva il Bluetooth e avvicina il tuo dispositivo BLE in modalità rilevabile.</p>
+<button id="pair">Autorizza e scegli dispositivo</button>
+<small>Ricerca originale V3 · Tutte le periferiche BLE che il browser può mostrare.</small>
+<div id="session" hidden>
+<div style="background:#e8f6f2;border-radius:14px;padding:14px;margin-top:12px">
+<strong>Sessione Bluetooth</strong><div id="clock"></div><div id="network"></div>
+<small>Il browser segnala lo stato della rete. Per attivare il Wi-Fi apri il Centro di Controllo dell’iPhone.</small></div>
+<button id="verify">Verifica connessione</button><small id="checked" role="status"></small>
+<button id="read" hidden>Leggi batteria, modello e firmware</button><p id="info" role="status"></p>
+<button data-go="listen">Prova casse e cuffie</button>
+<button data-go="player">MP3, MP4 e YouTube</button>
+<button data-go="privacy">Permessi</button>
+</div>
+<button hidden id="off">Disconnetti</button>
+<details id="more" style="margin-top:16px"><summary>Lettura avanzata facoltativa</summary>
+<small>Usa questa ricerca separata per richiedere accesso a batteria e informazioni di una periferica compatibile. Se non funziona, usa il pulsante originale in alto.</small>
+<button id="advanced">Collega con servizi aggiuntivi</button></details>
+<small>Per cambiare dispositivo disconnetti e scegli di nuovo. Per l’audio seleziona la cassa anche da iPhone. Tieni aperta questa pagina.</small></section>
+<section id="help" hidden><h2>Prova su iPhone</h2><p>Safari e l’icona Home non offrono il selettore Bluetooth. Installa Bluefy, copia il link e incollalo nella barra degli indirizzi di Bluefy. Tocca il pulsante di autorizzazione lì.</p>
+<a href="https://apps.apple.com/it/app/bluefy-web-ble-browser/id1492822055" target="_blank" rel="noopener noreferrer">Bluefy su App Store ↗</a>
+<input readonly id="url" aria-label="Link per Bluefy"><button id="copy">Copia link per Bluefy</button><small id="feedback" role="status"></small></section>
 <section id="privacy"><h2>Autorizzazioni di KING</h2><div id="summary"></div>
 <small>Stato comunicato da questo browser. “Da provare” indica che lo stato è sconosciuto. Ogni richiesta avviene separatamente.</small>
 <button data-go="manualBox">Fotocamera, microfono e GPS</button><button id="noti">Notifiche</button>
@@ -57,12 +78,6 @@ section{overflow-wrap:anywhere;scroll-margin:10px}
 <section id="manualBox"><details open><summary>Altri permessi · Prova manuale</summary><p>Ogni prova richiede un tuo tocco. Fotocamera e microfono si spengono subito dopo il test. La posizione viene richiesta una volta. Questa pagina non salva né invia i dati.</p>
 <button id="video">Prova fotocamera</button><button id="audio">Prova microfono</button><button id="geo">Prova posizione</button><p id="manual" role="status"></p></details></section>
 <section><h2>Avvisi automatici</h2><p>Da collegare. La prova parte da questa pagina. Gli avvisi su vendite e riassortimenti richiedono un collegamento al servizio di invio.</p></section>
-<section id="device"><h2 id="state">Nessun dispositivo</h2><p id="msg" role="status">Attiva il Bluetooth e avvicina il tuo dispositivo BLE in modalità rilevabile.</p>
-<label>Inizio del nome (facoltativo)<input id="prefix" placeholder="Tutti i dispositivi BLE visibili"></label><button id="pair">Cerca dispositivi BLE</button><button id="read" hidden>Leggi batteria e modello</button><p id="info" role="status"></p><button hidden id="off">Disconnetti</button>
-<small>Il browser mostra le periferiche BLE rilevabili. Scegline una alla volta. Per le casse audio usa Impostazioni → Bluetooth. Tieni KING in primo piano.</small><button data-go="player">Vai al lettore</button></section>
-<section id="help" hidden><h2>Prova su iPhone</h2><p>Safari e l’icona Home non offrono il selettore Bluetooth. Installa Bluefy, copia il link e incollalo nella barra degli indirizzi di Bluefy. Tocca il pulsante di autorizzazione lì.</p>
-<a href="https://apps.apple.com/it/app/bluefy-web-ble-browser/id1492822055" target="_blank" rel="noopener noreferrer">Bluefy su App Store ↗</a>
-<input readonly id="url" aria-label="Link per Bluefy"><button id="copy">Copia link per Bluefy</button><small id="feedback" role="status"></small></section>
 <section><h2>Permessi iPhone</h2><p>Se hai negato l’accesso, verifica Impostazioni → Privacy e sicurezza → Bluetooth → Bluefy. Per interrompere la connessione tocca Disconnetti. Il permesso dell’app rimane finché lo revochi.</p><small>Compatibile con periferiche BLE che accettano connessioni GATT. Cuffie audio e dispositivi Bluetooth classici possono non comparire.</small></section>
 <section id="listen"><h2>Cuffie e altoparlanti</h2>
 <p>Abbassa il volume. Connetti le cuffie in Impostazioni → Bluetooth e selezionale nel Centro di Controllo dell’iPhone.</p>
@@ -82,8 +97,105 @@ section{overflow-wrap:anywhere;scroll-margin:10px}
 <input id="link" aria-label="Link YouTube" placeholder="https://youtu.be/…" type="url">
 <button id="load">Carica da YouTube</button><small>Il lettore contatta YouTube solo quando premi il pulsante. Alcuni video vietano la riproduzione incorporata.</small>
 <div id="yt"></div><p role="status" id="notice"></p>
-<a id="outside" hidden target="_blank" rel="noopener">Apri su YouTube ↗</a>
-<button id="clear" hidden>Chiudi lettore</button><button data-go="privacy">Torna ai permessi</button></section></main>
+<a id="outside" hidden target="_blank" rel="noopener">Esci da KING e apri YouTube ↗</a>
+<button data-go="device">Torna al Bluetooth</button><button id="clear" hidden>Chiudi lettore</button><button data-go="privacy">Torna ai permessi</button></section></main>
+<script>
+const $=id=>document.getElementById(id);
+const supported=!!navigator.bluetooth?.requestDevice;
+$('url').value=location.href.split(/[?#]/)[0];
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);$('feedback').textContent='Link copiato. Apri Bluefy e incolla.'}catch{$('url').select();$('feedback').textContent='Tieni premuto sul link e scegli Copia.'}};
+function guide(){
+ $('help').hidden=false;$('state').textContent='Selettore non disponibile';
+ $('msg').textContent='Per autorizzare il Bluetooth su iPhone segui i passaggi qui sotto.';
+ $('pair').textContent='Mostra istruzioni per iPhone';
+}
+if(!supported)guide();
+let current=null,serial=0;
+function reset(message){
+ serial++;
+ const d=current;current=null;
+ if(d?.gatt?.connected)d.gatt.disconnect();
+ $('state').textContent='Nessun dispositivo collegato';$('msg').textContent=message;
+ $('pair').disabled=false;$('pair').hidden=false;$('off').hidden=true
+}
+$('off').onclick=()=>reset('Disconnesso manualmente.');
+window.addEventListener('pagehide',()=>reset('Connessione terminata.'));
+$('pair').onclick=async()=>{
+ if(!supported){$('help').scrollIntoView();return}
+ const ticket=++serial;
+ $('pair').disabled=true;$('msg').textContent='Scegli una periferica di tua proprietà.';
+ try{
+ const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true});
+ if(ticket!==serial)return;
+ current=device;
+ device.addEventListener('gattserverdisconnected',()=>{if(ticket===serial)reset('Connessione interrotta. Puoi riprovare.')},{once:true});
+ $('state').textContent='Connessione in corso…';$('msg').textContent=device.name||'Dispositivo BLE';
+ await device.gatt.connect();
+ if(ticket!==serial){if(device.gatt.connected)device.gatt.disconnect();return}
+ if(!device.gatt.connected)throw Error();
+ $('state').textContent='Connesso via Bluetooth LE';$('off').hidden=false;$('pair').hidden=true;
+ }catch(e){if(ticket===serial)reset(({NotFoundError:'Nessuna selezione o periferica trovata.',NotAllowedError:'Permesso negato. Verifica le impostazioni Bluetooth.',SecurityError:'Accesso bloccato. Apri il link HTTPS direttamente in un browser BLE.'})[e.name]||'Connessione fallita. Controlla la compatibilità BLE e riprova.')}
+};
+</script>
+<script>
+$('advanced').onclick=async()=>{
+ if(!supported){$('help').scrollIntoView();return}
+ const ticket=++serial;
+ $('pair').disabled=true;$('msg').textContent='Scegli una periferica di tua proprietà.';
+ try{
+ const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0x180f,0x180a]});
+ if(ticket!==serial)return;
+ current=device;
+ device.addEventListener('gattserverdisconnected',()=>{if(ticket===serial)reset('Connessione interrotta. Puoi riprovare.')},{once:true});
+ $('state').textContent='Connessione in corso…';$('msg').textContent=device.name||'Dispositivo BLE';
+ await device.gatt.connect();
+ if(ticket!==serial){if(device.gatt.connected)device.gatt.disconnect();return}
+ if(!device.gatt.connected)throw Error();
+ $('state').textContent='Connesso via Bluetooth LE';$('off').hidden=false;$('pair').hidden=true;$('read').hidden=false;$('read').disabled=false;
+ }catch(e){if(ticket===serial)reset(({NotFoundError:'Nessuna selezione o periferica trovata.',NotAllowedError:'Permesso negato. Verifica le impostazioni Bluetooth.',SecurityError:'Accesso bloccato. Apri il link HTTPS direttamente in un browser BLE.'})[e.name]||'Connessione fallita. Controlla la compatibilità BLE e riprova.')}
+};
+$('read').onclick=async()=>{
+ const ticket=serial,d=current,lines=[];
+ $('read').disabled=true;$('info').textContent='Lettura in corso…';
+ for(const [service,key,label] of [[0x180f,0x2a19,'Batteria'],[0x180a,0x2a29,'Produttore'],[0x180a,0x2a24,'Modello'],[0x180a,0x2a26,'Firmware']]){
+ if(ticket!==serial)return;
+ try{
+ const svc=await d.gatt.getPrimaryService(service),c=await svc.getCharacteristic(key),v=await c.readValue();
+ const value=key===0x2a19?(v.getUint8(0)<=100?v.getUint8(0)+'%':''):new TextDecoder().decode(v).trim().slice(0,80);
+ lines.push(label+' · '+(value||'Dato assente'))
+ }catch{lines.push(label+' · Non leggibile')}
+ }
+ if(ticket===serial){$('info').textContent=lines.join('\n');$('read').disabled=false}
+};
+
+let since=0;
+function sessionState(){
+ const linked=$('pair').hidden;
+ $('more').hidden=!supported||linked;
+ $('advanced').disabled=$('pair').disabled;
+ $('session').hidden=!linked;
+ if(linked&&!since)since=Date.now();
+ if(!linked){since=0;$('info').textContent='';$('read').hidden=true}
+ tick()
+}
+function tick(){
+ if(!since)return;
+ const t=Math.floor((Date.now()-since)/1000);
+ $('clock').textContent=Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s';
+}
+new MutationObserver(sessionState).observe($('pair'),{attributes:true,attributeFilter:['hidden','disabled']});
+setInterval(tick,1000);sessionState();
+function net(){
+ $('network').textContent=navigator.onLine?'Rete attiva secondo il browser':'Browser offline';
+}
+window.addEventListener('online',net);window.addEventListener('offline',net);net();
+$('verify').onclick=()=>{
+ if(!current?.gatt?.connected) reset('Collegamento perso. Puoi ripetere la ricerca.');
+ else $('checked').textContent='Connessione dati confermata alle '+new Date().toLocaleTimeString('it-IT')
+};
+$('pair').addEventListener('click',()=>{$('checked').textContent=''});
+$('advanced').addEventListener('click',()=>{$('checked').textContent=''});
+</script>
 <script>
 const el=id=>document.getElementById(id);
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -153,60 +265,6 @@ el('test').onclick=async()=>{
  el('result').textContent='Prova richiesta alle '+new Date().toLocaleTimeString('it-IT')+'. Controlla il Centro Notifiche. Se manca il banner, verifica le impostazioni e Full immersion.'
  }catch{el('result').textContent='Prova non riuscita. Verifica le autorizzazioni e riapri dalla Home.';refresh()}
  finally{b.disabled=false}
-};
-const $=id=>document.getElementById(id);
-const supported=!!navigator.bluetooth?.requestDevice;
-$('url').value=location.href.split(/[?#]/)[0];
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);$('feedback').textContent='Link copiato. Apri Bluefy e incolla.'}catch{$('url').select();$('feedback').textContent='Tieni premuto sul link e scegli Copia.'}};
-function guide(){
- $('help').hidden=false;$('state').textContent='Selettore non disponibile';
- $('msg').textContent='Per autorizzare il Bluetooth su iPhone segui i passaggi qui sotto.';
- $('pair').textContent='Mostra istruzioni per iPhone';
-}
-if(!supported)guide();
-let current=null,serial=0;
-function reset(message){
- serial++;$('read').hidden=true;$('info').textContent='';$('prefix').disabled=false;
- const d=current;current=null;
- if(d?.gatt?.connected)d.gatt.disconnect();
- $('state').textContent='Nessun dispositivo collegato';$('msg').textContent=message;
- $('pair').disabled=false;$('pair').hidden=false;$('off').hidden=true
-}
-$('off').onclick=()=>reset('Disconnesso manualmente.');
-window.addEventListener('pagehide',()=>reset('Connessione terminata.'));
-$('pair').onclick=async()=>{
- if(!supported){$('help').scrollIntoView();return}
- const ticket=++serial;
- $('pair').disabled=true;$('msg').textContent='Scegli una periferica di tua proprietà.';
- try{
- const namePrefix=$('prefix').value.trim();
- $('prefix').disabled=true;
- const opts=namePrefix?{filters:[{namePrefix}]}:{acceptAllDevices:true};
- opts.optionalServices=[0x180f,0x180a];
- const device=await navigator.bluetooth.requestDevice(opts);
- if(ticket!==serial)return;
- current=device;
- device.addEventListener('gattserverdisconnected',()=>{if(ticket===serial)reset('Connessione interrotta. Puoi riprovare.')},{once:true});
- $('state').textContent='Connessione in corso…';$('msg').textContent=device.name||'Dispositivo BLE';
- await device.gatt.connect();
- if(ticket!==serial){if(device.gatt.connected)device.gatt.disconnect();return}
- if(!device.gatt.connected)throw Error();
- $('state').textContent='Connesso via Bluetooth LE';$('read').hidden=false;$('read').disabled=false;$('off').hidden=false;$('pair').hidden=true;
- }catch(e){if(ticket===serial)reset(({NotFoundError:'Nessuna selezione o periferica trovata.',NotAllowedError:'Permesso negato. Verifica le impostazioni Bluetooth.',SecurityError:'Accesso bloccato. Apri il link HTTPS direttamente in un browser BLE.'})[e.name]||'Connessione fallita. Controlla la compatibilità BLE e riprova.')}
-};
-
-$('read').onclick=async()=>{
- const ticket=serial,d=current,lines=[];
- $('read').disabled=true;$('info').textContent='Lettura in corso…';
- for(const [service,key,label] of [[0x180f,0x2a19,'Batteria'],[0x180a,0x2a29,'Produttore'],[0x180a,0x2a24,'Modello']]){
- if(ticket!==serial)return;
- try{
- const svc=await d.gatt.getPrimaryService(service),c=await svc.getCharacteristic(key),v=await c.readValue();
- const value=key===0x2a19?(v.getUint8(0)<=100?v.getUint8(0)+'%':''):new TextDecoder().decode(v).trim().slice(0,80);
- lines.push(label+' · '+(value||'Dato assente'))
- }catch{lines.push(label+' · Non leggibile')}
- }
- if(ticket===serial){$('info').textContent=lines.join('\n');$('read').disabled=false}
 };
 document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>$(x.dataset.go).scrollIntoView());
 $('noti').onclick=()=>$( $('controls').hidden?'install':'controls').scrollIntoView();
