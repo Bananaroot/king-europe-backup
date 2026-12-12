@@ -29,7 +29,7 @@ async function client(){const c=cfg();if(c.enabled===false)throw Error('SYNC dis
 // Same private SYNC client and configured branch; no eBay token or new archive.
 async function requestCheck(){const {c,read}=await client();if((c.owner+'/'+c.repo).toLowerCase()!=='bananaroot/king-sync-test'||c.branch!=='main')throw Error('Il monitor Backup usa Bananaroot/king-sync-test, ramo main. Verifica SYNC.');const {d,sha}=await read();if(!sha||!['Serghei','Giancarla','Vania','Monene'].some(n=>d.accounts[n]?.user))throw Error('Prima salva i profili su GitHub.');const t=await token();const r=await fetch('https://api.github.com/repos/Bananaroot/king-europe-backup/actions/workflows/king-ebay.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({ref:'main'}),redirect:'error'});if(!r.ok)throw Error('Avvio diretto HTTP '+r.status+' · usa Apri controllo su GitHub → Run workflow. Il token SYNC può non avere Actions: scrittura sul Backup.');return {accepted:true};}
 function workflowUrl(){return 'https://github.com/Bananaroot/king-europe-backup/actions/workflows/king-ebay.yml';}
-function transact(change){const task=async()=>{const {c,req,read}=await client();for(let i=0;i<4;i++){const {d,sha}=await read();if(!change){await cache(d);return d}change(d);const raw=JSON.stringify(d);if(new TextEncoder().encode(raw).length>920000)throw Error('Archivio profili troppo grande. Nessun dato sovrascritto.');const body={message:'KING eBay · profili e avvisi',branch:c.branch,content:encode(raw)};if(sha)body.sha=sha;
+function transact(change){const task=async()=>{const {c,req,read}=await client();for(let i=0;i<4;i++){const {d,sha}=await read();if(!change){await cache(d);return d}const changed=change(d);if(changed===false){await cache(d);return d}const raw=JSON.stringify(d);if(new TextEncoder().encode(raw).length>920000)throw Error('Archivio profili troppo grande. Nessun dato sovrascritto.');const body={message:'KING eBay · profili e avvisi',branch:c.branch,content:encode(raw)};if(sha)body.sha=sha;
  const r=await req(path,{method:'PUT',body:JSON.stringify(body)});if(r.status===409||r.status===422){if(i<3)continue}if(!r.ok)throw httpError(r,'Salvataggio');await r.json();await cache(d);return d}throw Error('Conflitto GitHub: riprova.');};const p=tail.then(task,task);tail=p.catch(()=>{});return p}
 function norm(s){s=String(s||'').trim().replace(/^@/,'');const map={'fl6ecs':'kingintegratorialimentari','ja0yjs':'serda6262','9kg7kp':'va_453875','vxy8vl':'tonykingintegratorialimentari'};let m=s.match(/^https:\/\/ebay\.io\/m\/([^/?#]+)/i);if(m)s=map[m[1].toLowerCase()]||s;else{s=s.replace(/^https:\/\/(?:www\.|m\.)?ebay\.(?:it|com|com\.au|co\.uk|de|fr)\/(?:usr|str)\/([^/?#]+).*$/i,'$1')}return s.toLowerCase()}
 function validateUser(u){if(!/^[a-z0-9._*-]{2,64}$/.test(u))throw Error('Inserisci il nome utente eBay o il link /usr/ o /str/.')}
@@ -43,5 +43,41 @@ async function getDraft(n){try{return await local(draftKey(n))||null}catch{retur
 async function setDraft(n,v){try{await local(draftKey(n),'readwrite',v);return true}catch{try{if(v===undefined)localStorage.removeItem(draftKey(n));else localStorage.setItem(draftKey(n),JSON.stringify(v));return true}catch{return false}}}
 function picture(a,n){if(a&&Object.prototype.hasOwnProperty.call(a,'photo'))return photoOK(a.photo)?a.photo:null;return localStorage.getItem('keImg'+n)||null}
 async function makePhoto(source){let img,release=()=>{};try{if(typeof source==='string'){img=new Image();img.src=source;await img.decode()}else{try{img=await createImageBitmap(source);release=()=>img.close()}catch{const u=URL.createObjectURL(source);release=()=>URL.revokeObjectURL(u);img=new Image();img.src=u;await img.decode()}}const c=document.createElement('canvas'),s=Math.min(img.width,img.height);if(!s)throw Error();for(const size of [220,180,144,112]){c.width=c.height=size;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);for(const q of [.8,.65,.45]){const data=c.toDataURL('image/jpeg',q);if(photoOK(data))return data}}throw Error()}catch{throw Error('Foto non leggibile. Ritaglia il volto e usa JPEG o PNG.')}finally{release()}}
-window.KingEbayProfiles={names,key,requestCheck,workflowUrl,memory,hydrate,read:()=>transact(),transact,saveProfile,savePhoto,importSeed,norm,validateUser,validateValues,picture,makePhoto,getDraft,setDraft};
+const publicUsers=['serda6262','kingintegratorialimentari','va_453875','tonykingintegratorialimentari'];
+const publicFields=['followers','sold','listings','percent','score'];
+const validAt=x=>typeof x==='string'&&Number.isFinite(Date.parse(x));
+function mergePublic(d,feed){
+ if(feed?.schema!==1||!feed.results||typeof feed.results!=='object')throw Error('Formato risultati pubblici non valido.');
+ let changed=false;
+ for(const n of ['Serghei','Giancarla','Vania','Monene']){
+  const a=d.accounts[n],u=norm(a?.user);if(!a||!publicUsers.includes(u))continue;
+  const r=feed.results[u];if(!r||!validAt(r.attempt))continue;
+  if(!a.attempt||Date.parse(r.attempt)>Date.parse(a.attempt)){
+   a.attempt=r.attempt;a.publicStatus=typeof r.status==='string'?r.status.slice(0,200):'Controllo pubblico eseguito';a.error='';changed=true;
+  }
+  const log=a.publicLog||[],manual=a.manual||[];
+  const newest=log.reduce((t,x)=>validAt(x.at)?Math.max(t,Date.parse(x.at)):t,0);
+  const rows=(Array.isArray(r.history)?r.history:[]).filter(x=>validAt(x?.at)&&Date.parse(x.at)<=Date.parse(r.attempt)&&x.values&&typeof x.values==='object').sort((x,y)=>Date.parse(x.at)-Date.parse(y.at)).slice(-90);
+  for(const row of rows){
+   const time=Date.parse(row.at);if(time<=newest||log.some(x=>x.at===row.at))continue;
+   // Do not turn old observations into new changes after a newer manual edit.
+   const manualLatest=manual.at(-1);if(validAt(manualLatest?.at)&&Date.parse(manualLatest.at)>time)continue;
+   const values={};for(const k of publicFields){const v=row.values[k];if(typeof v==='number'&&Number.isFinite(v)&&v>=0&&(k==='percent'?v<=100:Number.isSafeInteger(v)))values[k]=v;}
+   if(!['followers','sold','listings'].some(k=>k in values))continue;
+   const prior=[...manual,...log].filter(x=>validAt(x.at)&&Date.parse(x.at)<=time).sort((x,y)=>Date.parse(x.at)-Date.parse(y.at)).at(-1)||a.start||{};
+   const delta={};for(const k of ['followers','sold','listings'])if(Number.isFinite(prior[k])&&k in values&&prior[k]!==values[k])delta[k]=values[k]-prior[k];
+   const snapshot=Object.fromEntries(publicFields.map(k=>[k,prior[k]??null]));Object.assign(snapshot,values,{at:row.at,observed:Object.keys(values)});log.push(snapshot);changed=true;
+   if(Object.keys(delta).length){a.publicAlerts=[...(a.publicAlerts||[]),{at:row.at,...delta,source:'public'}].slice(-80);a.soldPending=(a.soldPending||0)+Math.max(0,delta.sold||0)}
+  }
+  if(log.length)a.publicLog=log.slice(-180);
+ }
+ if(validAt(feed.lastRun)&&(!validAt(d.lastRun)||Date.parse(feed.lastRun)>Date.parse(d.lastRun))){d.lastRun=feed.lastRun;changed=true}
+ return changed;
+}
+async function readPublic(){
+ let feed;
+ try{const r=await fetch('https://raw.githubusercontent.com/Bananaroot/king-europe-backup/main/king-ebay-public.json?t='+Date.now(),{cache:'no-store',credentials:'omit',redirect:'error'});if(r.ok){const raw=await r.text();if(raw.length>500000)throw Error('Risultati troppo grandi');feed=JSON.parse(raw);if(feed?.schema!==1||!feed.results)feed=null;}}catch{}
+ return feed?transact(d=>mergePublic(d,feed)):transact();
+}
+window.KingEbayProfiles={names,key,requestCheck,workflowUrl,memory,hydrate,read:readPublic,transact,saveProfile,savePhoto,importSeed,norm,validateUser,validateValues,picture,makePhoto,getDraft,setDraft};
 })();

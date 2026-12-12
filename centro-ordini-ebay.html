@@ -182,7 +182,7 @@ el('keImport').onchange=async e=>{
 };
 el('keRead').onclick=refresh;
 el('keWorkflow').href=P.workflowUrl();
-el('keCheck').onclick=async()=>{if(busy)return;busy=true;const b=el('keCheck');b.disabled=true;try{msg('Richiesta a GitHub…');await P.requestCheck();msg('Controllo richiesto a GitHub · non ancora concluso. Al termine premi Leggi risultati. Se la lettura web non è autorizzata, restano i dati manuali.')}catch(e){msg(e.message)}finally{busy=false;b.disabled=false}};
+el('keCheck').onclick=async()=>{if(busy)return;busy=true;const b=el('keCheck');b.disabled=true;try{msg('Richiesta a GitHub…');await P.requestCheck();msg('Controllo richiesto a GitHub · non ancora concluso. Al termine premi Leggi risultati. Il risultato viene pubblicato nel JSON eBay del Backup. Se la lettura web non è autorizzata, restano i dati manuali.')}catch(e){msg(e.message)}finally{busy=false;b.disabled=false}};
 el('keGrid').oninput=()=>{editing=true};
 el('keGrid').onclick=async e=>{
  const {ack,del,discard}=e.target.dataset;
