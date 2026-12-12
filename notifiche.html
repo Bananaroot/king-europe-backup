@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10334b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KING Avvisi">
+<link rel="manifest" href="king.webmanifest">
+<link rel="apple-touch-icon" href="king-avvisi.png">
+<title>KING Europe · Notifiche</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f7;color:#13384e;font:16px/1.5 system-ui}main{max-width:510px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 40px}
+header,section{padding:22px;border-radius:22px;margin-bottom:14px}
+header{background:linear-gradient(115deg,#10334b,#0d6860);color:white}
+header div{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:650;letter-spacing:2px}
+img{border-radius:11px}h1{font-size:30px;margin:17px 0 0;letter-spacing:-1px}
+header p{color:#d7f6f1;margin:4px 0}section{background:white;border:1px solid #d5e4ec;box-shadow:0 6px 20px #12334b07}
+h2{font-size:19px;margin:0}p,ol{color:#486478;margin:12px 0}ol{padding-left:22px}li{margin:10px 0}
+button,a{display:block;width:100%;border:0;border-radius:14px;padding:15px 10px;background:#09675f;color:white;font:inherit;font-weight:700;text-align:center;text-decoration:none;margin-top:12px}button:disabled{opacity:.55}a{background:#dcebf3;color:#144868}
+small{display:block;color:#506879;font-size:14px;margin:12px 4px}strong{color:#0a665d} [hidden]{display:none}
+</style>
+<main>
+<header><div><img src="king-avvisi.png" width="42" height="42" alt="">KING EUROPE</div><h1>Centro notifiche</h1><p>Configura gli avvisi su questo dispositivo.</p></header>
+<section id="install" hidden><h2>Aggiungi KING alla schermata Home</h2>
+<ol><li>Apri questa pagina in <b>Safari</b>.</li><li>Tocca <b>Condividi</b> e scegli <b>Aggiungi alla schermata Home</b>. Se appare “Apri come app web”, lascialo attivo.</li><li>Tocca <b>Aggiungi</b>, poi apri l’icona <b>KING Avvisi</b> dalla Home.</li></ol>
+<small>Richiede iOS 16.4 o successivo.</small></section>
+<section id="controls"><h2>Permesso notifiche</h2><p id="status" role="status">Verifica in corso…</p>
+<button hidden id="allow">Attiva notifiche</button><button hidden id="test">Invia notifica di prova</button>
+<p id="result" aria-live="polite"></p></section>
+<section><h2>Avvisi automatici</h2><p>Da collegare. La prova parte da questa pagina. Gli avvisi su vendite e riassortimenti richiedono un collegamento al servizio di invio.</p></section>
+<a href="./index.html" target="_blank" rel="noopener">Apri il gestionale ↗</a>
+<small>Se i dati non compaiono, torna al browser che usi di solito per il gestionale prima di fare modifiche o sincronizzare.</small>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+let reg;
+function refresh(){
+ if(!reg)return;
+ const state=Notification.permission;
+ el('allow').hidden=state!=='default';
+ el('test').hidden=state!=='granted';
+ el('status').textContent=state==='granted'?'Consentito. Puoi provare un avviso sul telefono.':state==='denied'?'Notifiche bloccate. Su iPhone apri Impostazioni → Notifiche → KING Avvisi e abilita Consenti notifiche. Poi riapri questa pagina.':'Tocca il pulsante e scegli Consenti quando compare la richiesta.';
+}
+async function init(){
+ if(ios&&!installed){el('install').hidden=false;el('controls').hidden=true;return}
+ if(!isSecureContext||!('serviceWorker' in navigator)||!('Notification' in window)){
+ el('status').textContent='Notifiche non supportate qui. Su iPhone apri il sito HTTPS dalla Home con iOS 16.4 o successivo.';return}
+ try{
+ const worker=await navigator.serviceWorker.register('./king-avvisi.js',{scope:'./notifiche.html'});
+ const active=await Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(fail,12000))]);
+ if(active.scope!==worker.scope||!active.showNotification)throw Error();
+ reg=active;refresh()
+ }catch{el('status').textContent='Avvio non riuscito. Controlla che king-avvisi.js sia pubblicato accanto a notifiche.html e riapri la pagina.'}
+}
+el('allow').onclick=async()=>{
+ try{await Notification.requestPermission();refresh()}
+ catch{el('result').textContent='Richiesta non riuscita. Riapri KING Avvisi dalla Home.'}
+};
+el('test').onclick=async()=>{
+ const b=el('test');b.disabled=true;
+ try{
+ await reg.showNotification('KING Europe',{body:'Notifica di prova · Il tuo dispositivo ha ricevuto questo avviso.',icon:'./king-avvisi.png',tag:'king-test'});
+ el('result').textContent='Prova richiesta alle '+new Date().toLocaleTimeString('it-IT')+'. Controlla il Centro Notifiche. Se manca il banner, verifica le impostazioni e Full immersion.'
+ }catch{el('result').textContent='Prova non riuscita. Verifica le autorizzazioni e riapri dalla Home.';refresh()}
+ finally{b.disabled=false}
+};
+window.addEventListener('focus',refresh);init();
+</script></html>
