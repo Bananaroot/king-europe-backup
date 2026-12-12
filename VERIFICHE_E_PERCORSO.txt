@@ -1,0 +1,22 @@
+VERIFICHE E CONFINI DELLA MODIFICA
+
+Sorgente: index.html dello ZIP "king-europe-backup-main 12.12.26.zip", caricato dall'utente.
+
+Modifiche intenzionali, soltanto nella pagina index.html:
+- Nuovo riquadro dedicato ai riordini bloccati nel reparto Scorte Strategiche.
+- Pulsante «⏸ In pausa» accanto ai prodotti con giacenze 0/1 nel Riordino intelligente.
+- Pulsante «⏸ Riordino bloccato» nella vecchia lista Scorte Strategiche: COPIA il collegamento al prodotto nella nuova lista, senza rimuovere o cambiare il prodotto originario.
+- CSS e logica JS isolati con prefisso kb*, archivio separato db.reorderBlocked.
+- Nessuna modifica a Rubrica Clienti, UPS, Best Seller, catalogo, quantita', prezzi, ordini vendite o script GitHub sync esterni.
+
+Test eseguiti:
+- JavaScript verificato sintatticamente con node --check.
+- Test logico via Node VM con oggetti simulati: nuovo record, nessun duplicato, disponibile,
+  acquistato con quantita', ritorno in attesa, cronologia, data controllo e notify email.
+- Verificato che la simulazione non modifica le giacenze né la lista esistente strategicStock.
+- Non eseguito test grafico mobile live; il browser di prova è bloccato in questo ambiente.
+- Non eseguito test di sincronizzazione tra dispositivi reali.
+
+Se sei partito dalla versione precedente "RIORDINO_ATTESA_STORICO" e avevi già compilato dati di prova,
+le proprietà originarie di strategicStock non vengono cancellate dal nuovo codice.
+Questa nuova lista separata parte vuota, salvo dati già presenti in db.reorderBlocked.

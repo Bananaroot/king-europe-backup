@@ -690,6 +690,45 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 #ordini .king-home-ordini-photos a:focus-visible{outline:2px solid #2a719b;outline-offset:3px}
 @media (max-width:420px){#ordini .king-home-ordini-photos a,#ordini .king-home-ordini-photos .king-home-ordini-ph{width:49px;height:53px;flex-basis:49px}}
 </style>
+<style id="king-blocked-reorders-v1">
+/* Lista indipendente dai prodotti strategici e dalle vendite. */
+#kingBlockedReordersCard{scroll-margin-top:16px}
+#kingBlockedReordersCard .kb-intro{margin:4px 0 12px;color:#577385;font-size:13px}
+#kingBlockedReordersCard .kb-mini{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#kingBlockedReordersCard .kb-mini span{padding:8px 11px;background:#edf5fa;border:1px solid #d5e5ee;border-radius:11px;font-size:12px;color:#2d6483;font-weight:750}
+#kingBlockedReordersCard .kb-addbox{border:1px solid #d4e4ed;border-radius:14px;background:#f7fbfd;padding:12px;margin:10px 0}
+#kingBlockedReordersCard .kb-addbox>summary{cursor:pointer;color:#2c6e95;font-weight:800;padding:3px 0}
+#kingBlockedReordersCard .kb-flex{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}
+#kingBlockedReordersCard .kb-flex label{flex:1 1 175px;min-width:0;font-size:12px;font-weight:700;color:#547289}
+#kingBlockedReordersCard .kb-flex input,#kingBlockedReordersCard .kb-flex select{width:100%;margin-top:5px;max-width:100%;min-width:0}
+#kingBlockedReordersCard .kb-hit{display:flex;gap:9px;align-items:center;padding:9px;margin:6px 0;border-radius:12px;background:#fff;border:1px solid #ddebf2}
+#kingBlockedReordersCard .kb-hit img{width:39px;height:46px;object-fit:contain;flex:0 0 39px}
+#kingBlockedReordersCard .kb-hit .kb-grow{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+#kingBlockedReordersCard .kb-hit small{display:block;color:#607b8b}
+#kingBlockedReordersCard .kb-entry{border:1px solid #d5e4ec;background:#fff;border-radius:14px;overflow:hidden;margin:10px 0}
+#kingBlockedReordersCard .kb-entry>summary{cursor:pointer;display:flex;gap:9px;align-items:center;list-style:none;padding:11px}
+#kingBlockedReordersCard .kb-entry>summary::-webkit-details-marker{display:none}
+#kingBlockedReordersCard .kb-entry>summary::after{content:'⌄';color:#6b889a;font-weight:800}
+#kingBlockedReordersCard .kb-entry[open]>summary::after{transform:rotate(180deg)}
+#kingBlockedReordersCard .kb-pic{width:47px;height:54px;flex:0 0 47px;object-fit:contain;border:1px solid #dce8f0;border-radius:8px;background:#fff}
+#kingBlockedReordersCard .kb-summary{flex:1;min-width:0}
+#kingBlockedReordersCard .kb-summary strong{display:block;font-size:13px;overflow-wrap:anywhere}
+#kingBlockedReordersCard .kb-summary small{display:block;color:#607c8b;font-size:11px}
+#kingBlockedReordersCard .kb-pill{font-size:10px;border-radius:12px;padding:5px 6px;background:#fff2da;color:#855611;white-space:nowrap;font-weight:800}
+#kingBlockedReordersCard .kb-pill.kb-ready{background:#e2f5e9;color:#226c42}
+#kingBlockedReordersCard .kb-pill.kb-bought{background:#e8eafa;color:#575c94}
+#kingBlockedReordersCard .kb-body{border-top:1px solid #e1edf3;padding:11px;background:#fcfdfe}
+#kingBlockedReordersCard .kb-body .kb-flex label{flex-basis:160px}
+#kingBlockedReordersCard .kb-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#kingBlockedReordersCard .kb-history{border-top:1px solid #dfebf1;padding-top:10px;font-size:12px;color:#5a7587}
+#kingBlockedReordersCard .kb-history summary{cursor:pointer;font-weight:800;color:#376d8b}
+#kingBlockedReordersCard .kb-history ul{margin:8px 0 0;padding-left:22px}
+#kingBlockedReordersCard .kb-history li{margin:4px 0}
+#kingBlockedReordersCard .kb-empty{border:1px dashed #c7dce8;border-radius:13px;color:#597588;padding:18px;margin:10px 0;font-size:13px}
+#kingBlockedReordersCard .kb-warn{background:#fff7e8;border-radius:11px;padding:9px 11px;font-size:12px;color:#805d20;margin:8px 0}
+@media(max-width:600px){#kingBlockedReordersCard .kb-flex label{flex-basis:calc(50% - 5px)}#kingBlockedReordersCard .kb-entry>summary{gap:7px;padding:9px}#kingBlockedReordersCard .kb-pill{font-size:9px}}
+@media(max-width:380px){#kingBlockedReordersCard .kb-flex label{flex-basis:100%}#kingBlockedReordersCard .kb-hit{flex-wrap:wrap}}
+</style>
 </head>
 <body>
 
@@ -1160,12 +1199,36 @@ onclick="cancelStockEdit()">Annulla modifica</button>
   <h3>🛒 Riordino intelligente · Magazzino</h3>
   <p>La stessa lista del Centro ordini, aggiornata con le scorte salvate: 🔴 0 pezzi (urgente), 🟡 1 pezzo (in esaurimento). Usa «＋ Aggiungi» per preparare un acquisto, senza effettuarlo automaticamente.</p>
   <div id="kingReorderStrategicheList" class="king-lab-list" aria-live="polite"></div>
+  <div class="actions"><a class="btn small" href="#kingBlockedReordersCard">⏸ Apri lista riordini bloccati ↓</a></div>
   <details style="margin-top:16px">
     <summary style="cursor:pointer;font-weight:700;color:#276b92;padding:10px 0">📦 Apri carrello acquisti e ordini in arrivo</summary>
     <p>È il carrello condiviso del Centro ordini. Conferma «Ordine inviato» solo dopo aver acquistato davvero; usa «Ricevuto» quando arriva il pacco.</p>
     <div id="kingPurchaseStrategicheList" class="king-lab-list"></div>
   </details>
   <div class="actions"><a class="btn" href="?page=centro&amp;focus=riordino">↗ Apri anche nel Centro ordini</a></div>
+</div>
+<div class="card" id="kingBlockedReordersCard">
+  <h3>⏸ Riordini bloccati · fornitori senza disponibilità</h3>
+  <p class="kb-intro"><strong>Lista distinta dalle Scorte Strategiche.</strong> Quando vuoi ricomprare un prodotto del magazzino ma il fornitore non ce l'ha, mettilo qui in pausa. Conservi il problema, i controlli e gli eventuali acquisti anche per mesi o anni. Non modifica il magazzino.</p>
+  <div id="kbTotals" class="kb-mini" aria-live="polite"></div>
+  <details class="kb-addbox" id="kbAddBox">
+    <summary>＋ Segnala un riordino bloccato</summary>
+    <p class="muted">Cerca un prodotto del catalogo/magazzino. Se non è ancora presente, inseriscilo manualmente.</p>
+    <label for="kbSearch">🔎 Nome o SKU nel magazzino</label><input id="kbSearch" type="search" placeholder="Es. Kelp, Spirulina, SKU..." oninput="kbSearchCatalog()" autocomplete="off">
+    <div id="kbHits" aria-live="polite"></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;color:#2d6d90;font-weight:750">＋ Non esiste nel catalogo? Aggiungi manualmente</summary>
+      <div class="kb-flex"><label>Nome prodotto *<input id="kbManualName" maxlength="160" placeholder="Nome completo"></label><label>SKU (facoltativo)<input id="kbManualSku" maxlength="80" placeholder="Codice fornitore"></label></div>
+      <button class="btn small" type="button" onclick="kbAddManual()">＋ Inserisci prodotto bloccato</button>
+    </details>
+  </details>
+  <div class="kb-flex">
+    <label>Visualizza<select id="kbView" onchange="kbRender()"><option value="blocked">⏸ In attesa di riordino</option><option value="all">Tutti e storico</option><option value="ready">✅ Tornati disponibili</option><option value="bought">📦 Acquistati</option><option value="recurring">⚠ Problemi ricorrenti</option></select></label>
+    <label>Cerca nella lista<input id="kbFilter" type="search" placeholder="Prodotto, SKU o fornitore" oninput="kbRender()" autocomplete="off"></label>
+    <label>Ordina per<select id="kbSort" onchange="kbRender()"><option value="age">Attesa più lunga</option><option value="priority">Priorità alta</option><option value="name">Nome prodotto</option><option value="modified">Ultimo aggiornamento</option></select></label>
+  </div>
+  <div class="kb-warn">🔔 Il gestionale tiene traccia dei controlli, ma <strong>non controlla automaticamente i fornitori</strong>. L'email «Avvisami» va attivata sul sito del fornitore. «Acquistato» non carica quantità in magazzino.</div>
+  <div class="actions"><button class="btn small" type="button" onclick="kbExport()">⬇ Esporta lista e storico JSON</button></div>
+  <div id="kbList" aria-live="polite"></div>
 </div>
 <div class="card"><h3>🔎 Aggiungi dal catalogo e magazzino</h3><label for="ksFind">Cerca nome o SKU</label><input id="ksFind" type="search" placeholder="Es. spirulina, mango, 25223" oninput="ksSearch()" autocomplete="off"><div id="ksFound" class="king-lab-list" aria-live="polite"></div></div>
 <div class="card"><h3>📋 Prodotti da tenere sotto controllo</h3><p>La presenza di «Notify me when available» è un segnale di esaurimento. La sua assenza non basta per dichiarare disponibile il prodotto. Apri il sito per verificare; la conferma finale è tua.</p><div class="actions"><button class="btn" type="button" onclick="ksCopy()">📋 Copia per AI</button><button class="btn" type="button" onclick="ksDownload()">⬇ Esporta JSON</button></div><div id="ksList" class="king-lab-list"></div></div>
@@ -4584,7 +4647,7 @@ function kingRenderReorders(){
   const suggested=Math.max(1,min+1-qty);
   const sku=x.catalogSku||x.sku||kingPurchaseProduct(x)?.catalogSku||'';
   const linksHtml=kingPurchaseLinksHtml(x);
-  return `<div class="${red?'king-restock-red':'king-restock-yellow'}"><div class="row"><div class="row-main">${kingThumb(x)}<strong>${esc(x.name)}</strong><small>SKU ${esc(sku||'—')} · ${qty} pezzi · consigliati ${suggested}</small>${pending.has(String(x.id))?'<span class="tag ok">ORDINE IN ARRIVO</span>':''}${linksHtml||'<small>Link da inserire nel Catalogo (SKU o nome).</small>'}</div><button class="btn small" type="button" onclick="kingPurchaseAdd('${esc(x.id)}',${suggested})">＋ Aggiungi</button></div></div>`;
+  return `<div class="${red?'king-restock-red':'king-restock-yellow'}"><div class="row"><div class="row-main">${kingThumb(x)}<strong>${esc(x.name)}</strong><small>SKU ${esc(sku||'—')} · ${qty} pezzi · consigliati ${suggested}</small>${pending.has(String(x.id))?'<span class="tag ok">ORDINE IN ARRIVO</span>':''}${linksHtml||'<small>Link da inserire nel Catalogo (SKU o nome).</small>'}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="btn small" type="button" onclick="kingPurchaseAdd('${esc(x.id)}',${suggested})">＋ Aggiungi</button><button class="btn small" type="button" title="Fornitore esaurito: sospendi questo riordino" onclick="kbFromStock('${esc(x.id)}',${suggested})">⏸ In pausa</button></div></div></div>`;
  }).join(''):'<small>Nessun prodotto in questa fascia.</small>');
  const red=all.filter(x=>Number(x.qty||0)<=0),yellow=all.filter(x=>Number(x.qty||0)===1);
  const html=renderGroup(red,true)+renderGroup(yellow,false);
@@ -4674,6 +4737,150 @@ $('kingDecisionProduct').addEventListener('change',()=>{
 });
 
 
+/* KING EUROPE · Riordini bloccati: archivio dedicato, distinto da db.strategicStock.
+   Salvataggio esclusivamente nel DB KING esistente, attraverso save(). */
+function kbData(){if(!Array.isArray(db.reorderBlocked))db.reorderBlocked=[];return db.reorderBlocked;}
+function kbIdFor(x){const sku=String(x.sku||'').trim();return sku?'sku:'+sku.toLowerCase():'name:'+kingSearchNormalize(x.name);}
+function kbLink(x){return secureUrl(x.supplierUrl||'')||'';}
+function kbLog(x,event,detail){
+ if(!Array.isArray(x.history))x.history=[];
+ const now=new Date().toISOString();
+ x.history.push({at:now,event:String(event).slice(0,75),detail:String(detail||'').slice(0,220)});
+ if(x.history.length>200)x.history=x.history.slice(-200);
+ x.updatedAt=now;
+}
+function kbCandidate(x){
+ const sku=kingSkuOf(x);
+ const st=(db.stock||[]).find(p=>String(p.id)===String(x.id))||(sku?(db.stock||[]).find(p=>kingSkuOf(p)===sku):null)||(db.stock||[]).find(p=>kingSearchNormalize(p.name)===kingSearchNormalize(x.name));
+ return {id:st?.id||'',sku,name:String(x.name||'').trim(),imageUrl:kingPhotoFor(x)||'',stockQty:st?Math.max(0,Number(st.qty)||0):null};
+}
+function kbAddProduct(item,desired=1){
+ const key=kbIdFor(item),found=kbData().find(x=>x.key===key||(item.sku&&String(x.sku).toLowerCase()===String(item.sku).toLowerCase()));
+ if(found){if(found.stage!=='blocked'){
+   if(!confirm('Questo prodotto è già nello storico. Vuoi registrare un nuovo blocco di riordino?'))return;
+   found.stage='blocked';found.blockedAt=new Date().toISOString();found.blockCount=Math.max(1,Number(found.blockCount)||1)+1;kbLog(found,'Nuovo blocco','Riordino nuovamente impossibile');save();}
+   $('kbView').value='all';kbRender();kbOpen(found.id);alert('Prodotto già registrato: ho aperto la sua scheda, senza duplicarlo.');return;
+ }
+ const now=new Date().toISOString();const x={id:uid(),key,name:String(item.name||'').slice(0,160),sku:String(item.sku||'').slice(0,80),stockId:String(item.id||''),
+  imageUrl:item.imageUrl||'',desiredQty:Math.max(1,Math.min(99999,Math.round(Number(desired)||1))),reason:'fornitore_esaurito',
+  supplier:'OstroVit',supplierUrl:'',stage:'blocked',priority:'normale',notifyRequested:false,
+  clientRequests:0,blockedAt:now,blockCount:1,lastChecked:'',updatedAt:now,notes:'',purchases:[],history:[]};
+ kbLog(x,'Riordino bloccato','Prodotto inserito nella lista separata');kbData().push(x);save();kbRender();kbOpen(x.id);
+}
+function kbFromStock(id,desired){
+ const stock=(db.stock||[]).find(x=>String(x.id)===String(id));if(!stock)return alert('Prodotto non trovato nel magazzino.');
+ if(!confirm('Mettere «'+stock.name+'» nella lista RIORDINI BLOCCATI? Non modifica giacenze o ordini.'))return;
+ kbAddProduct({...kbCandidate(stock),id:stock.id},desired);
+ const panel=$('kingBlockedReordersCard');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function kbFromStrategic(id){
+ const x=ksData().find(e=>String(e.id)===String(id));if(!x)return;
+ if(!confirm('Segnalare «'+x.name+'» tra i riordini bloccati? La scheda nelle Scorte Strategiche resterà invariata.'))return;
+ const p=ksCandidates().find(y=>x.sku&&kingSkuOf(y)===x.sku||kingSearchNormalize(y.name)===kingSearchNormalize(x.name));
+ const item=p?kbCandidate(p):{name:x.name,sku:x.sku||'',id:'',imageUrl:x.imageUrl||''};
+ kbAddProduct(item,Number(x.target)||1);
+ const panel=$('kingBlockedReordersCard');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function kbSearchCatalog(){
+ const root=$('kbHits');if(!root)return;
+ const q=String($('kbSearch')?.value||'').trim();if(!q){root.innerHTML='<small>Scrivi un nome o uno SKU per cercare.</small>';return;}
+ const hits=ksCandidates().filter(p=>kingSearchMatch(String(p.name||'')+' '+kingSkuOf(p),q)).slice(0,10);
+ root.innerHTML=hits.length?hits.map(p=>{const key=kbIdFor({sku:kingSkuOf(p),name:p.name}),src=kingPhotoFor(p);return `<div class="kb-hit">${src?`<img loading="lazy" src="${esc(src)}" alt="">`:'📦'}<div class="kb-grow"><strong>${esc(p.name)}</strong><small>SKU ${esc(kingSkuOf(p)||'—')}</small></div><button class="btn small" type="button" onclick="kbAddCatalog('${esc(encodeURIComponent(key))}')">⏸ Metti in pausa</button></div>`}).join(''):'<small>Nessun prodotto trovato: puoi inserirlo manualmente.</small>';
+}
+function kbAddCatalog(encoded){
+ const key=decodeURIComponent(encoded);const p=ksCandidates().find(x=>kbIdFor({sku:kingSkuOf(x),name:x.name})===key);
+ if(!p)return alert('Prodotto non trovato. Riprova la ricerca.');
+ const item=kbCandidate(p);kbAddProduct(item,1);
+}
+function kbAddManual(){
+ const name=String($('kbManualName')?.value||'').trim(),sku=String($('kbManualSku')?.value||'').trim();
+ if(!name)return alert('Scrivi il nome del prodotto.');
+ kbAddProduct({id:'',name,sku,imageUrl:''},1);
+ $('kbManualName').value='';$('kbManualSku').value='';
+}
+function kbFind(id){return kbData().find(x=>String(x.id)===String(id));}
+function kbUpdate(id,field,value){
+ const x=kbFind(id);if(!x)return;
+ if(field==='desiredQty'||field==='clientRequests'){
+   let v=Math.floor(Number(value));if(!Number.isFinite(v)||v< (field==='desiredQty'?1:0)||v>99999)return alert('Inserisci un numero valido (massimo 99999).');x[field]=v;
+ }else if(field==='priority'&&['bassa','normale','alta'].includes(value))x.priority=value;
+ else if(field==='supplier')x.supplier=String(value||'').slice(0,110);
+ else if(field==='notes')x.notes=String(value||'').slice(0,700);
+ else if(field==='reason'&&['fornitore_esaurito','non_ordinabile','prezzo_alto','altro'].includes(value))x.reason=value;
+ else if(field==='notifyRequested')x.notifyRequested=Boolean(value);
+ else if(field==='supplierUrl'){const v=String(value||'').trim();if(v&&!secureUrl(v))return alert('Inserisci un indirizzo HTTPS valido.');x.supplierUrl=v;}
+ else return;
+ kbLog(x,'Aggiornato',field);save();kbRender();kbOpen(id);
+}
+function kbSetStage(id,stage){
+ const x=kbFind(id);if(!x||!['blocked','ready','bought'].includes(stage)||x.stage===stage)return;
+ if(stage==='bought')return kbPurchase(id);
+ const prev=x.stage;
+ if(stage==='blocked'&&prev!=='blocked'){
+  if(!confirm('Questo prodotto è nuovamente impossibile da riordinare? Lo storico precedente resterà salvato.'))return;
+  x.blockedAt=new Date().toISOString();x.blockCount=Math.max(1,Number(x.blockCount)||1)+1;
+ }
+ x.stage=stage;kbLog(x,stage==='ready'?'Disponibilità verificata':'Riordino bloccato',prev+' → '+stage);
+ save();kbRender();kbOpen(id);
+}
+function kbChecked(id){const x=kbFind(id);if(!x)return;x.lastChecked=new Date().toISOString();kbLog(x,'Controllato oggi','Verifica manuale del fornitore (nessun controllo automatico)');save();kbRender();kbOpen(id);}
+function kbPurchase(id){
+ const x=kbFind(id);if(!x)return;
+ const amount=prompt('Quanti pezzi hai comprato? (Non aumenta le scorte.)',String(x.desiredQty||1));if(amount===null)return;
+ const n=Number(amount);if(!Number.isInteger(n)||n<1||n>99999)return alert('Quantità non valida.');
+ if(!confirm('Registrare '+n+' pezzi come ACQUISTATI? Verranno salvati nello storico. Il magazzino resta invariato.'))return;
+ if(!Array.isArray(x.purchases))x.purchases=[];
+ x.purchases.push({at:new Date().toISOString(),qty:n});x.stage='bought';
+ kbLog(x,'Acquistato',n+' pezzi registrati; giacenze non aggiornate');save();kbRender();
+ $('kbView').value='all';kbRender();kbOpen(id);
+}
+function kbOpen(id){
+ const el=Array.from(document.querySelectorAll('#kbList .kb-entry')).find(e=>e.dataset.itemId===String(id));if(el)el.open=true;
+}
+function kbDate(v){if(!v)return'—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('it-IT');}
+function kbDays(v){if(!v)return 0;const t=Date.parse(v);return Number.isFinite(t)?Math.max(0,Math.floor((Date.now()-t)/86400000)):0;}
+function kbStock(x){const st=(db.stock||[]).find(p=>String(p.id)===String(x.stockId))||(x.sku?(db.stock||[]).find(p=>kingSkuOf(p)===x.sku):null);return st?Math.max(0,Number(st.qty)||0):null;}
+function kbRender(){
+ const root=$('kbList');if(!root)return;
+ const data=kbData(),active=data.filter(x=>x.stage==='blocked'),ready=data.filter(x=>x.stage==='ready'),bought=data.filter(x=>x.stage==='bought'),recurring=data.filter(x=>Number(x.blockCount||0)>1);
+ $('kbTotals').innerHTML=`<span>⏸ In attesa: <b>${active.length}</b></span><span>✅ Disponibili: <b>${ready.length}</b></span><span>📦 Acquistati: <b>${bought.length}</b></span><span>⚠ Ricorrenti: <b>${recurring.length}</b></span>`;
+ const view=$('kbView')?.value||'blocked',search=kingSearchNormalize($('kbFilter')?.value||''),sort=$('kbSort')?.value||'age';
+ const rows=data.filter(x=>(view==='all'||view==='blocked'&&x.stage==='blocked'||view==='ready'&&x.stage==='ready'||view==='bought'&&x.stage==='bought'||view==='recurring'&&Number(x.blockCount||0)>1))
+  .filter(x=>!search||kingSearchMatch([x.name,x.sku,x.supplier,x.notes].join(' '),search));
+ rows.sort((a,b)=>{if(sort==='name')return a.name.localeCompare(b.name,'it');if(sort==='modified')return Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
+ if(sort==='priority')return ({alta:0,normale:1,bassa:2}[a.priority]??1)-({alta:0,normale:1,bassa:2}[b.priority]??1);
+ return (a.stage==='blocked'?0:1)-(b.stage==='blocked'?0:1)||Date.parse(a.blockedAt||0)-Date.parse(b.blockedAt||0);});
+ if(!rows.length){root.innerHTML='<div class="kb-empty">Nessun riordino in questa vista. Per iniziare usa «⏸ In pausa» accanto a un articolo da riordinare, oppure «＋ Segnala un riordino bloccato» qui sopra.</div>';return;}
+ const reasons=[['fornitore_esaurito','Fornitore esaurito'],['non_ordinabile','Non ordinabile / sospeso'],['prezzo_alto','Prezzo troppo alto'],['altro','Altro problema']];
+ const choices=[['bassa','Bassa'],['normale','Normale'],['alta','Alta']];
+ root.innerHTML=rows.map(x=>{
+  const stage=x.stage||'blocked',badge=stage==='ready'?'✅ Disponibile':stage==='bought'?'📦 Acquistato':'⏸ In attesa';
+  const p=ksCandidates().find(y=>x.sku&&kingSkuOf(y)===x.sku||kingSearchNormalize(y.name)===kingSearchNormalize(x.name));
+  const photo=(p&&kingPhotoFor(p))||kingImageSource(x.imageUrl)||'',stock=kbStock(x),days=kbDays(x.blockedAt),url=kbLink(x),history=Array.isArray(x.history)?x.history:[],purchases=Array.isArray(x.purchases)?x.purchases:[];
+  return `<details class="kb-entry" data-item-id="${esc(x.id)}"><summary>${photo?`<img class="kb-pic" src="${esc(photo)}" loading="lazy" alt="">`:'<span class="kb-pic" style="display:grid;place-items:center">📦</span>'}<span class="kb-summary"><strong>${esc(x.name)}</strong><small>SKU ${esc(x.sku||'—')} · ${stage==='blocked'?days+' giorni in attesa':'Primo blocco: '+kbDate(x.blockedAt)} · problemi registrati: ${Math.max(1,Number(x.blockCount)||1)}${stock!==null?' · magazzino: '+stock+' pz':''}</small></span><span class="kb-pill ${stage==='ready'?'kb-ready':stage==='bought'?'kb-bought':''}">${badge}</span></summary>
+  <div class="kb-body">
+   <div class="kb-flex"><label>Quantità da riordinare<input type="number" min="1" max="99999" value="${Math.max(1,Number(x.desiredQty)||1)}" onchange="kbUpdate('${esc(x.id)}','desiredQty',this.value)"></label>
+   <label>Priorità<select onchange="kbUpdate('${esc(x.id)}','priority',this.value)">${choices.map(([v,t])=>`<option value="${v}" ${x.priority===v?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label>Richieste clienti (facoltativo)<input type="number" min="0" max="99999" value="${Math.max(0,Number(x.clientRequests)||0)}" onchange="kbUpdate('${esc(x.id)}','clientRequests',this.value)"></label>
+   <label>Problema<select onchange="kbUpdate('${esc(x.id)}','reason',this.value)">${reasons.map(([v,t])=>`<option value="${v}" ${x.reason===v?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label>Fornitore<input maxlength="110" value="${esc(x.supplier||'')}" onchange="kbUpdate('${esc(x.id)}','supplier',this.value)" placeholder="OstroVit, Bulk..."></label>
+   <label>Ultimo controllo<input value="${esc(kbDate(x.lastChecked))}" readonly aria-label="Ultimo controllo manuale"></label>
+   </div>
+   <div class="kb-flex"><label style="flex:1 1 100%">Link al prodotto (HTTPS)<input type="url" value="${esc(x.supplierUrl||'')}" placeholder="https://ostrovit.com/..." onchange="kbUpdate('${esc(x.id)}','supplierUrl',this.value)"></label></div>
+   ${url?`<div class="kb-actions"><a class="btn small" href="${esc(url)}" target="_blank" rel="noopener noreferrer">↗ Verifica fornitore</a></div>`:''}
+   <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${x.notifyRequested?'checked':''} style="width:17px;height:17px" onchange="kbUpdate('${esc(x.id)}','notifyRequested',this.checked)"> 🔔 Ho attivato «Avvisami quando disponibile» sul sito fornitore</label>
+   <div class="kb-flex"><label style="flex:1 1 100%">Note e problemi riscontrati<input value="${esc(x.notes||'')}" maxlength="700" onchange="kbUpdate('${esc(x.id)}','notes',this.value)" placeholder="Es. esaurito da mesi; alternative; richiesta alta..."></label></div>
+   <div class="kb-actions"><button class="btn small" type="button" onclick="kbChecked('${esc(x.id)}')">✓ Controllato oggi</button>${stage==='blocked'?`<button class="btn small" type="button" onclick="kbSetStage('${esc(x.id)}','ready')">✅ Disponibile ora</button>`:`<button class="btn small" type="button" onclick="kbSetStage('${esc(x.id)}','blocked')">⏸ Nuovo blocco</button>`}<button class="btn primary small" type="button" onclick="kbPurchase('${esc(x.id)}')">📦 Registra acquisto</button></div>
+   <details class="kb-history"><summary>📜 Storico · ${history.length} eventi · ${purchases.length} acquisti</summary><ul>${history.slice().reverse().map(v=>`<li><strong>${esc(kbDate(v.at))}</strong> · ${esc(v.event)}${v.detail?' · '+esc(v.detail):''}</li>`).join('')}</ul></details>
+  </div></details>`;
+ }).join('');
+}
+function kbExport(){
+ const blob=new Blob([JSON.stringify({version:1,generatedAt:new Date().toISOString(),reorderBlocked:kbData()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='king-riordini-bloccati-storico.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+kbRender();kbSearchCatalog();
+
 /* KING SCORTE STRATEGICHE · TEST. Memorizzazione tramite db + save() condiviso esistente. */
 function ksData(){if(!Array.isArray(db.strategicStock))db.strategicStock=[];return db.strategicStock;}
 function ksCandidates(){
@@ -4731,7 +4938,7 @@ function ksRender(){
  out.innerHTML=arr.map(x=>{
   const p=ksCandidates().find(v=>kingSkuOf(v)&&kingSkuOf(v)===x.sku||v.name===x.name),photo=(p&&kingPhotoFor(p))||kingImageSource(x.imageUrl);
   const links=[...(x.links||[])];if(!links.length&&p)links.push(...ksLinks(p));
-  return `<div class="card" style="margin:10px 0;padding:14px"><div style="display:flex;gap:12px;align-items:flex-start">${photo?`<img src="${esc(photo)}" loading="lazy" alt="${esc(x.name)}" style="width:76px;height:84px;object-fit:contain;border-radius:8px">`:'<span style="font-size:36px">📦</span>'}<div style="flex:1;min-width:0"><strong>${esc(x.name)}</strong><small style="display:block">SKU ${esc(x.sku||'—')}</small><div class="actions">${links.slice(0,3).map((u,i)=>`<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener noreferrer">🔗 Link ${i+1} ↗</a>`).join('')||'<small>Link non ancora inserito</small>'}</div></div></div><div class="half"><div><label>Scorta desiderata</label><input type="number" min="1" max="99999" value="${Number(x.target)||12}" onchange="ksUpdate('${esc(x.id)}','target',this.value)"></div><div><label>Esito controllo</label><select onchange="ksUpdate('${esc(x.id)}','status',this.value)">${options.map(([v,t])=>`<option value="${v}" ${x.status===v?'selected':''}>${t}</option>`).join('')}</select></div></div><label>Link diretto OstroVit (HTTPS)</label><div style="display:flex;gap:8px"><input id="kslink-${esc(x.id)}" type="url" placeholder="https://ostrovit.com/en/products/..." style="flex:1"><button class="btn small" onclick="ksUpdate('${esc(x.id)}','links',$('kslink-${esc(x.id)}').value)">Salva link</button></div><label>Note</label><input value="${esc(x.note||'')}" onchange="ksUpdate('${esc(x.id)}','note',this.value)" placeholder="Es. codice sconto valido, alternativa prodotto"><div class="actions"><button class="btn danger small" onclick="ksRemove('${esc(x.id)}')">✕ Rimuovi</button></div></div>`;
+  return `<div class="card" style="margin:10px 0;padding:14px"><div style="display:flex;gap:12px;align-items:flex-start">${photo?`<img src="${esc(photo)}" loading="lazy" alt="${esc(x.name)}" style="width:76px;height:84px;object-fit:contain;border-radius:8px">`:'<span style="font-size:36px">📦</span>'}<div style="flex:1;min-width:0"><strong>${esc(x.name)}</strong><small style="display:block">SKU ${esc(x.sku||'—')}</small><div class="actions">${links.slice(0,3).map((u,i)=>`<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener noreferrer">🔗 Link ${i+1} ↗</a>`).join('')||'<small>Link non ancora inserito</small>'}</div></div></div><div class="half"><div><label>Scorta desiderata</label><input type="number" min="1" max="99999" value="${Number(x.target)||12}" onchange="ksUpdate('${esc(x.id)}','target',this.value)"></div><div><label>Esito controllo</label><select onchange="ksUpdate('${esc(x.id)}','status',this.value)">${options.map(([v,t])=>`<option value="${v}" ${x.status===v?'selected':''}>${t}</option>`).join('')}</select></div></div><label>Link diretto OstroVit (HTTPS)</label><div style="display:flex;gap:8px"><input id="kslink-${esc(x.id)}" type="url" placeholder="https://ostrovit.com/en/products/..." style="flex:1"><button class="btn small" onclick="ksUpdate('${esc(x.id)}','links',$('kslink-${esc(x.id)}').value)">Salva link</button></div><label>Note</label><input value="${esc(x.note||'')}" onchange="ksUpdate('${esc(x.id)}','note',this.value)" placeholder="Es. codice sconto valido, alternativa prodotto"><div class="actions"><button class="btn small" type="button" onclick="kbFromStrategic('${esc(x.id)}')">⏸ Riordino bloccato</button><button class="btn danger small" onclick="ksRemove('${esc(x.id)}')">✕ Rimuovi</button></div></div>`;
  }).join('');
 }
 ksRender();ksSearch();
