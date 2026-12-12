@@ -3512,7 +3512,7 @@ function kingEbayAccountOf(order){
  if(!/\bebay\b/.test(key))return null;
  if(/\bgiancarla\b/.test(key))return 'Giancarla';
  if(/\bvania\b/.test(key))return 'Vania';
- if(/\bmonene\b/.test(key))return 'Monene';if(/\btonio\b/.test(key))return 'Tonio';if(/\bserghei\b/.test(key))return 'Serghei';
+ if(/\b(?:monene|tony\s+king|tonykingintegratorialimentari)\b/.test(key))return 'Monene';if(/\btonio\b/.test(key))return 'Tonio';if(/\bserghei\b/.test(key))return 'Serghei';
  return 'Non assegnato';
 }
 function kingEbayReadQty(line){
@@ -3650,7 +3650,7 @@ window.addEventListener('pageshow',async()=>{const P=window.KingEbayProfiles;if(
 function kingEbaySummaryRender(){
  const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
  if(!root||!cards||!totalEl||!details||!unassigned)return;
- const groups=kingEbayAggregate(),names=['Giancarla','Vania','Serghei','Tonio','Monene'];
+ const groups=kingEbayAggregate(),names=['Giancarla','Vania','Serghei','Monene',...(groups.Tonio.orders?['Tonio']:[])];
  const count=Object.values(groups).reduce((s,g)=>s+g.orders,0);
  const totalPieces=Object.values(groups).reduce((s,g)=>s+g.units,0);
  const max=Math.max(1,...names.map(n=>groups[n].orders));
