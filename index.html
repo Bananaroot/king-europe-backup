@@ -809,7 +809,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <div class="wrap">
 <div class="brandline king-brandline-new">
 <a class="brand" href="?page=home" onclick="return kingGoHome(event)" aria-label="Torna alla Home"><span class="crown">♛</span><span>KING EUROPE MANAGER</span></a>
-<div class="king-header-tools"><button class="king-search-button" type="button" onclick="kingOpenSearch()" aria-label="Ricerca rapida nel gestionale">🔎 Cerca</button><button class="mini-edit" type="button" onclick="kingOpenSearch('links')" aria-label="Cerca link prodotti online" title="Cerca link">⭐</button></div>
+<div class="king-header-tools"><button class="king-search-button" type="button" onclick="kingOpenSearch()" aria-label="Ricerca rapida nel gestionale">🔎 Cerca</button><button class="mini-edit" type="button" onclick="kingOpenSearch('links')" aria-label="Cerca link prodotti online" title="Cerca link">⭐</button><button type="button" class="king-search-button" id="ke7open" aria-haspopup="dialog" aria-controls="ke7dialog">⚙ Permessi</button></div>
 <div class="king-brand-switch" aria-label="Seleziona reparto"><a class="king-brand-choice is-active" href="?page=home" onclick="return kingGoHome(event)" aria-current="page" aria-label="Apri reparto OstroVit" title="OstroVit"><span class="king-brand-letter">O</span></a><a class="king-brand-choice " href="./index-bulk.html" aria-label="Apri reparto BULK" title="BULK"><span class="king-brand-letter">B</span></a></div>
 </div>
 <h1 id="screenTitle">La tua centrale operativa</h1>
@@ -5625,6 +5625,34 @@ void cloudBoot();
 })();
 </script>
 <script src="./king-github-sync-bridge.js?v=20261031-auto-pull-2"></script>
+
+<dialog id="ke7dialog" aria-label="Permessi KING Europe" style="border:0;padding:0;width:min(100%,560px);max-width:100%;height:100%;height:100dvh;max-height:100dvh;margin:auto;background:#eef4f7;overflow:hidden">
+<iframe id="ke7frame" title="Permessi e dispositivi KING" allow="camera 'self'; microphone 'self'; geolocation 'self'; bluetooth 'self'; fullscreen 'self'" style="display:block;width:100%;height:100%;border:0"></iframe>
+</dialog>
+<script>
+(()=>{
+ const dialog=document.getElementById('ke7dialog'),frame=document.getElementById('ke7frame'),button=document.getElementById('ke7open');
+ button.addEventListener('click',()=>{
+  if(!frame.hasAttribute('src'))frame.src='./king-app.html?panel=7&v=9';
+  dialog.showModal();
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open)dialog.close()},true);
+ dialog.addEventListener('close',()=>{frame.contentWindow.postMessage('king7:pause',location.origin);button.focus({preventScroll:true})});
+ window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
+  if(e.data==='king7:close'&&dialog.open){
+    dialog.close();
+    if(new URLSearchParams(location.search).get('page')!=='home'&&typeof kingGoHome==='function')kingGoHome()
+  }
+  if(e.data?.type==='king9:ble'){
+    const active=e.data.active===true;
+    button.textContent=active?'🟢 Bluetooth':'⚙ Permessi';
+    button.title=active?'BLE · '+e.data.name:'Permessi e Bluetooth';
+    button.setAttribute('aria-label',button.title)
+  }
+ });
+})();
+</script>
 </body>
 </html>
 
