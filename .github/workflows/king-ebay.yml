@@ -4,9 +4,9 @@ on:
     - cron: '17 6 * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
-  group: king-ebay-private-sync
+  group: king-ebay-public-monitor
   cancel-in-progress: false
 jobs:
   monitor:
@@ -14,37 +14,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Verifica accesso al repository privato (nessun dato nei log)
-        env:
-          GH_TOKEN: ${{ secrets.KING_EBAY_SYNC_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo 'Configura il secret KING_EBAY_SYNC_TOKEN in king-europe-backup.'
-            exit 1
-          fi
-          test "$(gh api repos/Bananaroot/king-sync-test --jq '.private and .default_branch == "main"')" = true || { echo 'SYNC privato non verificato'; exit 1; }
-      - name: Checkout del solo archivio privato SYNC
-        uses: actions/checkout@v4
-        with:
-          repository: Bananaroot/king-sync-test
-          ref: main
-          token: ${{ secrets.KING_EBAY_SYNC_TOKEN }}
-          path: ebay-sync
-          fetch-depth: 1
-      - name: Leggi contatori pubblici (solo se autorizzato)
-        working-directory: ebay-sync
+      - uses: actions/checkout@v4
+      - name: Controlla quattro profili pubblici
         env:
           PUBLIC_OK: ${{ vars.EBAY_PUBLIC_AUTHORIZED }}
         run: |
-          test -f king-sync-test/king-ebay-accounts.json || { echo 'Archivio privato eBay assente: configura i profili'; exit 1; }
-          cat > /tmp/king-ebay-monitor.py <<'PY_MONITOR'
-          import json, os, re, sys, time, urllib.request, urllib.error
+          python3 - <<'PY_MONITOR'
+          import json, os, re, time, urllib.request, urllib.error
           from datetime import datetime, timezone
           from html.parser import HTMLParser
           from pathlib import Path
-          FILE=Path('king-sync-test/king-ebay-accounts.json')
-          OBS=Path('/tmp/king-ebay-observations.json')
-          NAMES=('Serghei','Giancarla','Vania','Monene')
+          FILE=Path('king-ebay-public.json')
+          ACCOUNTS={"serda6262":"usr","kingintegratorialimentari":"str","va_453875":"usr","tonykingintegratorialimentari":"usr"}
           class Visible(HTMLParser):
            def __init__(self): super().__init__(convert_charrefs=True); self.skip=0; self.parts=[]
            def handle_starttag(self,tag,attrs):
@@ -55,7 +36,7 @@ jobs:
             if not self.skip: self.parts.append(data)
           class NoRedirect(urllib.request.HTTPRedirectHandler):
            def redirect_request(self,*args): return None
-          
+
           def parse_profile(raw,user):
            p=Visible();p.feed(raw);text=' '.join(' '.join(p.parts).lower().split())
            if any(x in text for x in ('verify you are human','verifica di essere umano','access denied','pardon our interruption','captcha')): raise ValueError('Pagina bloccata')
@@ -82,84 +63,52 @@ jobs:
            values={k:v for k,v in dict(followers=f,sold=u,listings=listings,percent=pct,score=score).items() if v is not None}
            if not any(k in values for k in ('followers','sold','listings')): raise ValueError('Contatori non verificabili')
            return values
-          
-          def read():
-           d=json.loads(FILE.read_text(encoding='utf-8'))
-           if d.get('schema')!=1 or not isinstance(d.get('accounts'),dict): raise ValueError('Archivio incompatibile')
-           return d
-          
-          def collect():
-           d=read(); out={}; allowed=os.getenv('PUBLIC_OK')=='true'; blocked=False
-           for n in NAMES:
-            a=d['accounts'].get(n,{}); user=a.get('user','')
-            if not user: continue
+
+
+          def main():
+           old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.exists() else {'schema':1,'results':{}}
+           if old.get('schema')!=1 or not isinstance(old.get('results'),dict): raise ValueError('JSON pubblico incompatibile; nessuna modifica')
+           allowed=os.getenv('PUBLIC_OK')=='true'; blocked=False; results={}
+           for user,kind in ACCOUNTS.items():
             at=datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
-            row={'user':user,'at':at}
-            if not allowed: row['status']='Lettura web non autorizzata · dati manuali conservati'
-            elif blocked: row['status']='Controlli sospesi dopo risposta di blocco'
-            elif not re.fullmatch(r'[a-z0-9._*-]{2,64}',user): row['status']='Nome utente non valido'
-            else:
+            prior=old['results'].get(user,{})
+            history=prior.get('history',[]) if isinstance(prior,dict) else []
+            # Reconstruct a whitelist-only output: no private data can be included.
+            history=[{'at':h['at'],'values':{k:v for k,v in h['values'].items() if k in ('followers','sold','listings','percent','score') and type(v) in (int,float) and v>=0}} for h in history if isinstance(h,dict) and isinstance(h.get('at'),str) and isinstance(h.get('values'),dict)][-90:]
+            status='Lettura web non autorizzata · dati manuali conservati'
+            if allowed and blocked: status='Controlli sospesi dopo risposta di blocco'
+            elif allowed:
              try:
-              target='https://www.ebay.it/'+('str/' if user=='kingintegratorialimentari' else 'usr/')+user
-              req=urllib.request.Request(target,headers={'Accept-Language':'it-IT','User-Agent':'KING-Europe-Profile-Monitor/1.0'})
+              req=urllib.request.Request('https://www.ebay.it/'+kind+'/'+user,headers={'Accept-Language':'it-IT','User-Agent':'KING-Europe-Profile-Monitor/1.0'})
               with urllib.request.build_opener(NoRedirect).open(req,timeout=20) as r:
                if 'html' not in r.headers.get('Content-Type','').lower(): raise ValueError('Risposta non HTML')
                raw=r.read(4000001)
                if len(raw)>4000000: raise ValueError('Risposta troppo grande')
-              row['values']=parse_profile(raw.decode('utf-8','replace'),user)
-              row['status']='Contatori pubblici letti · solo valori verificati'
+              values=parse_profile(raw.decode('utf-8','replace'),user)
+              if not any(h['at']==at for h in history): history.append({'at':at,'values':values})
+              status='Contatori pubblici letti · solo valori verificati'
              except urllib.error.HTTPError as e:
-              row['status']='Lettura web non disponibile (HTTP '+str(e.code)+') · dati conservati'
+              status='Lettura web non disponibile (HTTP '+str(e.code)+') · dati conservati'
               if e.code in (401,403,429,503): blocked=True
              except Exception as e:
-              row['status']='Profilo non verificabile · dati conservati'
+              status='Profilo non verificabile · dati conservati'
               if 'bloccata' in str(e): blocked=True
              time.sleep(1)
-            out[n]=row
-           OBS.write_text(json.dumps(out,ensure_ascii=False),encoding='utf-8')
-          
-          def apply(d,obs):
-           for n,row in obs.items():
-            a=d['accounts'].get(n)
-            if not a or a.get('user')!=row['user']: continue
-            at=row['at']; a['attempt']=at; a['publicStatus']=row['status']; a['error']=''
-            if 'values' not in row: continue
-            log=a.get('publicLog',[]); manual=a.get('manual',[])
-            if any(t.get('at')==at for t in log): continue
-            prior=max(log[-1:]+manual[-1:],key=lambda t:t.get('at',''),default=a.get('start',{}))
-            if prior.get('at','')>at: continue
-            values=row['values']; change={}
-            for k in ('followers','sold','listings'):
-             if isinstance(prior.get(k),(int,float)) and k in values and values[k]!=prior[k]: change[k]=values[k]-prior[k]
-            snapshot={k:prior.get(k) for k in ('followers','sold','listings','percent','score')};snapshot.update(values);snapshot.update(at=at,observed=list(values))
-            a['publicLog']=(log+[snapshot])[-180:]
-            if change:
-             a['publicAlerts']=(a.get('publicAlerts',[])+[dict(at=at,**change)])[-80:]
-             a['soldPending']=a.get('soldPending',0)+max(0,change.get('sold',0))
-           if obs: d['lastRun']=max(t['at'] for t in obs.values())
-           return d
-          if __name__=='__main__':
-           if sys.argv[1]=='collect': collect()
-           elif sys.argv[1]=='apply':
-            d=apply(read(),json.loads(OBS.read_text()));raw=json.dumps(d,ensure_ascii=False,separators=(',',':'))
-            if len(raw.encode())>920000: raise ValueError('Archivio troppo grande: nessun dato sovrascritto')
-            FILE.write_text(raw,encoding='utf-8')
+            results[user]={'attempt':at,'status':status,'history':history[-90:]}
+           FILE.write_text(json.dumps({'schema':1,'lastRun':max(r['attempt'] for r in results.values()),'results':results},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+           print('KING eBay: '+str(len(results))+' profili; '+str(sum(r['status'].startswith('Contatori pubblici letti') for r in results.values()))+' letture riuscite')
+          if __name__=='__main__': main()
           PY_MONITOR
-          python3 /tmp/king-ebay-monitor.py collect
-      - name: Salva soltanto i risultati eBay, con recupero conflitti
-        working-directory: ebay-sync
+      - name: Pubblica solo contatori nel JSON eBay
         run: |
-          test -f /tmp/king-ebay-observations.json || exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for i in 1 2 3 4; do
-            git fetch origin main
-            git reset --hard FETCH_HEAD
-            python3 /tmp/king-ebay-monitor.py apply
-            git add -- king-sync-test/king-ebay-accounts.json
-            git diff --cached --quiet && exit 0
-            git commit -m 'KING eBay: contatori pubblici'
-            if git push origin HEAD:main; then exit 0; fi
+          git add -- king-ebay-public.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'KING eBay: controllo giornaliero pubblico'
+          for i in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort || true; exit 1; }
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
             sleep 2
           done
           exit 1
