@@ -860,9 +860,9 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
  <div class="king-stock-monitor-content">
   <strong>Monitor disponibilità OstroVit</strong>
   <div id="kbMonitorHomeSummary" role="status">Leggo i controlli GitHub…</div>
-  <div class="king-stock-monitor-nav"><button type="button" class="btn small" onclick="kbMonitorRefresh()">↻ Aggiorna stato</button><a class="btn small" href="?page=strategiche">🛡️ Gestisci i due link</a></div>
+  <a class="btn small" id="kmHomeActions" hidden target="_blank" rel="noopener noreferrer"></a><div id="kmState" role="status"></div><div class="king-stock-monitor-nav"><button type="button" class="btn small" onclick="kbMonitorPublish()">☁️ Sincronizza monitor</button><button type="button" class="btn small" onclick="kbMonitorRefresh()">↻ Aggiorna stato</button><a class="btn small" href="?page=strategiche">🛡️ Gestisci i due link</a></div>
   <details><summary>📜 Registro controlli (ultimi 15)</summary><div id="kbMonitorHomeHistory"></div></details>
-  <p>Un controllo al giorno, fino a due link. Il backup e il monitor sono indipendenti.</p>
+  <p>Un controllo al giorno, fino a due link. «Invia in attesa» sincronizza anche i link. Il monitor salva un file separato accanto al backup.</p>
  </div>
 </details>
 <div class="card"><strong>📸 Backup foto e magazzino</strong><p>Ripristina schede prodotto, quantità e fotografie dal tuo JSON originale senza Supabase.</p><a class="king-bulk-switch" href="./ripristina-magazzino.html">Apri ripristino prodotti e fotografie ↗</a></div>
@@ -1260,9 +1260,9 @@ onclick="cancelStockEdit()">Annulla modifica</button>
     <button class="btn small" type="button" onclick="kbMonitorPublish()">☁️ Invia lista a GitHub</button>
     <button class="btn small" type="button" onclick="kbMonitorRefresh()">↻ Leggi controlli GitHub</button>
     <button class="btn small" type="button" onclick="kbMonitorDownload()">↓ Esporta lista (alternativa)</button>
-    <a class="btn small" href="https://github.com/Bananaroot/king-europe-backup/actions/workflows/king-stock-monitor.yml" target="_blank" rel="noopener noreferrer">↗ Avvia controllo su GitHub</a>
+    <a class="btn small" id="kmActions" hidden target="_blank" rel="noopener noreferrer">↗ Apri controllo su GitHub</a>
    </div>
-   <p>Inizia con due link reali delle schede in pausa. <strong>Il JSON va pubblicato su GitHub dopo aver premuto Salva link e avviso.</strong> Il controllo avviene soltanto dopo aver installato il workflow GitHub Actions e pubblicato i link. <strong>«Disponibile» richiede due controlli consecutivi con indicazioni esplicite del fornitore.</strong> Gli esiti incerti rimangono «Da verificare».</p>
+   <p>Salva i link per sincronizzarli con SYNC. Sono ammesse solo schede dirette ostrovit.com, fino a due link totali. Le ricerche sono escluse. <strong>«Disponibile» richiede due controlli consecutivi con indicazioni esplicite del fornitore.</strong> Gli esiti incerti rimangono «Da verificare».</p>
   </div>
   <details class="kb-addbox" id="kbAddBox">
     <summary>＋ Segnala un riordino bloccato</summary>
@@ -4889,6 +4889,7 @@ function kbSaveLinks(id){
  save();kbRender();kbOpen(id);
  const success=document.getElementById('kbSaveMessage-'+id);
  if(success)success.textContent='✓ Salvati nel gestionale · '+links.length+' link · '+(x.notifyRequested?'avviso registrato':'avviso non attivo');
+ if(x.stage==='blocked')void kbMonitorPublish(id);
 }
 function kbSetStage(id,stage){
  const x=kbFind(id);if(!x||!['blocked','ready','bought'].includes(stage)||x.stage===stage)return;
@@ -4919,10 +4920,10 @@ function kbDate(v){if(!v)return'—';const d=new Date(v);return Number.isNaN(d.g
 function kbDays(v){if(!v)return 0;const t=Date.parse(v);return Number.isFinite(t)?Math.max(0,Math.floor((Date.now()-t)/86400000)):0;}
 function kbStock(x){const st=(db.stock||[]).find(p=>String(p.id)===String(x.stockId))||(x.sku?(db.stock||[]).find(p=>kingSkuOf(p)===x.sku):null);return st?Math.max(0,Number(st.qty)||0):null;}
 /* GitHub Actions: pubblica soltanto l'elenco pubblico dei link OstroVit, non il DB privato. */
-const KB_MONITOR_REPO='Bananaroot/king-europe-backup',KB_MONITOR_FILE='king-monitor-products.json',KB_MONITOR_TEST_LIMIT=2;
+const KB_MONITOR_FILE='king-monitor-products.json',KB_MONITOR_TEST_LIMIT=2;
 let kbMonitorLatest=null;
 function kbMonitorAllowed(url){
- try{const u=new URL(String(url||''));return u.protocol==='https:'&&/^(?:www\.)?ostrovit\.com$/i.test(u.hostname)&&/\/products\//i.test(u.pathname)}catch{return false}
+ try{const u=new URL(String(url||''));return u.protocol==='https:'&&/^(?:www\.)?ostrovit\.com$/i.test(u.hostname)&& /^(?:\/en|\/pl)?\/products\//.test(u.pathname)&&!u.username&&!u.password&&!u.port&&url.length<=800}catch{return false}
 }
 function kbMonitorItems(){
  // PRIMA PROVA: massimo DUE LINK REALI in totale, scelti dalle schede bloccate.
@@ -4944,7 +4945,7 @@ function kbMonitorSummary(){
  if(!box||!log)return;
  log.replaceChildren();
  const when=dt=>{if(!dt)return '—';const v=new Date(dt);return Number.isNaN(v.getTime())?'—':v.toLocaleString('it-IT')};
- if(!d){box.textContent='Monitor non configurato. Pubblica prima i 2 link di prova.';return;}
+ if(!d){box.textContent='Monitor in attesa di sincronizzazione';return;}
  const n=Array.isArray(d.items)?d.items.reduce((z,x)=>z+(x.urls||[]).length,0):0;
  const list=Array.isArray(d.history)?d.history:[];
  const last=Array.isArray(d.runs)?d.runs.at(-1):null;
@@ -4962,22 +4963,68 @@ function kbMonitorSummary(){
 }
 
 function kbMonitorBadge(x){
- const m=kbMonitorLatest?.results?.[String(x.key||('id:'+x.id))];if(!m||!Object.keys(m.links||{}).some(u=>kbLinks(x).includes(u)))return '<div class="kb-monitor-result kb-unknown">🤖 GitHub: nessun controllo valido per i link attuali. Pubblica i link e avvia il controllo.</div>';
+ const m=kbMonitorLatest?.results?.[String(x.key||('id:'+x.id))];if(!m||!Object.keys(m.links||{}).some(u=>kbLinks(x).includes(u)))return '<div class="kb-monitor-result kb-unknown">🤖 GitHub: nessun controllo valido per i link attuali. Controlla lo stato SYNC nel pannello Monitor.</div>';
  const labels={available:'✅ Disponibilità rilevata su almeno un link (verifica prima di acquistare)',unavailable:'⏸ Nessun link risulta disponibile negli ultimi controlli',uncertain:'⚠️ Da verificare: risposta del sito non conclusiva'};
  const date=m.checkedAt?new Date(m.checkedAt).toLocaleString('it-IT'):'—';
  const label=labels[m.status]||labels.uncertain;
  return '<div class="kb-monitor-result '+(m.status==='available'?'kb-online':'kb-unknown')+'"><strong>'+label+'</strong><div>Ultimo controllo GitHub: '+esc(date)+'</div>'+(m.url?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">↗ Apri il link controllato</a>':'')+'</div>';
 }
-async function kbMonitorRefresh(){
- const box=$('kbMonitorInfo');if(box)box.textContent='Lettura risultati GitHub…';
- try{
-  const r=await fetch('./'+KB_MONITOR_FILE+'?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw Error('File monitor non pubblicato (HTTP '+r.status+')');
-  const d=await r.json();if(!d||!Array.isArray(d.items))throw Error('Formato del monitor non valido');
-  kbMonitorLatest=d;
-  if(box)box.textContent='✓ Monitor GitHub · '+d.items.length+' prodotti pubblicati · ultimo giro '+(d.lastRun?new Date(d.lastRun).toLocaleString('it-IT'):'non ancora eseguito');
-  kbRender();kbMonitorSummary();
- }catch(e){if(box)box.textContent='Monitor GitHub non ancora attivo: '+e.message;kbMonitorSummary();}
+
+let kmQueue=Promise.resolve();
+function kmShow(msg,id){
+ for(const k of ['kbMonitorInfo','kmState'])if($(k))$(k).textContent=msg;
+ if(id&&$('kbSaveMessage-'+id))$('kbSaveMessage-'+id).textContent='Salvato nel gestionale · '+msg;
+}
+function kbMonitorRefresh(){return kmRun(false)}
+document.addEventListener('click',function kmOnSend(e){
+ if(e.target.closest?.('#king-sync-push')) void kbMonitorPublish();
+});
+function kbMonitorPublish(id){return kmRun(true,id)}
+function kmRun(write,id){
+ kmQueue=kmQueue.then(()=>kmSync(write,id)).catch(e=>kmShow('⚠️ '+e.message,id));return kmQueue;
+}
+async function kmSync(write,id){
+ const c=Object.assign({owner:'Bananaroot',repo:'king-sync-test',branch:'main'},JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}'));
+ const token=sessionStorage.getItem('KING_SYNC_TOKEN');
+ if(!token)throw Error('Autorizza SYNC e premi Sincronizza monitor.');
+ if(c.enabled===false||![c.owner,c.repo].every(v=>/^[a-z0-9][a-z0-9_.-]*$/i.test(v))||c.repo.toLowerCase()==='king-europe-backup')throw Error('Controlla il repository privato in SYNC.');
+ const repo=c.owner+'/'+c.repo,root='https://api.github.com/repos/'+repo,ref='?ref='+encodeURIComponent(c.branch);
+ const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+ const get=path=>fetch(root+path,{headers,cache:'no-store',redirect:'error'});
+ const fail=r=>Error(repo+' · HTTP '+r.status+(r.status===403?' · Verifica accesso SYNC, Contents in scrittura e regole del ramo.':' · Controlla SYNC e riprova.'));
+ kmShow('Verifica SYNC · '+repo,id);
+ const meta=await get('');if(!meta.ok)throw fail(meta);
+ const info=await meta.json();
+ if(!info.private||info.default_branch!==c.branch)throw Error('Serve un repository SYNC privato sul ramo predefinito.');
+ const wf=await get('/contents/.github/workflows/king-stock-monitor.yml'+ref);
+ for(const a of [$('kmActions'),$('kmHomeActions')])if(a){a.hidden=false;a.href='https://github.com/'+repo+(wf.status===404?'/new/'+encodeURIComponent(c.branch)+'?filename=.github/workflows/king-stock-monitor.yml':'/actions/workflows/king-stock-monitor.yml');a.textContent=wf.status===404?'↗ Installa controllo in '+repo:'↗ Apri controllo in '+repo;}
+ const path='/contents/king-sync-test/'+KB_MONITOR_FILE;
+ for(let attempt=0;attempt<3;attempt++){
+ const r=await get(path+ref);let old={items:[]},sha;
+ if(r.ok){const obj=await r.json();sha=obj.sha;
+ old=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(obj.content),ch=>ch.charCodeAt(0))));
+ if(!sha||!Array.isArray(old.items)||old.schema!==2)throw Error('Formato monitor inatteso. File preservato.');
+ }else if(r.status!==404)throw fail(r);
+ let d=old,changed=false;
+ if(write){
+ d=kbMonitorDoc(old);
+ if(!d.items.length&&!old.items.length){kmShow(repo+' · Nessun link diretto in pausa da inviare.',id);return;}
+ if(id&&!d.items.some(i=>i.key===String(kbFind(id)?.key||'id:'+id)))throw Error('Scheda esclusa. Verifica link diretti e limite di due link totali.');
+ if(JSON.stringify(old.items)!==JSON.stringify(d.items)){
+ const removed=old.items.some(x=>!d.items.some(y=>y.key===x.key&&x.urls.every(u=>y.urls.includes(u))));
+ if(removed&&!confirm(d.items.length?'La nuova lista sostituirà alcuni link già monitorati. Continuare?':'La lista locale è vuota. Fermare il monitoraggio di tutti i link remoti?'))throw Error('Lista remota invariata.');
+ const content=btoa(Array.from(new TextEncoder().encode(JSON.stringify(d,null,2)),b=>String.fromCharCode(b)).join(''));
+ const put=await fetch(root+path,{method:'PUT',headers,redirect:'error',body:JSON.stringify({message:'KING monitor: aggiorna link',branch:c.branch,content,sha})});
+ if([409,422].includes(put.status)&&attempt<2)continue;
+ if(!put.ok)throw fail(put);changed=true;
+ }else d=old;
+ }
+ kbMonitorLatest=d;kbMonitorSummary();
+ const n=d.items.reduce((z,x)=>z+x.urls.length,0);
+ const msg=repo+'/king-sync-test · '+n+'/2 link '+(changed?'inviati':'su GitHub')+(wf.status===404?' · Installa il controllo in questo repository.':!wf.ok?' · Workflow da verificare.':changed?' · Attendi il risultato e aggiorna.':' · Ultimo controllo '+(d.lastRun?new Date(d.lastRun).toLocaleString('it-IT'):'ancora da eseguire'));
+ if(!write&&!document.querySelector('#kbList details[open]')&&!document.activeElement?.closest('#kbList'))kbRender();
+ kmShow(msg,id);return;
+ }
 }
 function kbMonitorDoc(existing){
  const items=kbMonitorItems(),old=existing&&typeof existing==='object'?existing:{};
@@ -4989,35 +5036,6 @@ function kbMonitorDownload(){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),link=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=link;a.download=KB_MONITOR_FILE;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(link),1500);
  const box=$('kbMonitorInfo');if(box)box.textContent='Elenco esportato. Se il token GitHub non autorizza la pubblicazione, carica questo JSON nella radice di king-europe-backup.';
-}
-async function kbMonitorPublish(){
- const items=kbMonitorItems();
- if(!items.length)return alert('Non ci sono riordini IN PAUSA con link prodotto OstroVit validi. Salva prima i link nella scheda.');
- if(!confirm('Pubblicare su GitHub SOLO nome, SKU e link OstroVit di '+items.length+' prodotti in attesa? Nessun dato di clienti, vendite o magazzino sarà pubblicato.'))return;
- const token=sessionStorage.getItem('KING_SYNC_TOKEN')||'';
- if(!token){alert('Token GitHub non disponibile in questa sessione. Esporto il JSON: caricalo sul repository pubblico oppure autorizza GitHub nel pannello SYNC e riprova.');kbMonitorDownload();return;}
- const label=$('kbMonitorInfo');if(label)label.textContent='Invio elenco al repository GitHub…';
- try{
-  const url='https://api.github.com/repos/'+KB_MONITOR_REPO+'/contents/'+KB_MONITOR_FILE;
-  const headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
-  let done=false;
-  for(let tries=0;tries<3&&!done;tries++){
-   const fetchResult=await fetch(url,{headers,cache:'no-store'});
-   let old={},sha;
-   if(fetchResult.status===404){sha=null}
-   else if(fetchResult.ok){const j=await fetchResult.json();sha=j.sha;try{old=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob((j.content||'').replace(/\s/g,'')),c=>c.charCodeAt(0))))}catch{old={}}}
-   else throw Error('Permessi GitHub insufficienti (HTTP '+fetchResult.status+'). Puoi esportare il JSON e caricarlo manualmente.');
-   const data=kbMonitorDoc(old),bytes=new TextEncoder().encode(JSON.stringify(data,null,2));
-   const encoded=btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(''));
-   const body={message:'KING Monitor: aggiorna elenco pubblico dei prodotti OstroVit',content:encoded,branch:'main'};
-   if(sha)body.sha=sha;
-   const saved=await fetch(url,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
-   if(saved.ok){done=true;kbMonitorLatest=data;break;}
-   if(![409,422].includes(saved.status))throw Error('GitHub non ha accettato il file (HTTP '+saved.status+').');
-  }
-  if(!done)throw Error('Conflitto tra aggiornamenti GitHub: riprova.');
-  if(label)label.textContent='✓ Elenco inviato a GitHub: '+items.reduce((n,x)=>n+x.urls.length,0)+' link di prova. Il monitor controlla una volta al giorno; per iniziare usa Run workflow.';kbMonitorSummary();
- }catch(e){if(label)label.textContent='⚠️ '+e.message+' Alternativa: Esporta lista.';}
 }
 function kbRender(){
  const root=$('kbList');if(!root)return;
@@ -5060,7 +5078,9 @@ function kbExport(){
  const blob=new Blob([JSON.stringify({version:1,generatedAt:new Date().toISOString(),reorderBlocked:kbData()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='king-riordini-bloccati-storico.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
-kbRender();kbSearchCatalog();void kbMonitorRefresh();
+kbRender();kbSearchCatalog();
+window.addEventListener('load',()=>{let tries=0;const t=setInterval(()=>{if(sessionStorage.getItem('KING_SYNC_TOKEN')||++tries>=12){clearInterval(t);void kbMonitorRefresh()}},500)});
+$('kingStockMonitorHome')?.addEventListener('toggle',e=>{if(e.target.open)void kbMonitorRefresh()});
 
 /* KING SCORTE STRATEGICHE · TEST. Memorizzazione tramite db + save() condiviso esistente. */
 function ksData(){if(!Array.isArray(db.strategicStock))db.strategicStock=[];return db.strategicStock;}
