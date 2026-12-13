@@ -1,4 +1,4 @@
-name: KING EUROPE - Monitor OstroVit · Salva e rileggi SYNC
+name: KING EUROPE - Monitor OstroVit · Salva e rileggi SYNC v12.2
 
 on:
   push:
@@ -316,6 +316,8 @@ jobs:
                   with urlopen(req,timeout=30) as r:
                       return r.read()
               except HTTPError as e:
+                  if e.code==409 and method=='PUT':
+                      return None
                   msg={401:'Autenticazione Actions non valida.',403:'Controlla permessi di scrittura Contents e protezione del ramo.',404:'Repository, ramo o file SYNC non raggiungibile.',409:'Lista modificata nel frattempo. Rilancia il controllo sulla versione corrente.',422:'Modifica rifiutata. Verifica regole del ramo e formato del file.'}
                   stop(method+' HTTP '+str(e.code)+' · '+msg.get(e.code,'Errore API GitHub.'))
               except OSError:
@@ -328,7 +330,21 @@ jobs:
                   stop('Zero link controllati. Verifica gli URL diretti e sincronizza il monitor.')
               sha=subprocess.check_output(['git','rev-parse','HEAD:'+file],text=True).strip()
               body={'message':'KING OstroVit · aggiorna risultati','branch':branch,'sha':sha,'content':base64.b64encode(raw).decode()}
-              result=json.loads(request('PUT',body))
+              original=subprocess.check_output(['git','show','HEAD:'+file])
+              for delay in (0,1,3,6):
+                  time.sleep(delay)
+                  answer=request('PUT',body)
+                  if answer is not None:
+                      result=json.loads(answer)
+                      break
+                  latest=request()
+                  if latest==raw:
+                      result={'commit':{'sha':'già salvato'}}
+                      break
+                  if latest!=original:
+                      stop('Lista modificata durante il controllo. Modifiche conservate. Avvia un nuovo controllo.')
+              else:
+                  stop('Conflitto persistente. Nessuna sovrascrittura forzata.')
               for delay in (0,2,5):
                   time.sleep(delay)
                   if request()==raw:
