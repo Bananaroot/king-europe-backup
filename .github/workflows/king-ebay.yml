@@ -10,11 +10,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    if: github.repository == 'Bananaroot/king-europe-backup' && github.ref_name == github.event.repository.default_branch
+    if: github.repository == 'Bananaroot/king-europe-backup' && github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - name: Installa browser per la lettura autorizzata
         if: vars.EBAY_PUBLIC_AUTHORIZED == 'true'
         run: |
@@ -117,22 +119,68 @@ jobs:
                       results[user]={'attempt':at,'status':status,'history':history[-90:]}
                       print(user+': '+status,flush=True)
                   FILE.write_text(json.dumps({'schema':1,'lastRun':max(r['attempt'] for r in results.values()),'results':results},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-                  print('KING eBay: '+str(sum(r['status'].startswith('Contatori pubblici letti') for r in results.values()))+'/4 letture riuscite')
+                  count=sum(r['status'].startswith('Contatori pubblici letti') for r in results.values())
+                  print('KING eBay: '+str(count)+'/4 letture riuscite')
+                  with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as summary:
+                      summary.write('## KING eBay: '+str(count)+'/4 letture riuscite\n\n')
+                      for user,result in results.items():
+                          summary.write('- '+user+': '+result['status']+'\n')
+                  if count<4:
+                      print('::warning::Lettura eBay incompleta: '+str(count)+'/4. Controllare i dettagli; i dati precedenti sono conservati.')
               finally:
                   if browser: browser.close()
                   if pw: pw.stop()
           if __name__=='__main__': main()
           PY_MONITOR
       - name: Pubblica solo contatori nel JSON eBay
+        shell: bash
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- king-ebay-public.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'KING eBay: controllo giornaliero pubblico'
+          export PENDING="$(mktemp)"
+          cp king-ebay-public.json "$PENDING"
+          trap 'rm -f "$PENDING"' EXIT
+
           for i in 1 2 3; do
-            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort || true; exit 1; }
-            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
-            sleep 2
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard FETCH_HEAD
+
+            python3 - <<'PY_MERGE'
+          import json, os
+          from pathlib import Path
+
+          file=Path('king-ebay-public.json')
+          new=json.loads(Path(os.environ['PENDING']).read_text(encoding='utf-8'))
+          old=json.loads(file.read_text(encoding='utf-8')) if file.exists() else {'schema':1,'results':{}}
+          for doc in (old,new):
+              if doc.get('schema')!=1 or not isinstance(doc.get('results'),dict):
+                  raise ValueError('JSON incompatibile: nessuna scrittura')
+
+          for user,incoming in new['results'].items():
+              current=old['results'].get(user,{})
+              history={}
+              for entry in incoming.get('history',[])+current.get('history',[]):
+                  at=entry['at']
+                  history.setdefault(at,{}).update(entry['values'])
+              latest=incoming if incoming.get('attempt','')>current.get('attempt','') else current
+              old['results'][user]={**latest,'history':[
+                  {'at':at,'values':history[at]} for at in sorted(history)[-90:]
+              ]}
+          old['lastRun']=max(old.get('lastRun') or '',new.get('lastRun') or '')
+          file.write_text(json.dumps(old,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print('JSON eBay unito senza perdere lo storico (ultime 90 rilevazioni)')
+          PY_MERGE
+
+            git add -- king-ebay-public.json
+            if git diff --cached --quiet; then
+              echo 'JSON eBay gia aggiornato'
+              exit 0
+            fi
+            git commit -m 'KING eBay: aggiorna contatori'
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then
+              echo 'JSON eBay pubblicato correttamente'
+              exit 0
+            fi
+            sleep 3
           done
           exit 1
