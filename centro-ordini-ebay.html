@@ -105,6 +105,11 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 @media(max-width:600px){#ke .ke-picker{grid-template-columns:repeat(2,minmax(0,1fr))}#ke .ke-overview{grid-template-columns:repeat(2,minmax(0,1fr))}#ke .ke-pick{padding:11px 7px}#ke .ke-pick[aria-pressed=true]{padding:10px 6px}#ke .ke-avatar{width:55px;height:55px}#ke .ke-kpi{padding:8px 6px}}
 @media(max-width:340px){#ke .nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #ke .ke-kpi:first-child{grid-column:1/-1;background:linear-gradient(125deg,#d9edf9,#d6f1e8);padding:13px}#ke .ke-kpi:first-child strong{font-size:clamp(34px,8vw,48px)}#ke .ke-kpi:first-child span{font-size:14px}#ke .ke-overview{grid-template-columns:repeat(3,minmax(0,1fr))}#ke .ke-picker{grid-template-columns:repeat(4,minmax(0,1fr))}#ke .ke-pick{padding:9px 3px;gap:4px}#ke .ke-pick[aria-pressed=true]{padding:8px 2px}#ke .ke-pick strong{font-size:12px}#ke .ke-avatar{width:clamp(34px,12vw,62px);height:clamp(34px,12vw,62px)}#ke .ke-pick span:not(.ke-avatar){font-size:10px}#ke .ke-alerts{margin:8px 0;font-size:13px}#ke .ke-alerts a{display:block;margin:4px 0;color:#12695e;font-weight:650}#ke .ke-actions{grid-template-columns:1fr 1fr}#ke .ke-actions a:last-child{grid-column:1/-1}
+
+#ke .ke-pick b{display:block;color:#07695e;font-size:16px;margin:4px 0}
+#ke .ke-pick small{display:block;color:#49687b;margin:5px 0 0;font-size:12px}
+#ke textarea{width:100%;font:inherit;border:1px solid #b1cdda;border-radius:12px;padding:10px}
+@media(max-width:600px){#ke #kePicker{grid-template-columns:repeat(2,minmax(0,1fr))!important}#ke #kePicker .ke-pick span:not(.ke-avatar){font-size:14px;display:block}}
 </style>
 <details id="ke" open><summary>Monitor account eBay<small>Controllo giornaliero · Follower, feedback e vendite</small></summary>
 <div class="ke-hero"><div id="keMsg" role="status">Lettura archivio profili…</div><div class="ke-actions"><button class="primary" id="keCheck" type="button">Controlla ora</button><button id="keRead" type="button">↻ Leggi risultati</button><a href="./index.html?page=home#kingSyncOrdersCard">Apri SYNC</a><a id="keWorkflow" href="https://github.com/Bananaroot/king-europe-backup/actions/workflows/king-ebay.yml" target="_blank" rel="noopener">Apri controllo su GitHub ↗</a></div></div>
@@ -113,7 +118,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 <div class="ke-hint"><strong>Vista generale</strong>Tocca la foto o il nome per aprire i dettagli, lo storico e gli ordini di un solo account. Totali dei dati noti, non degli ordini registrati.</div>
 <button type="button" id="keBack" hidden>↑ Torna alla vista generale</button><div id="keGrid"></div>
 <details class="ke-extra"><summary>Configurazione e informazioni</summary><p>Il monitor pubblico (se autorizzato da eBay) legge soltanto i contatori del profilo, senza accesso agli account o agli ordini. Gli avvisi restano visibili finché li segni come letti. Se un dato non è leggibile, resta quello precedente. Puoi sempre aggiornare i dati a mano.</p><p>Follower, inserzioni attive, venduti e feedback mostrati provengono dai profili salvati. I totali includono solo i valori noti. Nessun dato mancante è contato come zero.</p><details><summary>Importa i dati iniziali</summary><label>Seleziona profili-iniziali.json dal pacchetto<input id="keImport" type="file" accept=".json"></label><small>Compila solo profili mancanti e aggiunge la foto iniziale di Vania solo se assente. I dati esistenti non vengono sovrascritti.</small></details></details></details>
-<script src="./king-ebay-profili-v4.js?v=64"></script>
+<script src="./king-ebay-profili-v4.js?v=10.1"></script>
 <script>
 (()=>{
 const el=id=>document.getElementById(id), names=['Serghei','Giancarla','Vania','Monene'], msg=t=>el('keMsg').textContent=t;
@@ -122,10 +127,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=window.KingEbayProfiles;
 let doc=P.memory(),busy=false,editing=false;
 const drafts={};
-const statusText=()=>names.filter(n=>doc.accounts[n]?.user).length+'/4 configurati · ultimo tentativo automatico '+fmt(doc.lastRun);
+const statusText=()=>names.filter(n=>doc.accounts[n]?.user).length+'/4 configurati · ultimo tentativo automatico '+fmt(doc.lastRun)+' · '+P.report(doc);
 const displayName=n=>n==='Monene'?'Tony King':n;
 let selectedProfile=null;
-function profileStats(n){const a=doc.accounts[n]||{},m=a.manual?.at(-1)||a.start||{},r=a.publicLog?.at(-1)||{},v=r.at&&(r.at>m.at||!m.at)?r:m,last=a.history?.at(-1)||{};return {a,v,pct:v.percent,score:v.score,pic:P.picture(a,n)}}
+function profileStats(n){const a=doc.accounts[n]||{},m=a.manual?.at(-1)||a.start||{},r=a.publicLog?.at(-1)||{},v=r.at&&(Date.parse(r.at)>Date.parse(m.at)||!m.at)?r:m,last=a.history?.at(-1)||{};return {a,v,pct:v.percent,score:v.score,pic:P.picture(a,n)}}
 const known=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
 function drawOverview(){
  const stats=names.map(profileStats),active=stats.filter(x=>x.a.user).length;
@@ -134,7 +139,7 @@ function drawOverview(){
  const pct=unanimous?percentages[0]+'%':percentages.length?Math.min(...percentages)+'–'+Math.max(...percentages)+'%':'—';
  const kpis=[[sum('followers'),'Follower totali · '+stats.filter(x=>x.a.user&&known(x.v.followers)).length+'/'+active+' noti'],[active+'/4','Account'],[sum('listings'),'In vendita · noti'],[sum('sold'),'Venduti · noti'],[pct,'Feedback · '+percentages.length+'/'+active+' noti']];
  el('keOverview').innerHTML=kpis.map(([v,k])=>'<div class="ke-kpi"><strong>'+esc(v)+'</strong><span>'+esc(k)+'</span></div>').join('');
- el('kePicker').innerHTML=names.map(n=>{const {a,v,pct,pic}=profileStats(n);const photo=pic&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(pic)?'<img alt="" src="'+esc(pic)+'">':displayName(n)[0];return '<button type="button" class="ke-pick" data-profile="'+n+'" aria-pressed="false" aria-controls="ke-profile-'+n+'"><span class="ke-avatar">'+photo+'</span><strong>'+displayName(n)+'</strong><span>'+esc(v.followers??'—')+' follower</span></button>'}).join('');
+ el('kePicker').innerHTML=names.map(n=>{const {a,v,pct,pic}=profileStats(n);const photo=pic&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(pic)?'<img alt="" src="'+esc(pic)+'">':displayName(n)[0];return '<button type="button" class="ke-pick" data-profile="'+n+'" aria-pressed="false" aria-controls="ke-profile-'+n+'"><span class="ke-avatar">'+photo+'</span><strong>'+displayName(n)+'</strong><span>'+esc(v.followers??'—')+' follower</span><b>'+esc(v.sold??'—')+' venduti</b><span>'+esc(v.listings??'—')+' in vendita</span><span>'+esc(v.percent==null?'—':v.percent+'%')+' positivi</span><small>'+(!v.at?'Dati salvati':!v.observed?'Manuale':Date.parse(v.at)!==Date.parse(a.attempt)?'Storico':v.observed.length<5?'Web parziale':'Web')+'</small></button>'}).join('');
 }
 function alertText(t){return [t.followers!=null?'Follower '+(t.followers>0?'+':'')+t.followers:null,t.sold!=null?'Venduti '+(t.sold>0?'+':'')+t.sold:null,t.listings!=null?'In vendita '+(t.listings>0?'+':'')+t.listings:null,t.units!=null?'Vecchio contatore da verificare '+t.units:null].filter(Boolean).join(' · ')}
 function statusPublic(a){return a.publicStatus||(a.user?'In attesa di lettura web; dati manuali disponibili':'Da configurare')}
@@ -149,7 +154,7 @@ function draw(){
  const input=(key,title,val,type='number')=>'<label>'+title+'<input name="'+key+'" type="'+type+'" min="0" step="any" value="'+esc(val)+'"></label>';
  const shared={Giancarla:'fl6eCS',Serghei:'JA0YjS',Vania:'9Kg7kp',Monene:'VXY8Vl'};
  const profile=n==='Monene'?'https://www.ebay.it/usr/tonykingintegratorialimentari':n==='Giancarla'&&u==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':u?'https://www.ebay.it/usr/'+encodeURIComponent(u):shared[n]?'https://ebay.io/m/'+shared[n]:'';
- const manual=a.manual||[],m=manual.at(-1)||s,l=a.publicLog||[],r=l.at(-1)||{},v=r.at&&(r.at>m.at||!m.at)?r:m;
+ const manual=a.manual||[],m=manual.at(-1)||s,l=a.publicLog||[],r=l.at(-1)||{},v=r.at&&(Date.parse(r.at)>Date.parse(m.at)||!m.at)?r:m;
  const formValues=draft?.values||v;
  const avatar=pic?'<img style="width:48px;height:48px;border-radius:50%;object-fit:cover" alt="Foto" src="'+esc(pic)+'">':(n==='Monene'?'T':n[0]);
  return '<article id="ke-profile-'+n+'" data-profile="'+n+'" hidden>'+(profile?'<a style="float:right;border-radius:50%;min-width:48px;text-align:center" target="_blank" rel="noopener" aria-label="Apri profilo '+(n==='Monene'?'Tony King':n)+'" href="'+profile+'">'+avatar+'</a>':'')+'<b>eBay · '+(n==='Monene'?'Tony King':n)+'</b><small>'+esc(u?'@'+u:'Da configurare')+(n==='Tonio'?' · Australia':'')+'</small>'+
@@ -163,7 +168,7 @@ function draw(){
   '<a href="?account='+n+'#accountTabs">Ordini registrati</a>'+
  ((a.publicAlerts||[]).map(t=>'<p class="news">'+esc(fmt(t.at)+' · '+alertText(t))+'</p>').join(''))+(a.publicAlerts?.length||a.soldPending?'<button data-ack="'+n+'">Segna come letti</button>':'')+
  '<details><summary>Storico e variazioni</summary>'+[...manual,...l].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,40).map(t=>'<small>'+fmt(t.at)+' · Follower '+esc(t.followers??'—')+' · In vendita '+esc(t.listings??'—')+' · Venduti '+esc(t.sold??'—')+(t.units!=null?' · Vecchio contatore '+esc(t.units)+' (da verificare)':'')+' · Positivi '+esc(t.percent??'—')+'%</small>').join('')+([...h].reverse().map(r=>'<small>'+fmt(r.at)+' · +'+r.add+' ordini · +'+r.qty+' pz · Feedback '+esc(r.score??'—')+' ('+esc(r.delta??'—')+')</small>').join('')||'Nessuna lettura')+'</details>'+
- '<details '+(!u||draft?'open':'')+'><summary>Profilo e foto iniziale</summary><form data-n="'+n+'">'+(draft?'<p class="news">Bozza sul dispositivo · non ancora confermata su GitHub.</p>':'')+input('user','Nome utente o link /usr/ o /str/',draft?.user||u||(n==='Serghei'?'serda6262':n==='Monene'?'tonykingintegratorialimentari':''),'text')+((([...(a.manual||[]),...(a.publicLog||[])].filter(x=>x.units!=null).sort((x,y)=>String(y.at).localeCompare(String(x.at)))[0]||a.start||{}).units!=null)?'<small>Vecchio contatore: '+esc(([...(a.manual||[]),...(a.publicLog||[])].filter(x=>x.units!=null).sort((x,y)=>String(y.at).localeCompare(String(x.at)))[0]||a.start).units)+' · da verificare. Ricopia il numero nel campo corretto.</small>':'')+input('listings','Oggetti in vendita (inserzioni attive)',formValues.listings)+input('sold','Oggetti venduti (totale profilo eBay)',formValues.sold)+input('followers','Follower',formValues.followers)+input('percent','Feedback positivi %',formValues.percent)+input('score','Punteggio feedback',formValues.score)+
+ '<details '+(!u||draft?'open':'')+'><summary>Profilo e foto iniziale</summary><form data-n="'+n+'">'+(draft?'<p class="news">Bozza sul dispositivo · non ancora confermata su GitHub.</p>':'')+input('user','Nome utente o link /usr/ o /str/',draft?.user||u||(n==='Serghei'?'serda6262':n==='Monene'?'tonykingintegratorialimentari':''),'text')+((([...(a.manual||[]),...(a.publicLog||[])].filter(x=>x.units!=null).sort((x,y)=>String(y.at).localeCompare(String(x.at)))[0]||a.start||{}).units!=null)?'<small>Vecchio contatore: '+esc(([...(a.manual||[]),...(a.publicLog||[])].filter(x=>x.units!=null).sort((x,y)=>String(y.at).localeCompare(String(x.at)))[0]||a.start).units)+' · da verificare. Ricopia il numero nel campo corretto.</small>':'')+input('listings','Oggetti in vendita (inserzioni attive)',formValues.listings)+input('sold','Oggetti venduti (totale profilo eBay)',formValues.sold)+input('followers','Follower',formValues.followers)+input('percent','Feedback positivi %',formValues.percent)+input('score','Punteggio feedback',formValues.score)+'<details><summary>Compila dal testo eBay</summary><p>Copia nome utente e contatori dal profilo italiano. Controlla i valori prima di salvare su GitHub.</p><textarea aria-label="Testo profilo eBay" rows="4" maxlength="1200"></textarea><button type="button" data-paste="1">Compila i campi</button><p role="status"></p></details>'+
  '<label>Foto profilo (meglio quadrata)<input type="file" accept="image/*"></label><small>Foto e numeri salvati insieme nel repository privato. Ritaglia il volto se parti da uno screenshot.</small>'+
  (formPic?'<img style="width:80px;height:80px;border-radius:50%;object-fit:cover" src="'+esc(formPic)+'" alt="Profilo iniziale"><button type="button" data-del="'+n+'">Rimuovi foto</button>':'')+
  '<button class="primary">Salva profilo su GitHub</button>'+(draft?'<button type="button" data-discard="'+n+'">Scarta bozza</button>':'')+'<small role="status"></small></form></details></article>'
@@ -182,9 +187,38 @@ el('keImport').onchange=async e=>{
 };
 el('keRead').onclick=refresh;
 el('keWorkflow').href=P.workflowUrl();
-el('keCheck').onclick=async()=>{if(busy)return;busy=true;const b=el('keCheck');b.disabled=true;try{msg('Richiesta a GitHub…');await P.requestCheck();msg('Controllo richiesto a GitHub · non ancora concluso. Al termine premi Leggi risultati. Il risultato viene pubblicato nel JSON eBay del Backup. Se la lettura web non è autorizzata, restano i dati manuali.')}catch(e){msg(e.message)}finally{busy=false;b.disabled=false}};
+let poll;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editing&&!busy)refresh()});
+el('keCheck').onclick=async()=>{
+ if(busy||poll)return;
+ const b=el('keCheck'),start=Date.parse(doc.lastRun)||0,requested=Date.now();
+ busy=true;b.disabled=true;
+ try{
+  await P.requestCheck();msg('Avviato su GitHub · attendo il nuovo risultato per due minuti.');
+  poll=setInterval(async()=>{
+   if(Date.now()-requested>120000){clearInterval(poll);poll=null;b.disabled=false;msg('Nessun nuovo esito confermato. Premi Leggi risultati. '+statusText());return}
+   if(editing||busy||document.hidden)return;
+   await refresh();
+   if(Date.parse(doc.lastRun)>start&&Date.parse(doc.lastRun)>=requested-5000){clearInterval(poll);poll=null;b.disabled=false}
+  },15000)
+ }catch(e){msg(e.message);b.disabled=false}finally{busy=false}
+};
+
 el('keGrid').oninput=()=>{editing=true};
 el('keGrid').onclick=async e=>{
+ if(e.target.dataset.paste){
+ const f=e.target.closest('form'),area=f.querySelector('textarea'),out=e.target.nextElementSibling;
+ const t=area.value.toLowerCase().replace(/\s+/g,' ').trim(),u=P.norm(f.elements.user.value).toLowerCase();
+ if(!u||!t.slice(0,100).split(/[^a-z0-9_.-]+/).includes(u)){out.textContent='Verifica il nome utente. Incolla anche il nome esatto del profilo.';return}
+ const fb=t.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*%\s*(?:di )?feedback positivi(?:\s*\((\d+)\))?/);
+ let count=0;
+ for(const [k,v] of Object.entries({followers:t.match(/seguito da (\d+) person[ae]/)?.[1],sold:t.match(/(?:^|\s)(\d+) oggett[oi] vendut[oi]/)?.[1],percent:fb?.[1],score:fb?.[2]})){
+  if(v!=null){f.elements[k].value=v.replace(',','.');count++}
+ }
+ if(count)editing=true;
+ out.textContent=count?count+' campi compilati. Gli altri restano invariati. Verifica e salva.':'Nessun contatore riconosciuto.';
+ return
+ }
  const {ack,del,discard}=e.target.dataset;
  if(ack)await run(()=>P.transact(d=>{const a=d.accounts[ack];if(a){a.soldPending=0;a.publicAlerts=[];a.publicPending=0}}),'Avvisi aggiornati',!editing);
  if(del){const f=e.target.closest('form');f.dataset.removePhoto='1';const img=e.target.previousElementSibling;if(img?.tagName==='IMG')img.remove();e.target.remove();editing=true;f.lastElementChild.textContent='Foto da rimuovere: premi Salva profilo su GitHub.'}

@@ -5,8 +5,6 @@
 <meta name="theme-color" content="#10334b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KING Europe">
-<link rel="manifest" href="king-app.webmanifest">
-<link rel="apple-touch-icon" href="king-app.png">
 <title>KING Europe · Dispositivi</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef4f7;color:#13384e;font:16px/1.5 system-ui}main{max-width:510px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 40px}
@@ -91,7 +89,6 @@ nav button{font-size:clamp(12px,3.55vw,15px);width:auto;flex:auto;padding:12px 3
 <section><details><summary>Come cambiare il permesso</summary><p>Apri Impostazioni sull’iPhone, scegli Notifiche e cerca KING Europe. Se manca, apri prima questa pagina dall’icona Home e richiedi il permesso.</p></details></section>
 <section id="manualBox"><details open><summary>Altri permessi · Prova manuale</summary><p>Ogni prova richiede un tuo tocco. Fotocamera e microfono si spengono subito dopo il test. La posizione viene richiesta una volta. Questa pagina non salva né invia i dati.</p>
 <button id="video">Prova fotocamera</button><button id="audio">Prova microfono</button><button id="geo">Prova posizione</button><p id="manual" role="status"></p></details></section>
-<section><h2>Avvisi automatici</h2><p>Da collegare. La prova parte da questa pagina. Gli avvisi su vendite e riassortimenti richiedono un collegamento al servizio di invio.</p></section>
 <section><h2>Permessi iPhone</h2><p>Se hai negato l’accesso, verifica Impostazioni → Privacy e sicurezza → Bluetooth → Bluefy. Per interrompere la connessione tocca Disconnetti. Il permesso dell’app rimane finché lo revochi.</p><small>Compatibile con periferiche BLE che accettano connessioni GATT. Cuffie audio e dispositivi Bluetooth classici possono non comparire.</small></section>
 </main>
 <script>
@@ -232,29 +229,11 @@ if(panel){
 }else{
  el('manage').textContent='‹ Home';
 }
-async function init(){
- if(ios&&!installed&&!(panel&&parent.navigator.standalone)){el('install').hidden=false;el('controls').hidden=true;return}
- if(!isSecureContext||!('serviceWorker' in navigator)||!('Notification' in window)){
- el('status').textContent='Notifiche non supportate qui. Su iPhone apri il sito HTTPS dalla Home con iOS 16.4 o successivo.';return}
- try{
- const worker=await navigator.serviceWorker.register('./king-app-sw.js',{scope:'./king-bluetooth.html'});
- const active=await Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(fail,12000))]);
- if(active.scope!==worker.scope||!active.showNotification)throw Error();
- reg=active;refresh()
- }catch{el('status').textContent='Avvio non riuscito. Controlla che king-app-sw.js sia pubblicato accanto a king-app.html e riapri la pagina.'}
+function init(){
+ el('status').textContent=panel?'Usa la stessa Home e la stessa sessione di KING Backup.':'Apri KING Backup per le notifiche. Cambiando pagina potresti interrompere il Bluetooth.';
+ el('allow').hidden=false;el('allow').textContent='Gestisci avvisi in KING';
+ el('allow').onclick=()=>panel?parent.kingAlertsOpen():location.assign('./?avvisi=1');
 }
-el('allow').onclick=async()=>{
- try{await (panel?parent.Notification:Notification).requestPermission();refresh();update()}
- catch{el('result').textContent='Richiesta non riuscita. Riapri KING Europe dalla Home.'}
-};
-el('test').onclick=async()=>{
- const b=el('test');b.disabled=true;
- try{
- await reg.showNotification('KING Europe',{body:'Notifica di prova · Il tuo dispositivo ha ricevuto questo avviso.',icon:'./king-app.png',tag:'king-test'});
- el('result').textContent='Prova richiesta alle '+new Date().toLocaleTimeString('it-IT')+'. Controlla il Centro Notifiche. Se manca il banner, verifica le impostazioni e Full immersion.'
- }catch{el('result').textContent='Prova non riuscita. Verifica le autorizzazioni e riapri dalla Home.';refresh()}
- finally{b.disabled=false}
-};
 document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>$(x.dataset.go).scrollIntoView());
 $('noti').onclick=()=>$( $('controls').hidden?'install':'controls').scrollIntoView();
 $('options').addEventListener('click',()=>{update()});

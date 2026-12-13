@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e7edf1">
+<link rel="manifest" href="./king-backup.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>KING EUROPE MANAGER</title>
 <style>
 :root{
@@ -809,7 +810,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <div class="wrap">
 <div class="brandline king-brandline-new">
 <a class="brand" href="?page=home" onclick="return kingGoHome(event)" aria-label="Torna alla Home"><span class="crown">♛</span><span>KING EUROPE MANAGER</span></a>
-<div class="king-header-tools"><button class="king-search-button" type="button" onclick="kingOpenSearch()" aria-label="Ricerca rapida nel gestionale">🔎 Cerca</button><button class="mini-edit" type="button" onclick="kingOpenSearch('links')" aria-label="Cerca link prodotti online" title="Cerca link">⭐</button><button type="button" class="king-search-button" id="ke7open" aria-haspopup="dialog" aria-controls="ke7dialog">⚙ Permessi</button></div>
+<div class="king-header-tools"><button class="king-search-button" type="button" onclick="kingOpenSearch()" aria-label="Ricerca rapida nel gestionale">🔎 Cerca</button><button class="mini-edit" type="button" onclick="kingOpenSearch('links')" aria-label="Cerca link prodotti online" title="Cerca link">⭐</button><button type="button" class="king-search-button" onclick="kingAlertsOpen()" aria-label="Avvisi prodotti">🔔 Avvisi</button><button type="button" class="king-search-button" id="ke7open" aria-haspopup="dialog" aria-controls="ke7dialog">⚙ Permessi</button></div>
 <div class="king-brand-switch" aria-label="Seleziona reparto"><a class="king-brand-choice is-active" href="?page=home" onclick="return kingGoHome(event)" aria-current="page" aria-label="Apri reparto OstroVit" title="OstroVit"><span class="king-brand-letter">O</span></a><a class="king-brand-choice " href="./index-bulk.html" aria-label="Apri reparto BULK" title="BULK"><span class="king-brand-letter">B</span></a></div>
 </div>
 <h1 id="screenTitle">La tua centrale operativa</h1>
@@ -921,7 +922,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <button type="button" class="btn small" onclick="keRefresh()">Aggiorna da GitHub</button>
 <small id="keHomeStatus" role="status"></small>
 <input hidden type="file" accept="image/*" id="keHomePhoto" onchange="kePhoto(this)">
-<script src="./king-ebay-profili-v4.js?v=64"></script>
+<script src="./king-ebay-profili-v4.js?v=10.1"></script>
 <div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
  <div class="king-ebay-details" id="kingEbayDetails" aria-live="polite" hidden></div>
  <small id="kingEbayUnassigned" style="display:block;margin-top:8px"></small>
@@ -1328,7 +1329,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 #om #omMatches button:disabled{background:#d9ebe5;color:#456c63}
 </style>
 <details id="omPicker"><summary>🔍 Cerca e metti in osservazione</summary>
-<small>Seleziona uno o più prodotti. Puoi cambiare ricerca senza perdere le spunte.</small>
+<button type="button" onclick="kingAlertsOpen()">🔔 Avvisi per i prodotti in osservazione</button><small>Seleziona uno o più prodotti. Puoi cambiare ricerca senza perdere le spunte.</small>
 <input id="omFind" type="search" placeholder="Nome o SKU nel catalogo" aria-label="Cerca nel catalogo completo" oninput="omSearch()">
 <div id="omMatches"></div><small id="omPicked" aria-live="polite"></small><button type="button" class="go" id="omBatch" hidden onclick="omCommit()">Aggiungi</button>
 <details><summary>Prodotto fuori catalogo</summary><div class="of"><input id="omNewName" maxlength="160" placeholder="Nome prodotto"><input id="omNewSku" maxlength="80" placeholder="SKU facoltativo"><button onclick="omNew()">Aggiungi alla lista</button></div></details>
@@ -1350,7 +1351,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 <div class="of"><button class="go" onclick="linkSave()">Salva link</button><button onclick="$('linkDialog').close()">Annulla</button><button id="linkRemove" onclick="linkSave(true)">Rimuovi AliExpress</button></div></dialog>
 <div class="og" id="omTabs"></div>
 <div class="of"><input id="omQ" placeholder="Nome o SKU" aria-label="Nome o SKU" oninput="omDraw()"><select id="omSort" aria-label="Ordina" onchange="omDraw()"><option value="sales">Più venduti</option><option value="stock">Meno scorte</option><option value="name">Nome A–Z</option></select></div>
-<div class="of"><button class="go" onclick="kmRun('now')">Controlla ora</button><button onclick="kbMonitorRefresh()">↻ Leggi risultati</button><button class="go" onclick="kbMonitorPublish()">Sincronizza link</button><button onclick="omAll()">＋ Segui tutto il catalogo con link</button></div>
+<div class="of"><button class="go" onclick="kmRun('now')">Controlla ora</button><button onclick="kingAlertsOpen()">🔔 Avvisi</button><button onclick="kbMonitorRefresh()">↻ Leggi risultati</button><button class="go" onclick="kbMonitorPublish()">Sincronizza link</button><button onclick="omAll()">＋ Segui tutto il catalogo con link</button></div>
 <small id="omMsg" role="status"></small><small id="omCount"></small>
 <div id="omRows"></div>
 <details><summary>Come leggere i dati</summary><small>Seguiti include anche i prodotti locali. Su GitHub mostra i prodotti inviati al monitor. Vendite eBay in pezzi negli ultimi 30 giorni e nei 30 precedenti, da ordini con data e quantità riconosciute. La proposta di riordino copre 30 giorni al ritmo recente, meno i pezzi in magazzino. Non considera ordini in arrivo o tempi di consegna. L’esaurimento del fornitore da solo non indica più domanda. Nessun acquisto automatico. I controlli oltre 48 ore sono da aggiornare.</small></details>
@@ -3623,7 +3624,7 @@ function kingEbayRecentOrderMarkup(order){
 }
 function keKey(){const c=JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}');return 'keHome3:'+[c.owner||'Bananaroot',c.repo||'king-sync-test',c.branch||'main'].join('/')}
 function keHome(n,g,active){
- const d=window.KingEbayProfiles?.memory()||{},a=d.accounts?.[n]||{},r=a.history?.at(-1)||{},s=[...(a.manual||[]),...(a.publicLog||[])].sort((a,b)=>b.at.localeCompare(a.at))[0]||a.start||{};
+ const d=window.KingEbayProfiles?.memory()||{},a=d.accounts?.[n]||{},r=a.history?.at(-1)||{},s=[...(a.manual||[]),...(a.publicLog||[])].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0]||a.start||{};
  const code={Giancarla:'fl6eCS',Serghei:'JA0YjS',Vania:'9Kg7kp',Monene:'VXY8Vl'}[n],pic=window.KingEbayProfiles?.picture(a,n);
  const link=n==='Monene'?'https://www.ebay.it/usr/tonykingintegratorialimentari':n==='Giancarla'&&a.user==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':a.user?'https://www.ebay.it/usr/'+encodeURIComponent(a.user):code?'https://ebay.io/m/'+code:'./centro-ordini-ebay.html#ke';
  const date=t=>t?new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—';
@@ -3643,7 +3644,7 @@ async function kePhoto(el){
 }
 async function keRefresh(){
  const status=$('keHomeStatus'),P=window.KingEbayProfiles;if(!P){status.textContent=' Manca il file king-ebay-profili-v4.js.';return}
- try{await P.read();kingEbaySummaryRender();status.textContent=' Dati letti da GitHub.'}catch(e){status.textContent=' '+e.message}
+ try{await P.read();kingEbaySummaryRender();status.textContent=' '+P.report(P.memory())}catch(e){status.textContent=' '+e.message}
 }
 window.addEventListener('pageshow',async()=>{const P=window.KingEbayProfiles;if(!P)return;await P.hydrate();kingEbaySummaryRender();if($('kingEbayPanel')?.offsetWidth)await keRefresh()});
 
@@ -5394,7 +5395,7 @@ async function kmSync(write,id){
  if(aliSnap===JSON.stringify(aliPending()))localStorage.removeItem('king_ali_changes');
  if(write!=='ali'&&snapshot===JSON.stringify(omPending()))localStorage.removeItem('king_om_picks');
  }
- kbMonitorLatest=d;kbMonitorSummary();omDraw();omSearch();
+ kbMonitorLatest=d;kbMonitorSummary();omDraw();omSearch();if(!write&&window.kingStockAlert)void window.kingStockAlert(omData(d),repo+"/"+c.branch);
  const n=d.items.reduce((z,x)=>z+x.urls.length,0);
  const msg=write==='ali'?'AliExpress · Modifica salvata su GitHub. Verifica manuale.':write==='picks'?'Lista salvata su GitHub · '+d.personal.length+' in osservazione. Il controllo richiede un link diretto.':write==='now'?'Richiesta inviata per tutti i link attivi. Tra qualche minuto premi Leggi risultati.':repo+'/king-sync-test · '+n+' link '+(changed?'inviati':'su GitHub')+(wf.status===404?' · Installa il controllo in questo repository.':!wf.ok?' · Workflow da verificare.':changed?' · Attendi il risultato e aggiorna.':' · Ultimo controllo '+(d.lastRun?new Date(d.lastRun).toLocaleString('it-IT'):'ancora da eseguire'));
  if(!write&&!document.querySelector('#kbList details[open]')&&!document.activeElement?.closest('#kbList'))kbRender();
@@ -5633,10 +5634,10 @@ void cloudBoot();
 (()=>{
  const dialog=document.getElementById('ke7dialog'),frame=document.getElementById('ke7frame'),button=document.getElementById('ke7open');
  button.addEventListener('click',()=>{
-  if(!frame.hasAttribute('src'))frame.src='./king-app.html?panel=7&v=9';
+  if(!frame.hasAttribute('src'))frame.src='./king-app.html?panel=7&v=10';
   dialog.showModal();
  });
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open)dialog.close()},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open&&!document.getElementById('kaBox')?.open)dialog.close()},true);
  dialog.addEventListener('close',()=>{frame.contentWindow.postMessage('king7:pause',location.origin);button.focus({preventScroll:true})});
  window.addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
@@ -5651,6 +5652,93 @@ void cloudBoot();
     button.setAttribute('aria-label',button.title)
   }
  });
+})();
+</script>
+<style>
+#kaBox{background:white;color:#163d55;border:0;border-radius:22px;width:min(92vw,450px);padding:20px;max-height:88dvh;overflow:auto;line-height:1.45}
+#kaBox::backdrop{background:#102e47aa}
+#kaBox h2{margin:0 0 15px;font-size:23px}
+#kaBox button{border:0;background:#09675e;color:white;border-radius:14px;padding:13px;font:inherit;font-weight:bold;width:100%;margin-bottom:10px}
+#kaBox button[hidden]{display:none}
+#kaBox #kaClose{background:#e2eef6;color:#12394f;margin:10px 0 0}
+#kaBox label{display:flex;align-items:center;gap:12px;background:#eef6fa;padding:14px;border-radius:14px;color:#143c52;font-size:16px}
+#kaBox input{width:24px;height:24px;accent-color:#09675e;flex:none}
+#kaBox p{font-size:15px;margin:12px 0}
+</style>
+<dialog id="kaBox" aria-labelledby="kaTitle">
+<h2 id="kaTitle">Avvisi di KING Backup</h2>
+<p id="kaState"></p>
+<button id="kaPermit" hidden>Consenti notifiche</button>
+<button id="kaTest" hidden>Invia notifica di prova</button>
+<label><input type="checkbox" id="kaStock">Prodotti in osservazione</label>
+<p>Usa «Metti in osservazione» nel monitor OstroVit e salva la lista su GitHub. Ricevi un avviso alla prima disponibilità rilevata e dopo un esaurimento confermato.</p>
+<p>Con SYNC attiva, KING legge i risultati quando torni sulla Home e ogni 15 minuti mentre è visibile. A gestionale chiuso gli avvisi sono sospesi.</p>
+<p id="kaLog" role="status"></p>
+<button id="kaClose">Chiudi</button>
+</dialog>
+<script>
+(()=>{
+ const by=id=>document.getElementById('ka'+id),setting='king10.stock',enabled=()=>localStorage.getItem(setting)==='1';
+ const ios=/iPhone|iPod|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const browser=ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+ const supported=()=>!browser&&isSecureContext&&'serviceWorker'in navigator&&!!window.Notification?.requestPermission;
+ const granted=()=>supported()&&Notification.permission==='granted';
+ const log=t=>by('Log').textContent=t;
+ function paint(){
+  by('State').textContent=browser?'Su iPhone apri KING Backup dalla Home in modalità app. Se vedi le barre del browser, esporta prima il backup e controlla SYNC. In Safari usa Condividi → Aggiungi alla schermata Home sul gestionale.':!supported()?'Notifiche non disponibili qui. Usa una web app compatibile su HTTPS.':granted()?'Permesso concesso su questo dispositivo.':Notification.permission==='denied'?'Avvisi bloccati. Verifica Impostazioni → Notifiche → KING.':'Scegli Consenti per ricevere gli avvisi da questa installazione.';
+  by('Permit').hidden=!supported()||Notification.permission!=='default';
+  by('Test').hidden=!granted();by('Stock').checked=enabled();by('Stock').disabled=!granted()&&!enabled()
+ }
+ window.kingAlertsOpen=()=>{paint();if(!by('Box').open)by('Box').showModal()};
+ by('Close').onclick=()=>by('Box').close();
+ by('Permit').onclick=async()=>{try{await Notification.requestPermission()}catch{log('Richiesta non riuscita. Riapri KING dalla Home.')}paint()};
+ async function send(body,tag){
+  const reg=await navigator.serviceWorker.register('./king-app-sw.js',{scope:'./king-alerts/'});
+  if(!reg.active||reg.active.state!=='activated')await new Promise((ok,fail)=>{
+   const w=reg.installing||reg.waiting||reg.active;
+   const timer=setTimeout(fail,10000);
+   function check(){if(w?.state==='activated'){clearTimeout(timer);ok()}}
+   w?.addEventListener('statechange',check);check()
+  });
+  if(tag==='king-stock'&&!enabled())return false;
+  await reg.showNotification('KING EURO BACKUP',{body,tag});return true
+ }
+ by('Test').onclick=async()=>{try{await send('Notifica di prova da KING Backup.','king-test');log('Prova richiesta. Controlla il Centro Notifiche.')}catch{log('Invio non riuscito. Verifica il permesso e il file king-app-sw.js.')}};
+ let last=0;
+ function check(){
+  if(!enabled()||!granted()||document.hidden)return;
+  if(!sessionStorage.getItem('KING_SYNC_TOKEN'))return log('Apri SYNC e autorizza questo dispositivo.');
+  if(Date.now()-last<30000)return;last=Date.now();void kbMonitorRefresh()
+ }
+ by('Stock').onchange=e=>{localStorage.setItem(setting,e.target.checked?'1':'0');last=0;log(enabled()?'Avvisi attivi per i prodotti in osservazione.':'Avvisi prodotti disattivati.');check()};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();check()}});
+ setInterval(check,900000);
+ let queue=Promise.resolve();
+ window.kingStockAlert=(rows,repo)=>{
+  const process=async()=>{
+   if(!enabled()||!granted()||document.hidden)return;
+   const key=setting+'.'+repo,state=JSON.parse(localStorage.getItem(key)||'{}'),pending=[];
+   for(const x of rows){
+    if(!x.pick||!x.follow||x.off||!x.fresh||x.remote?.enabled===false||!x.remote?.urls?.length)continue;
+    const m=x.m,t=Date.parse(m.checkedAt),urls=x.remote.urls;
+    if(!Number.isFinite(t)||t>Date.now()||Date.now()-t>=172800000||!urls.every(u=>kbMonitorAllowed(u)&&x.urls.includes(u)&&m.links?.[u])||Object.keys(m.links).length!==urls.length)continue;
+    const id=JSON.stringify([x.key,...urls.slice().sort()]),prev=state[id];
+    if(prev&&prev.t>=t)continue;
+    const statuses=urls.map(u=>m.links[u].status);
+    if(m.status==='unavailable'&&statuses.every(v=>v==null||v==='unavailable'))state[id]={t,on:false};
+    if(m.status==='available'&&(statuses.every(v=>v==null)||statuses.includes('available'))){
+     if(!prev?.on)pending.push({id,t,name:x.name});else state[id]={t,on:true}
+    }
+   }
+   localStorage.setItem(key,JSON.stringify(state));
+   if(pending.length&&await send('Disponibilità OstroVit · '+pending.map(p=>p.name).join(', '),'king-stock')){
+    for(const p of pending)state[p.id]={t:p.t,on:true};
+    localStorage.setItem(key,JSON.stringify(state));log('Ultimo avviso · '+pending.map(p=>p.name).join(', '))
+   }
+  };
+  queue=queue.then(()=>navigator.locks?navigator.locks.request(setting,process):process()).catch(()=>log('Avviso non riuscito. Riprova con Leggi risultati.'));return queue
+ };
+ if(new URLSearchParams(location.search).get('avvisi')==='1')window.kingAlertsOpen()
 })();
 </script>
 </body>
