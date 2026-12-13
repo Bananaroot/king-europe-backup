@@ -98,6 +98,7 @@ header.king-header button{width:auto}
 <section class="card"><h2>5 · Verifica e conferma</h2><div class="status" id="preview">Seleziona un prodotto per iniziare.</div><div class="status good hidden" id="saleSuccess" role="status" style="margin-top:8px"></div><button class="primary" disabled id="confirm" onclick="confirmSale()" style="width:100%;margin-top:12px" type="button">✓ Registra vendita</button><p class="hint">Non registrare di nuovo ordini già scalati manualmente. Per una vendita esistente, verifica prima il numero ordine nello storico.</p></section>
 <section class="card" id="historySection"><h2>📋 Ordini registrati</h2><p class="sub">Storico letto dall'archivio condiviso: nessuna nuova registrazione e nessun ulteriore scarico delle scorte.</p><div class="row"><div><label for="historySearch">Cerca ordine, prodotto o negozio</label><input id="historySearch" type="search" autocomplete="off" oninput="renderHistory()" placeholder="Cerca nello storico"></div><div><label for="historyLimit">Mostra</label><select id="historyLimit" onchange="renderHistory()"><option value="20">Ultimi 20</option><option value="50">Ultimi 50</option><option value="100">Ultimi 100</option><option value="all">Tutti</option></select></div></div><p id="historyCount" class="count"></p><div class="history" id="history"><div class="status">Caricamento storico…</div></div><div class="actions" style="margin-top:10px"><button type="button" onclick="loadData()">↻ Aggiorna storico</button></div></section>
 <p class="footer">KING EUROPE MANAGER · Archivio locale KING EURO BACKUP</p></main>
+<script src="./KING_sync_foto_catalogo.js?v=20261031-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 'use strict';
@@ -126,7 +127,41 @@ function matches(x,q){return kingFuzzyMatch(String(x.name||"")+" "+sku(x),q);}
 function linkedProduct(s){const code=sku(s);const candidates=data.products.filter(p=>code?sku(p)===code:alias(p.name)===alias(s.name));return candidates.length===1?candidates[0]:null;}
 function linkedStock(p){const code=sku(p);const candidates=data.stock.filter(s=>code?sku(s)===code:alias(s.name)===alias(p.name));return candidates.length===1?candidates[0]:null;}
 function allRows(){return data.products.map(p=>({p,s:linkedStock(p)}));}
-function imageFor(p,s){const src=p?.imageUrl||s?.imageUrl||'';return (/^https:\/\//i.test(src)||/^data:image\/(webp|jpeg|png);base64,/i.test(src))?src:'';}
+// KING: recupero visuale delle foto. Nessuna scrittura di ordini, scorte o SYNC.
+let kingSavedPhotos={products:[],stock:[]};
+function kingValidPhoto(src){return typeof src==='string'&&(/^https:\/\//i.test(src)||/^data:image\/(webp|jpeg|png);base64,/i.test(src))?src:'';}
+function kingStoredPhoto(x,field){
+ if(!x)return '';
+ const rows=kingSavedPhotos[field]||[];
+ const same=rows.filter(v=>x.id!=null&&v.id!=null&&String(x.id)===String(v.id));
+ if(same.length===1)return kingValidPhoto(same[0].imageUrl);
+ const code=sku(x);if(!code)return '';
+ const matches=rows.filter(v=>sku(v)===code);
+ return matches.length===1?kingValidPhoto(matches[0].imageUrl):'';
+}
+function imageFor(p,s){
+ return kingValidPhoto(p?.imageUrl)||kingValidPhoto(s?.imageUrl)||
+  kingStoredPhoto(p,'products')||kingStoredPhoto(s,'stock')||
+  kingValidPhoto(window.KING_SYNC_PHOTO_FOR?.(p))||kingValidPhoto(window.KING_SYNC_PHOTO_FOR?.(s))||'';
+}
+function kingReadSavedPhotos(){return new Promise(resolve=>{
+ if(!window.indexedDB){resolve(null);return;}
+ let request;
+ try{request=indexedDB.open('king_sync_full_store_v2');}catch(e){resolve(null);return;}
+ request.onupgradeneeded=()=>{request.transaction.abort();};
+ request.onerror=()=>resolve(null);request.onblocked=()=>resolve(null);
+ request.onsuccess=()=>{const db=request.result;try{
+  const tx=db.transaction('data','readonly'), q=tx.objectStore('data').get('full');
+  q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>resolve(null);
+  tx.oncomplete=()=>db.close();tx.onabort=()=>{db.close();resolve(null);};
+ }catch(e){db.close();resolve(null);}};
+});}
+async function kingRefreshSavedPhotos(){
+ const full=await kingReadSavedPhotos();
+ if(!full)return;
+ kingSavedPhotos={products:Array.isArray(full.products)?full.products:[],stock:Array.isArray(full.stock)?full.stock:[]};
+ if(ready&&!busy){renderProducts();renderHistory();preview();}
+}
 function renderProducts(){const q=$('search').value.trim(),format=$('format').value;const rows=allRows().filter(({p})=>matches(p,q)&&(!format||new RegExp('(^|\\D)'+format+'(\\D|$)').test(p.name||''))).slice(0,75);const root=$('results');root.replaceChildren();if(!ready){root.textContent='Caricamento archivio locale al catalogo.';return;}if(!rows.length){root.textContent='Nessun prodotto trovato. Prova nome o SKU.';return;}
 for(const {p,s} of rows){const box=document.createElement('div');box.className='product'+(String(p.id)===String(selectedId)?' selected':'');const photo=imageFor(p,s);const thumb=document.createElement(photo?'img':'div');thumb.className='thumb'+(photo?'':' placeholder');if(photo){thumb.src=photo;thumb.alt='Foto prodotto';thumb.loading='lazy';thumb.onerror=()=>{thumb.replaceWith(document.createTextNode('📦'));};}else thumb.textContent='📦';box.append(thumb);const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=p.name||'Senza nome';const meta=document.createElement('small');meta.textContent='SKU '+(sku(p)||'—')+' · '+(s?qty(s)+' pezzi in magazzino':'Magazzino non collegato');const actions=document.createElement('div');actions.className='actions';const select=document.createElement('button');select.textContent=String(p.id)===String(selectedId)?'✓ Selezionato':'Seleziona';select.onclick=()=>{selectedId=String(p.id);quantity=1;renderProducts();preview();$('picked').scrollIntoView({behavior:'smooth',block:'center'});};const edit=document.createElement('a');edit.href='index.html#prodotti';edit.className='button';edit.textContent='✏️ Foto / modifica';edit.title='Apri Prodotti nel gestionale e cerca lo stesso SKU';actions.append(select,edit);info.append(title,meta,actions);
 if(s){const stockTools=document.createElement('div');stockTools.className='inline-stock';const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Togli una confezione dal magazzino per '+p.name);minus.disabled=busy||qty(s)<1;minus.onclick=()=>{selectedId=String(p.id);adjustStock(-1);};const number=document.createElement('output');number.textContent=qty(s);number.setAttribute('aria-label','Quantità disponibile');const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Aggiungi una confezione al magazzino per '+p.name);plus.disabled=busy;plus.onclick=()=>{selectedId=String(p.id);adjustStock(1);};stockTools.append(minus,number,plus);info.append(stockTools);}
@@ -445,6 +480,7 @@ async function loadData(){
   $('connection').className='status good';
  }catch(e){data={stock:[],products:[],orders:[]};$('connection').textContent='⚠ '+e.message;$('connection').className='status bad';}
  renderProducts();preview();renderHistory();
+ void kingRefreshSavedPhotos();
 }
 async function adjustStock(delta){
  if(busy||!ready||!selectedId||![1,-1].includes(delta))return;
