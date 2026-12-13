@@ -45,6 +45,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 .king-shell-header a:focus-visible,.king-page-backbar a:focus-visible,.king-sync-line a:focus-visible{outline:3px solid #4d9ac8;outline-offset:3px}
 @media (max-width:410px){.king-shell-header{padding:18px 10px 22px}.king-shell-header .king-logo-link{font-size:14px}.king-sync-line{gap:7px}}
 </style>
+<script src="./KING_sync_foto_catalogo.js?v=20261031-1"></script>
 </head>
 <body>
 <header class="king-shell-header" aria-label="Intestazione KING EUROPE">
@@ -371,7 +372,9 @@ function linesFor(o){const entries=Array.isArray(o.items)&&o.items.length?o.item
  const p=(pid!=null?byProductId.get(String(pid)):null)||(psku?byProductSku.get(psku):null)||byProductName.get(nameNorm(pname))||null;
  const stockRecord=st||(psku?byStockSku.get(psku):null)||byStockName.get(nameNorm(pname))||null;
  const title=p?.name||stockRecord?.name||pname;
- const photo=safeImage(p?.imageUrl)||safeImage(stockRecord?.imageUrl);
+ const photo=safeImage(p?.imageUrl)||safeImage(stockRecord?.imageUrl)||
+  safeImage(window.KING_SYNC_PHOTO_FOR?.(p))||safeImage(window.KING_SYNC_PHOTO_FOR?.(stockRecord))||
+  safeImage(window.KING_SYNC_PHOTO_FOR?.({catalogSku:psku,name:title}));
  const href=p?'./index.html?page=prodotti&find='+encodeURIComponent(p.name):stockRecord?'./index.html?page=magazzino&find='+encodeURIComponent(stockRecord.name):'';
  return {name:title,pieces,photo,href,sku:psku};
 });}
