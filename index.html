@@ -5331,6 +5331,7 @@ function kbMonitorBadge(x){
 
 let kmQueue=Promise.resolve();
 function kmShow(msg,id){
+ if($('kaResults')&&String(msg).includes('⚠'))$('kaResults').textContent=msg;
  for(const k of ['kbMonitorInfo','kmState','omMsg'])if($(k))$(k).textContent=msg;
  if(id&&$('kbSaveMessage-'+id))$('kbSaveMessage-'+id).textContent='Salvato nel gestionale · '+msg;
 }
@@ -5373,7 +5374,7 @@ async function kmSync(write,id){
  if(write==='picks'||write==='now'){
  const wanted=new Set(Object.entries(omPending()).filter(([k,v])=>v).map(([k])=>k));
  const keep=new Map(old.items.map(x=>[x.key,x]));
- for(const item of d.items)if(wanted.has(item.key)&&!keep.has(item.key))keep.set(item.key,item);
+ for(const item of d.items)if(wanted.has(item.key))keep.set(item.key,item);
  d.items=[...keep.values()];d.results=old.results||{};
  }
  const picksChanged=JSON.stringify(d.personal)!==JSON.stringify(old.personal||[]);
@@ -5396,7 +5397,7 @@ async function kmSync(write,id){
  if(aliSnap===JSON.stringify(aliPending()))localStorage.removeItem('king_ali_changes');
  if(write!=='ali'&&snapshot===JSON.stringify(omPending()))localStorage.removeItem('king_om_picks');
  }
- kbMonitorLatest=d;kbMonitorSummary();omDraw();omSearch();if(!write&&window.kingStockAlert)void window.kingStockAlert(omData(d),repo+"/"+c.branch);
+ kbMonitorLatest=d;kbMonitorSummary();omDraw();omSearch();if(!write&&window.kingStockAlert)await window.kingStockAlert(omData(d),repo+"/"+c.branch);
  const n=d.items.reduce((z,x)=>z+x.urls.length,0);
  const msg=write==='ali'?'AliExpress · Modifica salvata su GitHub. Verifica manuale.':write==='picks'?'Lista salvata su GitHub · '+d.personal.length+' in osservazione. Il controllo richiede un link diretto.':write==='now'?'Richiesta inviata per tutti i link attivi. Tra qualche minuto premi Leggi risultati.':repo+'/king-sync-test · '+n+' link '+(changed?'inviati':'su GitHub')+(wf.status===404?' · Installa il controllo in questo repository.':!wf.ok?' · Workflow da verificare.':changed?' · Attendi il risultato e aggiorna.':' · Ultimo controllo '+(d.lastRun?new Date(d.lastRun).toLocaleString('it-IT'):'ancora da eseguire'));
  if(!write&&!document.querySelector('#kbList details[open]')&&!document.activeElement?.closest('#kbList'))kbRender();
@@ -5412,7 +5413,7 @@ function kbMonitorDownload(){
  const data=kbMonitorDoc(kbMonitorLatest);
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),link=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=link;a.download=KB_MONITOR_FILE;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(link),1500);
- const box=$('kbMonitorInfo');if(box)box.textContent='Elenco esportato. Se il token GitHub non autorizza la pubblicazione, carica questo JSON nella radice di king-europe-backup.';
+ const box=$('kbMonitorInfo');if(box)box.textContent='Elenco esportato. Conserva il JSON in privato. Verifica SYNC per aggiornare la lista.';
 }
 function kbRender(){
  const root=$('kbList');if(!root)return;
@@ -5666,21 +5667,25 @@ void cloudBoot();
 #kaBox input{width:24px;height:24px;accent-color:#09675e;flex:none}
 #kaBox p{font-size:15px;margin:12px 0}
 </style>
+<aside hidden id="kaBanner" style="position:fixed;top:max(12px,env(safe-area-inset-top));left:5%;width:90%;max-height:38vh;overflow:auto;background:#0b5052;color:white;z-index:2147483647;padding:15px;box-sizing:border-box;border-radius:16px;box-shadow:0 6px 26px #0003"><button type="button" id="kaHide" style="float:right;padding:10px">Chiudi</button><strong>KING · OstroVit</strong><div id="kaText" role="status"></div></aside>
 <dialog id="kaBox" aria-labelledby="kaTitle">
 <h2 id="kaTitle">Avvisi di KING Backup</h2>
+<label style="cursor:pointer"><input type="checkbox" id="kaStock">Prodotti in osservazione</label>
+<p id="kaInfo"></p><p id="kaLog" role="status" style="color:#095d57;font-weight:600;background:#e6f6f1;border-radius:12px"></p>
+<button type="button" id="kaPreview">Prova avviso in pagina</button>
+<button type="button" id="kaRead">Leggi risultati salvati</button>
+<p id="kaResults" role="status"></p>
 <p id="kaState"></p>
-<button id="kaPermit" hidden>Consenti notifiche</button>
+<button id="kaPermit" hidden>Consenti notifiche iPhone</button>
 <button id="kaTest" hidden>Invia notifica di prova</button>
-<label><input type="checkbox" id="kaStock">Prodotti in osservazione · avvisi locali</label>
-<p>Usa «Metti in osservazione» nel monitor OstroVit e salva la lista su GitHub. Ricevi un avviso alla prima disponibilità rilevata e dopo un esaurimento confermato.</p>
-<p>Con SYNC attiva, KING legge i risultati quando torni sulla Home e ogni 15 minuti mentre è visibile. Per gli avvisi a KING chiuso configura l’invio remoto.</p>
+<details><summary>Come funziona la lista</summary><p>Usa Metti in osservazione nel monitor OstroVit e salva su GitHub. Con SYNC collegata, KING legge i risultati ogni 15 minuti mentre è visibile e al rientro. Il monitor deve confermare la disponibilità due volte. Un esito incerto non genera avvisi.</p></details>
 <details id="kaRemote"><summary>Avvisi a KING chiuso · GitHub</summary>
 <p>Per iPhone con KING installato. Il servizio privato controlla i risultati salvati per i prodotti in osservazione e i nuovi conteggi dei venduti eBay. Richiede il file king-push.yml e il secret KING_PUSH.</p>
 <button id="kaSetup">Prepara collegamento</button><button id="kaSubscribe" hidden>Collega questo iPhone</button>
 <button id="kaCopy" hidden>Copia configurazione riservata</button>
 <p id="kaPushInfo" role="status"></p><button id="kaConfirm" hidden>Ho ricevuto la prova da GitHub</button>
 <button id="kaOff" hidden>Scollega invio remoto</button></details>
-<p id="kaLog" role="status"></p>
+
 <button id="kaClose">Chiudi</button>
 </dialog>
 <script>
@@ -5691,10 +5696,20 @@ void cloudBoot();
  const supported=()=>!browser&&isSecureContext&&'serviceWorker'in navigator&&!!window.Notification?.requestPermission;
  const granted=()=>supported()&&Notification.permission==='granted';
  const log=t=>by('Log').textContent=t;
+ function banner(text){
+  log(text);
+  if(by('Box').open){by('Log').scrollIntoView({block:'nearest'});return}
+  by('Text').textContent=text;by('Banner').hidden=false
+ }
+ by('Hide').onclick=()=>by('Banner').hidden=true;
+ by('Preview').onclick=()=>{banner('Prova riuscita · esempio di avviso in pagina. Nessun prodotto verificato.')};
+ by('Read').onclick=()=>{last=0;check(true)};
  function paint(){
-  by('State').textContent=browser?'Su iPhone apri KING Backup dalla Home in modalità app. Se vedi le barre del browser, esporta prima il backup e controlla SYNC. In Safari usa Condividi → Aggiungi alla schermata Home sul gestionale.':!supported()?'Notifiche non disponibili qui. Usa una web app compatibile su HTTPS.':granted()?'Permesso concesso su questo dispositivo.':Notification.permission==='denied'?'Avvisi bloccati. Verifica Impostazioni → Notifiche → KING.':'Scegli Consenti per ricevere gli avvisi da questa installazione.';
+  by('State').textContent=browser?'Sei nel browser. Qui gli avvisi appaiono in pagina. Per i banner iPhone usa la K dalla Home in modalità app.':!supported()?'Qui puoi ricevere gli avvisi in pagina.':granted()?'Banner di sistema autorizzati.':Notification.permission==='denied'?'Banner bloccati. Controlla Impostazioni → Notifiche → KING. Gli avvisi in pagina restano disponibili.':'Puoi autorizzare anche i banner di sistema.';
   by('Permit').hidden=!supported()||Notification.permission!=='default';
-  by('Test').hidden=!granted();by('Stock').checked=enabled();by('Stock').disabled=remote()||(!granted()&&!enabled())
+  by('Test').hidden=!granted();by('Stock').checked=enabled();by('Stock').disabled=false;
+  by('Remote').hidden=!supported()&&!remote();
+  by('Info').textContent=(enabled()?'Attivi qui · '+(granted()&&!remote()?'banner di sistema con KING aperto.':'avvisi in pagina con KING aperto.'):'Avvisi locali disattivati.')+(remote()?' La spunta non modifica gli invii da GitHub.':'')
  }
  window.kingAlertsOpen=()=>{paint();if(!by('Box').open)by('Box').showModal()};
  by('Close').onclick=()=>by('Box').close();
@@ -5777,18 +5792,25 @@ void cloudBoot();
  }
  by('Test').onclick=async()=>{try{await send('Notifica di prova da KING Backup.','king-test');log('Prova richiesta. Controlla il Centro Notifiche.')}catch{log('Invio non riuscito. Verifica il permesso e il file king-app-sw.js.')}};
  let last=0;
- function check(){
-  if(!enabled()||!granted()||document.hidden)return;
-  if(!sessionStorage.getItem('KING_SYNC_TOKEN'))return log('Apri SYNC e autorizza questo dispositivo.');
-  if(Date.now()-last<30000)return;last=Date.now();void kbMonitorRefresh()
+ function check(force=false){
+  if((!enabled()&&force!==true)||document.hidden)return;
+  if(!sessionStorage.getItem('KING_SYNC_TOKEN')){by('Results').textContent='Apri SYNC per leggere la lista. La preferenza resta salvata qui.';return}
+  if(Date.now()-last<30000)return;last=Date.now();by('Results').textContent='Lettura da GitHub…';void kbMonitorRefresh()
  }
- by('Stock').onchange=e=>{localStorage.setItem(setting,e.target.checked?'1':'0');last=0;log(enabled()?'Avvisi attivi per i prodotti in osservazione.':'Avvisi prodotti disattivati.');check()};
+ by('Stock').onchange=e=>{
+  try{localStorage.setItem(setting,e.target.checked?'1':'0')}
+  catch{e.target.checked=!e.target.checked;log('Salvataggio non riuscito. Verifica lo spazio del browser.');return}
+  last=0;paint();log(enabled()?'Preferenza salvata.':'Avvisi locali disattivati.');check()
+ };
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();check()}});
  setInterval(check,900000);
  let queue=Promise.resolve();
  window.kingStockAlert=(rows,repo)=>{
   const process=async()=>{
-   if(!enabled()||!granted()||document.hidden)return;
+   const watched=rows.filter(x=>x.pick&&!x.off);
+   const times=watched.map(x=>Date.parse(x.m?.checkedAt)).filter(Number.isFinite);
+   by('Results').textContent=watched.length+' in osservazione · '+watched.filter(x=>x.fresh).length+' con risultati recenti. '+(times.length?'Ultimo controllo registrato · '+new Date(Math.max(...times)).toLocaleString('it-IT'):'Nessun controllo registrato per la lista.');
+   if(!enabled()||document.hidden)return;
    const key=setting+'.'+repo,state=JSON.parse(localStorage.getItem(key)||'{}'),pending=[];
    for(const x of rows){
     if(!x.pick||!x.follow||x.off||!x.fresh||x.remote?.enabled===false||!x.remote?.urls?.length)continue;
@@ -5798,12 +5820,17 @@ void cloudBoot();
     if(prev&&prev.t>=t)continue;
     const statuses=urls.map(u=>m.links[u].status);
     if(m.status==='unavailable'&&statuses.every(v=>v==null||v==='unavailable'))state[id]={t,on:false};
-    if(m.status==='available'&&(statuses.every(v=>v==null)||statuses.includes('available'))){
+    if(m.status==='available'&&urls.some(u=>{const link=m.links[u];return link.status==='available'||(link.status==null&&link.signal==='in_stock'&&link.inStockStreak>=2)})){
      if(!prev?.on)pending.push({id,t,name:x.name});else state[id]={t,on:true}
     }
    }
    localStorage.setItem(key,JSON.stringify(state));
-   if(pending.length&&await send('Disponibilità OstroVit · '+pending.map(p=>p.name).join(', '),'king-stock')){
+   if(pending.length&&enabled()&&!document.hidden){
+    const text='Disponibilità OstroVit · '+pending.map(p=>p.name).join(', ');
+    let sent=false;
+    if(granted()&&!remote()){try{sent=await send(text,'king-stock')}catch{}}
+    if(!enabled())return;
+    if(!sent)banner(text);
     for(const p of pending)state[p.id]={t:p.t,on:true};
     localStorage.setItem(key,JSON.stringify(state));log('Ultimo avviso · '+pending.map(p=>p.name).join(', '))
    }
