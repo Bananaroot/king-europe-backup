@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "lastRun": "2026-12-12T17:43:38Z",
+  "lastRun": "2026-12-13T12:29:50Z",
   "results": {
     "serda6262": {
-      "attempt": "2026-12-12T17:43:38Z",
-      "status": "Lettura web non autorizzata · dati manuali conservati",
+      "attempt": "2026-12-13T12:29:49Z",
+      "status": "Lettura web non disponibile (HTTP 403) · dati conservati",
       "history": []
     },
     "kingintegratorialimentari": {
-      "attempt": "2026-12-12T17:43:38Z",
-      "status": "Lettura web non autorizzata · dati manuali conservati",
+      "attempt": "2026-12-13T12:29:50Z",
+      "status": "Controlli sospesi dopo risposta di blocco",
       "history": []
     },
     "va_453875": {
-      "attempt": "2026-12-12T17:43:38Z",
-      "status": "Lettura web non autorizzata · dati manuali conservati",
+      "attempt": "2026-12-13T12:29:50Z",
+      "status": "Controlli sospesi dopo risposta di blocco",
       "history": []
     },
     "tonykingintegratorialimentari": {
-      "attempt": "2026-12-12T17:43:38Z",
-      "status": "Lettura web non autorizzata · dati manuali conservati",
+      "attempt": "2026-12-13T12:29:50Z",
+      "status": "Controlli sospesi dopo risposta di blocco",
       "history": []
     }
   }
