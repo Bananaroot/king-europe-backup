@@ -922,7 +922,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <button type="button" class="btn small" onclick="keRefresh()">Aggiorna da GitHub</button>
 <small id="keHomeStatus" role="status"></small>
 <input hidden type="file" accept="image/*" id="keHomePhoto" onchange="kePhoto(this)">
-<script src="./king-ebay-profili-v4.js?v=11"></script>
+<script src="./king-ebay-profili-v4.js?v=12"></script>
 <div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
  <div class="king-ebay-details" id="kingEbayDetails" aria-live="polite" hidden></div>
  <small id="kingEbayUnassigned" style="display:block;margin-top:8px"></small>
@@ -3626,7 +3626,7 @@ function keKey(){const c=JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{
 function keHome(n,g,active){
  const d=window.KingEbayProfiles?.memory()||{},a=d.accounts?.[n]||{},r=a.history?.at(-1)||{},s=[...(a.manual||[]),...(a.publicLog||[])].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0]||a.start||{};
  const code={Giancarla:'fl6eCS',Serghei:'JA0YjS',Vania:'9Kg7kp',Monene:'VXY8Vl'}[n],pic=window.KingEbayProfiles?.picture(a,n);
- const link=n==='Monene'?'https://www.ebay.it/usr/tonykingintegratorialimentari':n==='Giancarla'&&a.user==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':a.user?'https://www.ebay.it/usr/'+encodeURIComponent(a.user):code?'https://ebay.io/m/'+code:'./centro-ordini-ebay.html#ke';
+ const link=n==='Giancarla'&&a.user==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':a.user?'https://www.ebay.it/usr/'+encodeURIComponent(a.user):code?'https://ebay.io/m/'+code:'./centro-ordini-ebay.html#ke';
  const date=t=>t?new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—';
  const pct=s.percent,score=s.score;
  return `<article class="kep"><div class="bar"><a class="face" aria-label="Profilo ${n==='Monene'?'Tony King':n}" href="${esc(link)}" target="_blank" rel="noopener">${pic&&pic.startsWith('data:image/')?'<img alt="" src="'+esc(pic)+'">':n==='Monene'?'T':n[0]}</a><div class="info"><strong>eBay · ${n==='Monene'?'Tony King':n}</strong>${esc(a.user||'Profilo da sincronizzare')}</div><button type="button" onclick="$('keHomePhoto').dataset.name='${n}';$('keHomePhoto').click()">${pic?'Cambia':'+ Foto'}</button></div>
@@ -5671,9 +5671,15 @@ void cloudBoot();
 <p id="kaState"></p>
 <button id="kaPermit" hidden>Consenti notifiche</button>
 <button id="kaTest" hidden>Invia notifica di prova</button>
-<label><input type="checkbox" id="kaStock">Prodotti in osservazione</label>
+<label><input type="checkbox" id="kaStock">Prodotti in osservazione · avvisi locali</label>
 <p>Usa «Metti in osservazione» nel monitor OstroVit e salva la lista su GitHub. Ricevi un avviso alla prima disponibilità rilevata e dopo un esaurimento confermato.</p>
-<p>Con SYNC attiva, KING legge i risultati quando torni sulla Home e ogni 15 minuti mentre è visibile. A gestionale chiuso gli avvisi sono sospesi.</p>
+<p>Con SYNC attiva, KING legge i risultati quando torni sulla Home e ogni 15 minuti mentre è visibile. Per gli avvisi a KING chiuso configura l’invio remoto.</p>
+<details id="kaRemote"><summary>Avvisi a KING chiuso · GitHub</summary>
+<p>Per iPhone con KING installato. Il servizio privato controlla i risultati salvati per i prodotti in osservazione e i nuovi conteggi dei venduti eBay. Richiede il file king-push.yml e il secret KING_PUSH.</p>
+<button id="kaSetup">Prepara collegamento</button><button id="kaSubscribe" hidden>Collega questo iPhone</button>
+<button id="kaCopy" hidden>Copia configurazione riservata</button>
+<p id="kaPushInfo" role="status"></p><button id="kaConfirm" hidden>Ho ricevuto la prova da GitHub</button>
+<button id="kaOff" hidden>Scollega invio remoto</button></details>
 <p id="kaLog" role="status"></p>
 <button id="kaClose">Chiudi</button>
 </dialog>
@@ -5688,12 +5694,12 @@ void cloudBoot();
  function paint(){
   by('State').textContent=browser?'Su iPhone apri KING Backup dalla Home in modalità app. Se vedi le barre del browser, esporta prima il backup e controlla SYNC. In Safari usa Condividi → Aggiungi alla schermata Home sul gestionale.':!supported()?'Notifiche non disponibili qui. Usa una web app compatibile su HTTPS.':granted()?'Permesso concesso su questo dispositivo.':Notification.permission==='denied'?'Avvisi bloccati. Verifica Impostazioni → Notifiche → KING.':'Scegli Consenti per ricevere gli avvisi da questa installazione.';
   by('Permit').hidden=!supported()||Notification.permission!=='default';
-  by('Test').hidden=!granted();by('Stock').checked=enabled();by('Stock').disabled=!granted()&&!enabled()
+  by('Test').hidden=!granted();by('Stock').checked=enabled();by('Stock').disabled=remote()||(!granted()&&!enabled())
  }
  window.kingAlertsOpen=()=>{paint();if(!by('Box').open)by('Box').showModal()};
  by('Close').onclick=()=>by('Box').close();
  by('Permit').onclick=async()=>{try{await Notification.requestPermission()}catch{log('Richiesta non riuscita. Riapri KING dalla Home.')}paint()};
- async function send(body,tag){
+ async function worker(){
   const reg=await navigator.serviceWorker.register('./king-app-sw.js',{scope:'./king-alerts/'});
   if(!reg.active||reg.active.state!=='activated')await new Promise((ok,fail)=>{
    const w=reg.installing||reg.waiting||reg.active;
@@ -5701,6 +5707,71 @@ void cloudBoot();
    function check(){if(w?.state==='activated'){clearTimeout(timer);ok()}}
    w?.addEventListener('statechange',check);check()
   });
+  return reg
+ }
+ const pushKey='king12.remote',remote=()=>localStorage.getItem(pushKey)==='yes';
+ let secret='',prepared=null;
+ const encode=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+ const note=t=>by('PushInfo').textContent=t;
+ function remoteUI(){
+  by('Off').hidden=!remote()&&!prepared&&!secret;
+  by('Setup').hidden=remote()||!!secret||!!prepared;
+  by('Subscribe').hidden=!prepared;
+  by('Copy').hidden=!secret;
+  by('Confirm').hidden=remote()||!localStorage.getItem('king12.copied');
+ }
+ by('Box').addEventListener('close',()=>{secret='';prepared=null;remoteUI()});
+ by('Remote').ontoggle=()=>{
+  if(!by('Remote').open)return;
+  remoteUI();
+  if(remote())note('Modalità remota selezionata. Verifica la consegna con la prova di GitHub.');
+ };
+ by('Setup').onclick=async()=>{
+  if(!granted())return note('Consenti prima le notifiche su questa Home.');
+  by('Setup').disabled=true;
+  try{
+   const reg=await worker();
+   if(!reg.pushManager)throw Error();
+   const existing=await reg.pushManager.getSubscription();
+   if(existing){
+    by('Off').hidden=false;note('Esiste già una registrazione. Se hai perso la configurazione, scollegala prima di ricominciare.');return
+   }
+   const key=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+   const pub=await crypto.subtle.exportKey('raw',key.publicKey);
+   const priv=(await crypto.subtle.exportKey('jwk',key.privateKey)).d;
+   prepared={reg,pub,priv};remoteUI();note('Ora collega questo iPhone. Tieni aperto il pannello fino alla copia.')
+  }catch{note('Preparazione non riuscita. Verifica HTTPS e il file king-app-sw.js.')}
+  finally{by('Setup').disabled=false}
+ };
+ by('Subscribe').onclick=async()=>{
+  by('Subscribe').disabled=true;
+  try{
+   const {reg,pub,priv}=prepared;
+   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:new Uint8Array(pub)});
+   secret=JSON.stringify({publicKey:encode(pub),privateKey:priv,subscription:sub.toJSON()});
+   prepared=null;remoteUI();note('Copia la configurazione e incollala solo nel secret KING_PUSH del repository privato. Se chiudi questo pannello la copia in memoria viene cancellata.')
+  }catch{note('Iscrizione non riuscita. Controlla il permesso di KING e riprova.')}
+  finally{by('Subscribe').disabled=false}
+ };
+ by('Copy').onclick=async()=>{
+  if(!secret)return;
+  try{await navigator.clipboard.writeText(secret);localStorage.setItem('king12.copied','1');remoteUI();note('Copiata. Salvala nel secret KING_PUSH, poi esegui la prova remota. Non condividere il contenuto.')}
+  catch{note('Copia non riuscita. Consenti gli appunti e riprova.')}
+ };
+ by('Confirm').onclick=()=>{
+  if(!confirm('Hai ricevuto la prova inviata da GitHub? Gli avvisi locali sui prodotti verranno disattivati per evitare doppioni.'))return;
+  localStorage.setItem(pushKey,'yes');localStorage.setItem(setting,'0');secret='';remoteUI();paint();note('Prova confermata da te. Gli avvisi sono gestiti da GitHub.')
+ };
+ by('Off').onclick=async()=>{
+  if(!confirm('Scollegare le notifiche remote di questo dispositivo?'))return;
+  try{
+   const sub=await (await worker()).pushManager.getSubscription();
+   if(sub&&!(await sub.unsubscribe()))throw Error();
+   localStorage.removeItem(pushKey);localStorage.removeItem('king12.copied');prepared=null;secret='';remoteUI();paint();note('Scollegato. Elimina il secret KING_PUSH o sostituiscilo se riconfiguri.')
+  }catch{note('Scollegamento non confermato. Controlla le impostazioni notifiche di iOS.')}
+ };
+ async function send(body,tag){
+  const reg=await worker();
   if(tag==='king-stock'&&!enabled())return false;
   await reg.showNotification('KING EURO BACKUP',{body,tag});return true
  }
