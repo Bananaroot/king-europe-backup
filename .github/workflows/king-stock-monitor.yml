@@ -1,4 +1,4 @@
-name: KING EUROPE - Monitor OstroVit · Prodotti in osservazione
+name: KING EUROPE - Monitor OstroVit · Salva e rileggi SYNC
 
 on:
   push:
@@ -24,6 +24,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
+          sparse-checkout: |
+            /king-sync-test/king-monitor-products.json
+          sparse-checkout-cone-mode: false
           ref: ${{ github.event.repository.default_branch }}
       - name: Verifica le schede OstroVit e registra il risultato
         shell: bash
@@ -277,7 +281,7 @@ jobs:
                   if not isinstance(source, dict) or source.get("schema") != 2 or not isinstance(source.get("items"),list):
                       raise ValueError("File monitor non valido")
               else:
-                  print('In attesa della lista SYNC')
+                  raise SystemExit('::error::Manca king-sync-test/king-monitor-products.json. Sincronizza il monitor dalla K.')
                   return
               updated, notify = monitor(source)
               FILE.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -288,25 +292,52 @@ jobs:
           if __name__ == "__main__":
               main()
           PY_MONITOR
-      - name: Pubblica risultato e registro (nessun dato cliente)
+      - name: Salva e rileggi il JSON privato
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          git config user.name 'king-stock-monitor[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          test -f king-sync-test/king-monitor-products.json || exit 0
-          git add king-sync-test/king-monitor-products.json
-          if ! git diff --cached --quiet; then
-            git commit -m 'KING monitor: controllo giornaliero'
-            for attempt in 1 2 3; do
-              git fetch origin "$GITHUB_REF_NAME"
-              if ! git diff --quiet HEAD^ FETCH_HEAD -- king-sync-test/king-monitor-products.json; then
-                echo "::warning::Lista modificata durante il controllo. Risultato scartato per proteggere le modifiche. Ripetere il controllo."
-                exit 0
-              fi
-              git rebase FETCH_HEAD
-              if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
-              sleep 2
-            done
-            echo "::error::Impossibile scrivere il risultato. Controlla permessi Actions e protezione del ramo."
-            exit 1
-          fi
+          python3 - <<'PUBLISH'
+          import os,json,base64,subprocess,time
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          from urllib.error import HTTPError
+          from urllib.parse import quote
+          file='king-sync-test/king-monitor-products.json'
+          branch=os.environ['GITHUB_REF_NAME']
+          api='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/contents/'+file
+          def stop(message):
+              raise SystemExit('::error::'+message)
+          def request(method='GET',data=None):
+              url=api if data else api+'?ref='+quote(branch,safe='')
+              headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json' if data else 'application/vnd.github.raw+json','Cache-Control':'no-cache','Content-Type':'application/json'}
+              req=Request(url,method=method,headers=headers,data=json.dumps(data).encode() if data else None)
+              try:
+                  with urlopen(req,timeout=30) as r:
+                      return r.read()
+              except HTTPError as e:
+                  msg={401:'Autenticazione Actions non valida.',403:'Controlla permessi di scrittura Contents e protezione del ramo.',404:'Repository, ramo o file SYNC non raggiungibile.',409:'Lista modificata nel frattempo. Rilancia il controllo sulla versione corrente.',422:'Modifica rifiutata. Verifica regole del ramo e formato del file.'}
+                  stop(method+' HTTP '+str(e.code)+' · '+msg.get(e.code,'Errore API GitHub.'))
+              except OSError:
+                  stop(method+' non completata. Verifica il file su GitHub prima di riprovare.')
+          def publish():
+              raw=Path(file).read_bytes()
+              doc=json.loads(raw)
+              run=doc['runs'][-1]
+              if not run['checked']:
+                  stop('Zero link controllati. Verifica gli URL diretti e sincronizza il monitor.')
+              sha=subprocess.check_output(['git','rev-parse','HEAD:'+file],text=True).strip()
+              body={'message':'KING OstroVit · aggiorna risultati','branch':branch,'sha':sha,'content':base64.b64encode(raw).decode()}
+              result=json.loads(request('PUT',body))
+              for delay in (0,2,5):
+                  time.sleep(delay)
+                  if request()==raw:
+                      break
+              else:
+                  stop('Scrittura accettata ma la rilettura del ramo non coincide. Controlla se la lista è cambiata.')
+              text='JSON verificato · '+doc['lastRun']+' · link controllati '+str(run['checked'])+' · conferme disponibili '+str(run['available'])+' · incerti '+str(run['unknown'])
+              print(text)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                  print('### '+text+'\n\n'+file+' · commit '+result['commit']['sha'][:10],file=f)
+          if __name__=='__main__':publish()
+          PUBLISH
