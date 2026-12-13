@@ -97,5 +97,34 @@ async function readPublic(){
  warning=feed?'':'Risultati pubblici irraggiungibili · ultimo archivio SYNC · ';
  return feed?transact(d=>mergePublic(d,feed)):transact();
 }
-window.KingEbayProfiles={report,names,key,requestCheck,workflowUrl,memory,hydrate,read:readPublic,transact,saveProfile,savePhoto,importSeed,norm,validateUser,validateValues,picture,makePhoto,getDraft,setDraft};
+const milestones={Serghei:[60,70],Monene:[20,30]};
+function goals(n){
+ try{const x=JSON.parse(localStorage.getItem(key()+':goals:'+n));if(Array.isArray(x)&&x.every(i=>Number.isSafeInteger(i)&&i>0&&i<=999999))return x}
+ catch{}
+ return milestones[n]||[]
+}
+function saveGoals(n,values){
+ if(!names.includes(n)||values.length>2||values.some(i=>!Number.isSafeInteger(i)||i<1||i>999999)||values.length===2&&values[1]<=values[0])throw Error('Indica traguardi interi crescenti, da 1 a 999999.');
+ localStorage.setItem(key()+':goals:'+n,JSON.stringify(values))
+}
+function trend(a,k){
+ const seen=new Set(),rows=[...(a.manual||[]),...(a.publicLog||[])].filter(x=>validAt(x.at)&&Number.isFinite(x[k])&&(!x.observed||x.observed.includes(k))).sort((x,y)=>Date.parse(y.at)-Date.parse(x.at)).filter(x=>{const t=Date.parse(x.at);if(seen.has(t))return false;seen.add(t);return true});
+ const newest=rows[0],previous=rows[1],first=rows.at(-1);
+ return {last:newest?.at,previous:previous?.at,first:first?.at,delta:previous?newest[k]-previous[k]:null,total:previous?newest[k]-first[k]:null}
+}
+function change(v){return v==null?'—':(v>0?'+':'')+v}
+function progress(n,a,v){
+ const list=goals(n),active=Number.isSafeInteger(v.listings)?v.listings:null;
+ const target=list.find(i=>i>active)||list.at(-1),s=trend(a,'sold'),l=trend(a,'listings');
+ const date=t=>new Date(t).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
+ function diff(x){return x.delta==null?'In attesa di confronto':change(x.delta)+' dal '+date(x.previous)+' al '+date(x.last)}
+ let info='<div style="font-size:12px;line-height:1.55;color:#31546b;text-align:left;width:100%;padding:5px 8px;box-sizing:border-box">Venduti · '+diff(s)+'<br>Attive · '+diff(l);
+ if(list.length){
+  info+='<div style="margin-top:7px;color:#0a665c;font-weight:750">Traguardi · '+list.join(' → ')+'</div>';
+  if(active==null)info+='Aggiorna le inserzioni';
+  else info+='<progress style="width:100%;height:10px;display:block;accent-color:#08756b;margin:5px 0" aria-label="Inserzioni attive" value="'+Math.min(active,target)+'" max="'+target+'"></progress>'+(active>=target?'Traguardo raggiunto':(target-active)+' da pubblicare per arrivare a '+target)
+ }
+ return info+'</div>'
+}
+window.KingEbayProfiles={trend,change,goals,saveGoals,progress,report,names,key,requestCheck,workflowUrl,memory,hydrate,read:readPublic,transact,saveProfile,savePhoto,importSeed,norm,validateUser,validateValues,picture,makePhoto,getDraft,setDraft};
 })();

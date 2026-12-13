@@ -1,0 +1,19 @@
+KING EURO BACKUP V11  |  Vendite e progresso
+
+Il pacchetto comprende la V10. Puoi usare direttamente la V11.
+1. Dalla K abituale usa Esporta JSON e conserva la tua sessione SYNC.
+2. Estrai lo ZIP. In https://github.com/Bananaroot/king-europe-backup carica i 7 file web nella cartella principale del ramo main. Escludi GUIDA.txt. Non caricare il tuo JSON né il token. Nessuna modifica in king-sync-test o nei workflow. Se hai modificato gli stessi file dopo la V10, confrontali prima di sostituirli.
+3. Dopo la pubblicazione riapri la K abituale. Controlla ordini e stato SYNC. In Centro vendite eBay premi Leggi risultati.
+
+Come leggere i numeri
+Venduti indica gli oggetti venduti complessivamente sul profilo. In vendita indica le inserzioni attive. Il rapporto tra i due non misura la conversione di un prodotto. Il trattino indica un dato mancante.
+Sotto ogni foto trovi la variazione tra gli ultimi due valori registrati per ciascun contatore. Tocca la foto e apri Variazione dalla prima rilevazione conservata per vedere il progresso complessivo. Una correzione manuale può cambiare le differenze. Un dato web riportato dalla lettura precedente non costituisce una nuova misura.
+Tocca Modifica traguardi su questo dispositivo per impostare due tappe per profilo. Serghei parte con obiettivi 60 e 70, Tony King con 20 e 30. Dopo la prima tappa appare la distanza dalla seconda. I traguardi sono locali.
+Se le inserzioni mostrate sono diverse dai valori comunicati il 13 dicembre (Tony 6 e Serghei 51), verifica il numero su eBay. Apri Aggiorna numeri e foto, inserisci il dato corretto e salva il profilo su GitHub. Puoi anche incollare il testo italiano con il nome utente in Compila dal testo eBay. Verifica tutti i campi prima di salvare.
+Il controllo pubblico non ha autorizzazione alla lettura eBay nel JSON esaminato. Un esito verde di GitHub può corrispondere a zero letture. Per questo la V11 non dichiara aggiornati i valori manuali. Nessun dato di vendita eBay viene aggiunto agli ordini o sottratto dalle scorte.
+Per capire quali articoli rendono in quantità, apri Prodotti venduti e ordini KING. Scegli l’account e il periodo della classifica. I periodi di 7 e 30 giorni comprendono oggi e escludono gli ordini senza data. Il periodo riguarda soltanto la classifica. Le quantità si sommano per SKU o, se assente, per nome normalizzato. Ogni ordine conta una sola volta per articolo. I conteggi dipendono dagli ordini registrati nel gestionale. Non indicano il margine economico.
+
+4. Avvisi prodotti
+In Prodotti seguiti → Cerca e metti in osservazione seleziona il prodotto, aggiungilo e verifica il link diretto OstroVit e il salvataggio su GitHub. Attiva Avvisi → Prodotti in osservazione. Premi Leggi risultati per una prova con dati recenti. L’avviso usa i risultati del monitor esistente per ostrovit.com. Non aggiunge altri negozi. Alla prima disponibilità valida (meno di 48 ore) potresti ricevere un riepilogo anche dei prodotti già disponibili. Un esito dubbio non riattiva l’avviso. Lo storico degli avvisi è locale al dispositivo e alla sessione web installata. Una nuova installazione o la cancellazione dei dati lo azzera.
+La Home visibile legge i risultati ogni 15 minuti e alla riapertura con SYNC attiva. La frequenza di ricerca del workflow non cambia. Per ricevere avvisi a KING chiuso servirà configurare separatamente il servizio push.
+

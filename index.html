@@ -913,7 +913,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 .kep .info{flex:1;overflow-wrap:anywhere;line-height:1.4}
 .kep .info strong{display:block;color:white;font-size:18px}
 .kep .bar button{font-size:13px;color:white;background:#ffffff20;border:1px solid #ffffff60;padding:8px;border-radius:10px}
-.kep .counts{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:15px 3px 8px;font-size:12px}
+.kep .counts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:center;padding:15px 3px 8px;font-size:12px}
 .kep .counts b{display:block;font-size:21px;color:#0b655e}
 .kep .foot{font-size:13px;padding:8px 13px 13px;line-height:1.55}
 .kep .news{display:block;padding:7px;background:#fff2da;color:#814800;border-radius:8px}
@@ -922,7 +922,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <button type="button" class="btn small" onclick="keRefresh()">Aggiorna da GitHub</button>
 <small id="keHomeStatus" role="status"></small>
 <input hidden type="file" accept="image/*" id="keHomePhoto" onchange="kePhoto(this)">
-<script src="./king-ebay-profili-v4.js?v=10.1"></script>
+<script src="./king-ebay-profili-v4.js?v=11"></script>
 <div class="king-ebay-cards" id="kingEbayCards" aria-label="Seleziona un account eBay"></div>
  <div class="king-ebay-details" id="kingEbayDetails" aria-live="polite" hidden></div>
  <small id="kingEbayUnassigned" style="display:block;margin-top:8px"></small>
@@ -3630,7 +3630,8 @@ function keHome(n,g,active){
  const date=t=>t?new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—';
  const pct=s.percent,score=s.score;
  return `<article class="kep"><div class="bar"><a class="face" aria-label="Profilo ${n==='Monene'?'Tony King':n}" href="${esc(link)}" target="_blank" rel="noopener">${pic&&pic.startsWith('data:image/')?'<img alt="" src="'+esc(pic)+'">':n==='Monene'?'T':n[0]}</a><div class="info"><strong>eBay · ${n==='Monene'?'Tony King':n}</strong>${esc(a.user||'Profilo da sincronizzare')}</div><button type="button" onclick="$('keHomePhoto').dataset.name='${n}';$('keHomePhoto').click()">${pic?'Cambia':'+ Foto'}</button></div>
- <div class="counts"><div><b>${esc(String(s.followers??'—'))}</b>Follower</div><div><b>${pct==null?'—':esc(String(pct))+'%'}</b>Feedback +</div><div><b>${esc(String(s.sold??'—'))}</b>Venduti</div><div><b>${esc(String(s.listings??'—'))}</b>In vendita</div></div>
+ <div class="counts"><div><b style="font-size:29px">${esc(String(s.sold??'—'))}</b>Oggetti venduti</div><div><b style="font-size:29px">${esc(String(s.listings??'—'))}</b>In vendita</div><div><b>${esc(String(s.followers??'—'))}</b>Follower</div><div><b>${pct==null?'—':esc(String(pct))+'%'}</b>Feedback positivi</div></div>
+ <div style="margin:3px 12px;background:#eef6fa;border-radius:12px">${window.KingEbayProfiles?.progress?.(n,a,s)||''}</div>
  <div class="foot">Punteggio ${esc(String(score??'—'))} · Positivi 365 gg ${esc(String(r.positive??'—'))}<br>Profilo ${date(s.at)} · ${s===a.publicLog?.at(-1)?'web':'manuale'}<br>Controllo web ${date(a.publicLog?.at(-1)?.at)}
  ${a.publicStatus?'<br>'+esc(a.publicStatus):''}${a.publicAlerts?.length?'<a class="news" href="./centro-ordini-ebay.html#ke">'+a.publicAlerts.length+' variazioni profilo · verifica</a>':''}${a.soldPending?'<a class="news" href="./centro-ordini-ebay.html#ke">+'+esc(String(a.soldPending))+' venduti sul profilo</a>':''}
  <button type="button" class="king-ebay-card" aria-expanded="${active}" aria-controls="kingEbayDetails" onclick="kingEbaySelect('${n}')">${g.orders} ordini registrati · ${g.units} pz ›</button></div></article>`
