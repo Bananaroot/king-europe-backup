@@ -3836,7 +3836,7 @@ const box=getBox(x.boxId);
 return `
 <div class="row">
 <div class="row-main">
-<strong>${esc(x.name)}</strong>
+<div class="king-stock-head">${kingStockThumb(x)}<strong>${esc(x.name)}</strong></div>
 <small>📦 ${esc(box?.name||"Senza scatola")}</small>
 <small>${esc(boxLocation(box))}</small>
 </div>
