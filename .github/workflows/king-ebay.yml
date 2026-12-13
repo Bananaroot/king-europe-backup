@@ -15,88 +15,112 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Installa browser per la lettura autorizzata
+        if: vars.EBAY_PUBLIC_AUTHORIZED == 'true'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
       - name: Controlla quattro profili pubblici
         env:
           PUBLIC_OK: ${{ vars.EBAY_PUBLIC_AUTHORIZED }}
         run: |
           python3 - <<'PY_MONITOR'
-          import json, os, re, time, urllib.request, urllib.error
+          import json, os, re, time
           from datetime import datetime, timezone
-          from html.parser import HTMLParser
           from pathlib import Path
+          from urllib.parse import urlsplit, unquote
           FILE=Path('king-ebay-public.json')
           ACCOUNTS={"serda6262":"usr","kingintegratorialimentari":"str","va_453875":"usr","tonykingintegratorialimentari":"usr"}
-          class Visible(HTMLParser):
-           def __init__(self): super().__init__(convert_charrefs=True); self.skip=0; self.parts=[]
-           def handle_starttag(self,tag,attrs):
-            if tag in ('script','style','template'): self.skip+=1
-           def handle_endtag(self,tag):
-            if tag in ('script','style','template') and self.skip: self.skip-=1
-           def handle_data(self,data):
-            if not self.skip: self.parts.append(data)
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-           def redirect_request(self,*args): return None
+          KEYS=('followers','sold','listings','percent','score')
+          BLOCK=r'verify (?:that )?you are human|verifica di essere umano|access denied|pardon our interruption|captcha|robot check|verifica di sicurezza'
+          class Blocked(Exception): pass
 
-          def parse_profile(raw,user):
-           p=Visible();p.feed(raw);text=' '.join(' '.join(p.parts).lower().split())
-           if any(x in text for x in ('verify you are human','verifica di essere umano','access denied','pardon our interruption','captcha')): raise ValueError('Pagina bloccata')
-           if user.lower() not in text: raise ValueError('Identità non verificata')
-           # Limit to profile header; avoid unrelated listing counters.
-           text=re.split(r'\b(?:tutti gli oggetti|all items|tutte le inserzioni)\b',text,maxsplit=1)[0]
-           number=r'(?<![\d.,])(\d{1,3}(?:[.\s]\d{3})+|\d+)(?![\d.,])'
-           def unique(pattern,percent=False):
-            values={float(x.replace(',','.')) if percent else int(re.sub(r'[.\s]','',x)) for x in re.findall(pattern,text)}
-            return next(iter(values)) if len(values)==1 else None
-           f=unique(r'(?:seguit[oa] da\s+'+number+r'\s+person[ae]\b)')
-           if f is None: f=unique(number+r'\s+followers?\b')
-           u=unique(number+r'\s+(?:oggett[oi] vendut[oi]|items? sold)\b')
-           listings=unique(number+r'\s+(?:oggett[oi] in vendita|inserzion[ei] attiv[ae]|active listings?|items? for sale)\b')
-           search_count=unique(r'(?:cerca tutti e\s+'+number+r'\s+gli oggetti\b)')
-           # A shop search count describes active offers, not completed sales.
-           if listings is None: listings=search_count
-           elif search_count is not None and listings!=search_count: listings=None
-           pct=unique(r'(?<![\d.,])(\d{1,3}(?:[.,]\d+)?)\s*%\s*(?:di\s+)?(?:feedback positivi|positive feedback)',True)
-           if pct is not None and not 0<=pct<=100: pct=None
-           score=unique(r'(?:feedback positivi|positive feedback)\s*\(\s*'+number+r'\s*\)')
-           # Explicit no-feedback labels only, not a missing element.
-           if re.search(r'\b(?:nessun feedback|no feedback yet)\b',text): score=0
-           values={k:v for k,v in dict(followers=f,sold=u,listings=listings,percent=pct,score=score).items() if v is not None}
-           if not any(k in values for k in ('followers','sold','listings')): raise ValueError('Contatori non verificabili')
-           return values
+          def parse_profile(raw,user,placeholders=()):
+              text=' '.join(raw.lower().split())
+              if re.search(BLOCK,text): raise Blocked('Pagina di verifica o accesso negato')
+              text=re.split(r'\b(?:tutti gli oggetti|all items|tutte le inserzioni)\b',text,maxsplit=1)[0]
+              identity=r'(?<![\w])'+r'\s*'.join(map(re.escape,user.lower()))+r'(?![\w])'
+              if not re.search(identity,text): raise ValueError('Nome profilo non riconosciuto nell’intestazione')
+              number=r'(?<![\d.,])(\d{1,3}(?:[.\s]\d{3})+|\d+)(?![\d.,])'
+              def matches(pattern,source=text,percent=False):
+                  return {float(x.replace(',','.')) if percent else int(re.sub(r'[.\s]','',x)) for x in re.findall(pattern,source)}
+              def one(values): return next(iter(values)) if len(values)==1 else None
+              f=one(matches(r'seguit[oa] da\s+'+number+r'\s+person[ae]\b')|matches(number+r'\s+followers?\b'))
+              u=one(matches(number+r'\s+(?:oggett[oi] vendut[oi]|items? sold)\b'))
+              listing=matches(number+r'\s+(?:oggett[oi] in vendita|inserzion[ei] attiv[ae]|active listings?|items? for sale)\b')
+              search=r'(?:cerca tutti e\s+'+number+r'\s+gli oggetti\b)'
+              listing|=matches(search)
+              for ph in placeholders:
+                  listing|=matches(search,' '.join(ph.lower().split()))
+                  listing|=matches(r'search all\s+'+number+r'\s+items\b',' '.join(ph.lower().split()))
+              listings=one(listing)
+              pct=one(matches(r'(?<![\d.,])(\d{1,3}(?:[.,]\d+)?)\s*%\s*(?:di\s+)?(?:feedback positivi|positive feedback)',percent=True))
+              if pct is not None and not 0<=pct<=100: pct=None
+              score=one(matches(r'(?:feedback positivi|positive feedback)\s*\(\s*'+number+r'\s*\)'))
+              if score is None and re.search(r'\b(?:nessun feedback|no feedback yet)\b',text): score=0
+              values={k:v for k,v in dict(followers=f,sold=u,listings=listings,percent=pct,score=score).items() if v is not None}
+              if not any(k in values for k in ('followers','sold','listings')): raise ValueError('Nessun contatore riconoscibile nell’intestazione')
+              return values
 
+          def read_page(browser,user,kind):
+              context=browser.new_context(locale='it-IT')
+              try:
+                  page=context.new_page()
+                  response=page.goto('https://www.ebay.it/'+kind+'/'+user,wait_until='domcontentloaded',timeout=25000)
+                  if response is None: raise ValueError('Nessuna risposta HTTP')
+                  if response.status in (401,403,429,503): raise Blocked('HTTP '+str(response.status))
+                  if response.status>=400: raise ValueError('HTTP '+str(response.status))
+                  url=urlsplit(page.url)
+                  if url.hostname not in ('www.ebay.it','ebay.it') or unquote(url.path).lower().rstrip('/') not in ('/usr/'+user,'/str/'+user):
+                      raise Blocked('Reindirizzamento fuori dal profilo previsto')
+                  page.locator('body').wait_for(timeout=10000)
+                  # Allow normal page rendering; no retries of blocked requests, no login.
+                  try:
+                      page.wait_for_function("""() => /oggetti venduti|items sold|seguito da|seguita da|followers|feedback positivi|positive feedback|captcha|access denied|verify you are human/i.test(document.body.innerText)""",timeout=7000)
+                  except Exception:
+                      pass
+                  text=page.locator('body').inner_text(timeout=5000)
+                  if re.search(BLOCK,text,re.I): raise Blocked('Pagina di verifica o accesso negato')
+                  placeholders=page.locator('input:visible').evaluate_all("els => els.flatMap(e => [e.placeholder || '', e.getAttribute('aria-label') || ''])")
+                  return parse_profile(text,user,placeholders)
+              finally:
+                  context.close()
 
           def main():
-           old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.exists() else {'schema':1,'results':{}}
-           if old.get('schema')!=1 or not isinstance(old.get('results'),dict): raise ValueError('JSON pubblico incompatibile; nessuna modifica')
-           allowed=os.getenv('PUBLIC_OK')=='true'; blocked=False; results={}
-           for user,kind in ACCOUNTS.items():
-            at=datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
-            prior=old['results'].get(user,{})
-            history=prior.get('history',[]) if isinstance(prior,dict) else []
-            # Reconstruct a whitelist-only output: no private data can be included.
-            history=[{'at':h['at'],'values':{k:v for k,v in h['values'].items() if k in ('followers','sold','listings','percent','score') and type(v) in (int,float) and v>=0}} for h in history if isinstance(h,dict) and isinstance(h.get('at'),str) and isinstance(h.get('values'),dict)][-90:]
-            status='Lettura web non autorizzata · dati manuali conservati'
-            if allowed and blocked: status='Controlli sospesi dopo risposta di blocco'
-            elif allowed:
-             try:
-              req=urllib.request.Request('https://www.ebay.it/'+kind+'/'+user,headers={'Accept-Language':'it-IT','User-Agent':'KING-Europe-Profile-Monitor/1.0'})
-              with urllib.request.build_opener(NoRedirect).open(req,timeout=20) as r:
-               if 'html' not in r.headers.get('Content-Type','').lower(): raise ValueError('Risposta non HTML')
-               raw=r.read(4000001)
-               if len(raw)>4000000: raise ValueError('Risposta troppo grande')
-              values=parse_profile(raw.decode('utf-8','replace'),user)
-              if not any(h['at']==at for h in history): history.append({'at':at,'values':values})
-              status='Contatori pubblici letti · solo valori verificati'
-             except urllib.error.HTTPError as e:
-              status='Lettura web non disponibile (HTTP '+str(e.code)+') · dati conservati'
-              if e.code in (401,403,429,503): blocked=True
-             except Exception as e:
-              status='Profilo non verificabile · dati conservati'
-              if 'bloccata' in str(e): blocked=True
-             time.sleep(1)
-            results[user]={'attempt':at,'status':status,'history':history[-90:]}
-           FILE.write_text(json.dumps({'schema':1,'lastRun':max(r['attempt'] for r in results.values()),'results':results},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-           print('KING eBay: '+str(len(results))+' profili; '+str(sum(r['status'].startswith('Contatori pubblici letti') for r in results.values()))+' letture riuscite')
+              old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.exists() else {'schema':1,'results':{}}
+              if old.get('schema')!=1 or not isinstance(old.get('results'),dict): raise ValueError('JSON pubblico incompatibile; nessuna modifica')
+              allowed=os.getenv('PUBLIC_OK','')=='true'
+              blocked=False; results={}; browser=None; pw=None
+              try:
+                  if allowed:
+                      from playwright.sync_api import sync_playwright
+                      pw=sync_playwright().start(); browser=pw.chromium.launch(headless=True)
+                  for user,kind in ACCOUNTS.items():
+                      at=datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
+                      prior=old['results'].get(user,{})
+                      history=prior.get('history',[]) if isinstance(prior,dict) else []
+                      history=[{'at':h['at'],'values':{k:v for k,v in h['values'].items() if k in KEYS and type(v) in (int,float) and v>=0}} for h in history if isinstance(h,dict) and isinstance(h.get('at'),str) and isinstance(h.get('values'),dict)][-90:]
+                      status='Lettura web non autorizzata · dati manuali conservati'
+                      if allowed and blocked: status='Controlli sospesi dopo risposta di blocco'
+                      elif allowed:
+                          try:
+                              values=read_page(browser,user,kind)
+                              if not any(h['at']==at for h in history): history.append({'at':at,'values':values})
+                              status='Contatori pubblici letti · '+str(len(values))+'/5 valori verificati'
+                          except Blocked as e:
+                              blocked=True; status='Lettura web bloccata · '+str(e)+' · dati conservati'
+                          except ValueError as e:
+                              status='Profilo non verificabile · '+str(e)+' · dati conservati'
+                          except Exception as e:
+                              status='Profilo non verificabile · '+type(e).__name__+' · dati conservati'
+                          time.sleep(2)
+                      results[user]={'attempt':at,'status':status,'history':history[-90:]}
+                      print(user+': '+status,flush=True)
+                  FILE.write_text(json.dumps({'schema':1,'lastRun':max(r['attempt'] for r in results.values()),'results':results},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+                  print('KING eBay: '+str(sum(r['status'].startswith('Contatori pubblici letti') for r in results.values()))+'/4 letture riuscite')
+              finally:
+                  if browser: browser.close()
+                  if pw: pw.stop()
           if __name__=='__main__': main()
           PY_MONITOR
       - name: Pubblica solo contatori nel JSON eBay
