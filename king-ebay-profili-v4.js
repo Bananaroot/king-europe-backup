@@ -20,17 +20,38 @@ const path='/contents/king-sync-test/king-ebay-accounts.json';
 const encode=s=>{const bytes=new TextEncoder().encode(s);let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(raw)};
 const decode=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0))));
 function httpError(r,verb){return Error(verb+' GitHub HTTP '+r.status+(r.status===401?' · autorizzazione scaduta':r.status===403?' · verifica permessi Contents: lettura e scrittura':r.status===404?' · verifica repository e accesso del token':r.status===422?' · verifica ramo e permessi': ''))}
+async function network(url,opt,step){
+ const read=!opt.method||opt.method==='GET';
+ for(let i=0;i<2;i++){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+  try{
+   const r=await fetch(url,{...opt,signal:ctrl.signal});
+   if(!read||i||![408,500,502,503,504].includes(r.status))return r;
+  }catch(e){
+   if(!read||i)throw Error(step+' · '+(ctrl.signal.aborted?'tempo scaduto':'connessione interrotta')+(read?' dopo due tentativi. Dati precedenti conservati.':' · esito incerto. Controlla GitHub prima di riprovare.'));
+  }finally{clearTimeout(timer)}
+  await new Promise(resolve=>setTimeout(resolve,700));
+ }
+}
 async function client(){const c=cfg();if(c.enabled===false)throw Error('SYNC disattivata nella Home.');if(![c.owner,c.repo].every(v=>typeof v==='string'&&/^[\w-][\w.-]*$/.test(v))||c.repo.toLowerCase()==='king-europe-backup'||!c.branch)throw Error('Usa il repository SYNC privato.');const t=await token(),root='https://api.github.com/repos/'+c.owner+'/'+c.repo;
- const req=(url,opt={})=>fetch(root+url,{...opt,headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(['PUT','POST'].includes(opt.method)?{'Content-Type':'application/json'}:{})},cache:'no-store',redirect:'error'});
+ const req=(url,opt={})=>network(root+url,{...opt,headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(['PUT','POST'].includes(opt.method)?{'Content-Type':'application/json'}:{})},cache:'no-store',redirect:'error'},opt.method==='PUT'?'Salvataggio profili':url?'Lettura profili':'Accesso SYNC');
  const m=await req('');if(!m.ok)throw httpError(m,'Accesso');const meta=await m.json();if(!meta.private||meta.default_branch!==c.branch)throw Error('Repository non privato o ramo diverso da quello principale.');
  async function read(){const r=await req(path+'?ref='+encodeURIComponent(c.branch));if(r.status===404)return {d:blank(),sha:null};if(!r.ok)throw httpError(r,'Lettura');const obj=await r.json();let content=obj.content;if(!content){const blob=await req('/git/blobs/'+encodeURIComponent(obj.sha));if(!blob.ok)throw httpError(blob,'Lettura file');content=(await blob.json()).content}const d=decode(content);if(!valid(d))throw Error('JSON non compatibile. Nessun dato sovrascritto.');return {d,sha:obj.sha}}
  return {c,req,read};
 }
 // Same private SYNC client and configured branch; no eBay token or new archive.
-async function requestCheck(){const {c,read}=await client();if((c.owner+'/'+c.repo).toLowerCase()!=='bananaroot/king-sync-test'||c.branch!=='main')throw Error('Il monitor Backup usa Bananaroot/king-sync-test, ramo main. Verifica SYNC.');const {d,sha}=await read();if(!sha||!['Serghei','Giancarla','Vania','Monene'].some(n=>d.accounts[n]?.user))throw Error('Prima salva i profili su GitHub.');const t=await token();const r=await fetch('https://api.github.com/repos/Bananaroot/king-europe-backup/actions/workflows/king-ebay.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({ref:'main'}),redirect:'error'});if(!r.ok)throw Error('Avvio diretto HTTP '+r.status+' · usa Apri controllo su GitHub → Run workflow. Il token SYNC può non avere Actions: scrittura sul Backup.');return {accepted:true};}
+async function requestCheck(){const {c,read}=await client();if((c.owner+'/'+c.repo).toLowerCase()!=='bananaroot/king-sync-test'||c.branch!=='main')throw Error('Il monitor Backup usa Bananaroot/king-sync-test, ramo main. Verifica SYNC.');const {d,sha}=await read();if(!sha||!['Serghei','Giancarla','Vania','Monene'].some(n=>d.accounts[n]?.user))throw Error('Prima salva i profili su GitHub.');const t=await token();const r=await network('https://api.github.com/repos/Bananaroot/king-europe-backup/actions/workflows/king-ebay.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({ref:'main'}),redirect:'error'},'Avvio controllo eBay');if(!r.ok)throw Error('Avvio diretto HTTP '+r.status+' · usa Apri controllo su GitHub → Run workflow. Il token SYNC può non avere Actions: scrittura sul Backup.');return {accepted:true};}
 function workflowUrl(){return 'https://github.com/Bananaroot/king-europe-backup/actions/workflows/king-ebay.yml';}
-function transact(change){const task=async()=>{const {c,req,read}=await client();for(let i=0;i<4;i++){const {d,sha}=await read();if(!change){await cache(d);return d}const changed=change(d);if(changed===false){await cache(d);return d}const raw=JSON.stringify(d);if(new TextEncoder().encode(raw).length>920000)throw Error('Archivio profili troppo grande. Nessun dato sovrascritto.');const body={message:'KING eBay · profili e avvisi',branch:c.branch,content:encode(raw)};if(sha)body.sha=sha;
- const r=await req(path,{method:'PUT',body:JSON.stringify(body)});if(r.status===409||r.status===422){if(i<3)continue}if(!r.ok)throw httpError(r,'Salvataggio');await r.json();await cache(d);return d}throw Error('Conflitto GitHub: riprova.');};const p=tail.then(task,task);tail=p.catch(()=>{});return p}
+function transact(change,syncRead=false){const task=async()=>{const {c,req,read}=await client();for(let i=0;i<4;i++){const {d,sha}=await read();if(syncRead&&!sha)throw Error('File king-ebay-accounts.json assente o non accessibile. Dati precedenti conservati.');
+ if(!change){await cache(d);return d}const changed=change(d);if(changed===false){await cache(d);return d}const raw=JSON.stringify(d);if(new TextEncoder().encode(raw).length>920000)throw Error('Archivio profili troppo grande. Nessun dato sovrascritto.');const body={message:'KING eBay · profili e avvisi',branch:c.branch,content:encode(raw)};if(sha)body.sha=sha;
+ const r=await req(path,{method:'PUT',body:JSON.stringify(body)});if(r.status===409||r.status===422){if(i<3)continue}if(!r.ok)throw httpError(r,'Salvataggio');await r.json();
+ for(const ms of [0,800,1800]){
+  if(ms)await new Promise(resolve=>setTimeout(resolve,ms));
+  const check=await read();
+  if(check.sha&&JSON.stringify(check.d)===raw){await cache(check.d);return check.d}
+ }
+ throw Error('Scrittura accettata, ma rilettura diversa. Sincronizza prima di modificare ancora.');
+ }throw Error('Conflitto GitHub: riprova.');};const p=tail.then(task,task);tail=p.catch(()=>{});return p}
 function norm(s){s=String(s||'').trim().replace(/^@/,'');const map={'fl6ecs':'kingintegratorialimentari','ja0yjs':'serda6262','9kg7kp':'va_453875','vxy8vl':'tonykingintegratorialimentari'};let m=s.match(/^https:\/\/ebay\.io\/m\/([^/?#]+)/i);if(m)s=map[m[1].toLowerCase()]||s;else{s=s.replace(/^https:\/\/(?:www\.|m\.)?ebay\.(?:it|com|com\.au|co\.uk|de|fr)\/(?:usr|str)\/([^/?#]+).*$/i,'$1')}return s.toLowerCase()}
 function validateUser(u){if(!/^[a-z0-9._*-]{2,64}$/.test(u))throw Error('Inserisci il nome utente eBay o il link /usr/ o /str/.')}
 const valueKeys=['sold','listings','score','percent','followers'];
@@ -86,7 +107,7 @@ function report(d){
  const current=rows.filter(a=>validAt(a.attempt)&&validAt(d.lastRun));
  const ok=current.filter(a=>Date.parse(a.publicLog?.at(-1)?.at)===Date.parse(a.attempt)).length;
  const blocked=current.filter(a=>/non autorizzat/i.test(a.publicStatus)).length;
- return warning+(!d.lastRun?'Nessun controllo registrato':ok+'/4 profili letti da eBay all’ultimo tentativo di ciascuno'+(blocked?' · '+blocked+' senza autorizzazione web':'')+(ok<4?' · restano i valori salvati per i dati mancanti':''));
+ return warning+(!d.lastRun?'Nessun controllo registrato':ok+'/4 profili letti da eBay all’ultimo controllo di ciascuno'+(blocked?' · '+blocked+' con lettura automatica disattivata nel workflow':'')+(ok<4?' · restano i valori salvati per i dati mancanti':''));
 }
 async function readPublic(){
  let feed;
@@ -100,7 +121,15 @@ async function readPublic(){
   }catch{}
  }
  warning=feed?'':'Risultati pubblici irraggiungibili · ultimo archivio SYNC · ';
- return feed?transact(d=>mergePublic(d,feed)):transact();
+ if(!feed)return transact(null,true);
+ let merged=false;
+ try{return await transact(d=>{merged=mergePublic(d,feed);return merged},true)}
+ catch(e){
+  if(!merged)throw e;
+  const saved=await transact(null,true);
+  warning='Archivio privato riletto · aggiornamento non confermato ('+e.message+') · ';
+  return saved;
+ }
 }
 const milestones={Serghei:[60,70],Monene:[20,30]};
 function goals(n){
