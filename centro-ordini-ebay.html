@@ -111,8 +111,8 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 #ke textarea{width:100%;font:inherit;border:1px solid #b1cdda;border-radius:12px;padding:10px}
 @media(max-width:600px){#ke #kePicker{grid-template-columns:repeat(2,minmax(0,1fr))!important}#ke #kePicker .ke-pick span:not(.ke-avatar){font-size:14px;display:block}}
 </style>
-<details id="ke" open><summary>Monitor account eBay<small>Venduti, inserzioni e traguardi · 12.3</small></summary>
-<div class="ke-hero"><div id="keMsg" role="status">Lettura archivio profili…</div><div class="ke-actions"><button class="primary" id="keCheck" type="button">Avvia controllo GitHub</button><button id="keRead" type="button">↻ Sincronizza dati</button><a href="./index.html?page=home#kingSyncOrdersCard">Apri SYNC</a><a id="keWorkflow" href="https://github.com/Bananaroot/king-europe-backup/actions/workflows/king-ebay.yml" target="_blank" rel="noopener">Apri controllo su GitHub ↗</a></div></div>
+<details id="ke" open><summary>Monitor account eBay<small>Venduti, inserzioni e follower · dati salvati</small></summary>
+<div class="ke-hero"><div class="ke-actions"><button class="primary" id="keRead" type="button">↻ Leggi profili salvati</button><a href="./index.html?page=home#kingSyncOrdersCard">Apri SYNC</a></div><div id="keMsg" role="status">Lettura archivio profili…</div><details><summary style="color:white;font-size:14px;padding:6px">Dettagli sincronizzazione</summary><div id="keInfo" style="white-space:pre-line;font-size:14px"></div><a id="keWorkflow" style="color:white;display:block;padding:10px 0" target="_blank" rel="noopener">Vedi esecuzioni GitHub ↗</a></details></div>
 <style>
 #ke #keOverview{grid-template-columns:repeat(2,minmax(0,1fr))}
 #ke #keOverview .ke-kpi{grid-column:auto;padding:12px 4px}
@@ -141,19 +141,37 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
  #ke #keGrid article{min-width:0;overflow-wrap:anywhere}
 }
 @media(max-width:359px){#ke #kePicker .ke-pick{grid-template-columns:1fr}}
-</style><div id="keOverview"  class="ke-overview" aria-label="Riepilogo dei profili"></div>
-<details class="ke-extra"><summary>Aggiorna da un profilo eBay</summary>
-<p>Apri il profilo e copia l’intestazione con il nome utente. Su iPhone puoi selezionare il testo anche dalla foto dello schermo. Incolla qui solo i contatori di un account per volta.</p>
-<textarea id="paste12" maxlength="1600" rows="4" placeholder="Nome utente, follower, venduti, in vendita, feedback" aria-label="Testo da eBay"></textarea>
-<button type="button" id="read12">Riconosci account e compila</button><p id="note12" role="status"></p></details>
+#ke .ke-actions{grid-template-columns:1.35fr 1fr; margin-bottom:8px}#ke .ke-actions a:last-child{grid-column:auto}
+#ke #keMsg{font-size:13px;font-weight:500;line-height:1.4;margin-bottom:0}
+@media(min-width:350px) and (max-width:720px){
+#ke #kePicker{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#ke #kePicker .ke-pick{display:flex;align-items:center;text-align:center;padding:11px 4px;gap:4px}
+#ke #kePicker .ke-pick b{margin:0;font-size:16px}
+#ke #kePicker .ke-pick small{font-size:12px}
+}
+@media(max-width:720px){
+#ke #kePicker{grid-template-columns:repeat(4,minmax(78px,1fr))!important;gap:5px;overflow-x:auto;padding:3px}
+#ke #kePicker .ke-pick{display:flex;align-items:center;text-align:center;padding:9px 2px;gap:5px;line-height:1.28}
+#ke #kePicker .ke-pick .ke-avatar{width:45px;height:45px}
+#ke #kePicker .ke-pick strong{font-size:13px}
+#ke #kePicker .ke-pick b,#ke #kePicker .ke-pick span:not(.ke-avatar){font-size:12px;margin:0}
+#ke #kePicker .ke-pick small{display:none}
+#ke .ke-actions>*{font-size:13px}
+#ke #keMsg{font-size:13px}
+}
+</style><div id="keOverview"   class="ke-overview" aria-label="Riepilogo dei profili"></div>
+
 <div id="keAlerts" class="ke-alerts" aria-live="polite"></div><h2 class="ke-title" id="keSelectTitle">Progresso per account</h2><div id="kePicker" class="ke-picker" role="group" aria-labelledby="keSelectTitle"></div>
 <div class="ke-hint"><strong>Vista generale</strong>Tocca la foto o il nome per aprire i dettagli, lo storico e gli ordini di un solo account. Totali dei dati noti, non degli ordini registrati.</div>
-<button type="button" id="keBack" hidden>↑ Torna alla vista generale</button><div id="keGrid"></div>
+<button type="button" id="keBack" hidden>↑ Torna alla vista generale</button><details class="ke-extra"><summary>Aggiorna da un profilo eBay</summary>
+<p>Apri il profilo e copia l’intestazione con il nome utente. Su iPhone puoi selezionare il testo anche dalla foto dello schermo. Incolla qui solo i contatori di un account per volta.</p>
+<textarea id="paste12" maxlength="1600" rows="4" placeholder="Nome utente, follower, venduti, in vendita, feedback" aria-label="Testo da eBay"></textarea>
+<button type="button" id="read12">Riconosci account e compila</button><p id="note12" role="status"></p></details><div id="keGrid"></div>
 <details class="ke-extra"><summary>Configurazione e informazioni</summary><p>Il monitor pubblico (se autorizzato da eBay) legge soltanto i contatori del profilo, senza accesso agli account o agli ordini. Gli avvisi restano visibili finché li segni come letti. Se un dato non è leggibile, resta quello precedente. Puoi sempre aggiornare i dati a mano.</p><p>Follower, inserzioni attive, venduti e feedback mostrati provengono dai profili salvati. I totali includono solo i valori noti. Nessun dato mancante è contato come zero.</p><details><summary>Importa i dati iniziali</summary><label>Seleziona profili-iniziali.json dal pacchetto<input id="keImport" type="file" accept=".json"></label><small>Compila solo profili mancanti e aggiunge la foto iniziale di Vania solo se assente. I dati esistenti non vengono sovrascritti.</small></details></details></details>
 <script src="./king-ebay-profili-v4.js?v=123"></script>
 <script>
 (()=>{
-const el=id=>document.getElementById(id), names=['Serghei','Giancarla','Vania','Monene'], msg=t=>el('keMsg').textContent=t;
+const el=id=>document.getElementById(id), names=['Serghei','Giancarla','Vania','Monene'], msg=t=>{el('keInfo').textContent=t;el('keMsg').textContent=t.startsWith('Archivio GitHub letto alle')?t.split(' · ')[0]+'\n'+(/4 con lettura automatica disattivata/.test(t)?'eBay automatico disattivato · dati salvati':P.report(doc)):t};
 const fmt=t=>t?new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=window.KingEbayProfiles;
@@ -172,7 +190,7 @@ function drawOverview(){
  const coverage=k=>stats.filter(x=>x.a.user&&known(x.v[k])).length+'/4';
  const kpis=[[sum('sold'),'Oggetti venduti · '+coverage('sold')],[sum('listings'),'In vendita · '+coverage('listings')],[sum('followers'),'Follower · '+coverage('followers')],[pct,'Feedback positivi · '+percentages.length+'/4']];
  el('keOverview').innerHTML=kpis.map(([v,k])=>'<div class="ke-kpi"><strong>'+esc(v)+'</strong><span>'+esc(k)+'</span></div>').join('');
- el('kePicker').innerHTML=names.map(n=>{const {a,v,pct,pic}=profileStats(n);const photo=pic&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(pic)?'<img alt="" src="'+esc(pic)+'">':displayName(n)[0];return '<button type="button" class="ke-pick" data-profile="'+n+'" aria-pressed="false" aria-controls="ke-profile-'+n+'"><span class="ke-avatar">'+photo+'</span><strong>'+displayName(n)+'</strong><b>'+esc(v.sold??'—')+' venduti</b><b style="color:#18577e">'+esc(v.listings??'—')+' in vendita</b><span>'+esc(v.followers??'—')+' follower</span><span>'+esc(v.percent==null?'—':v.percent+'%')+' positivi</span><small>'+(!v.at?'Dati salvati':!v.observed?'Manuale':Date.parse(v.at)!==Date.parse(a.attempt)?'Storico':v.observed.length<5?'Web parziale':'Web')+' · '+fmt(v.at)+'</small>'+P.progress(n,a,v).replaceAll('<div ','<span ').replaceAll('</div>','</span>')+'</button>'}).join('');
+ el('kePicker').innerHTML=names.map(n=>{const {a,v,pct,pic}=profileStats(n);const photo=pic&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(pic)?'<img alt="" src="'+esc(pic)+'">':displayName(n)[0];return '<button type="button" class="ke-pick" data-profile="'+n+'" aria-pressed="false" aria-controls="ke-profile-'+n+'"><span class="ke-avatar">'+photo+'</span><strong>'+displayName(n)+'</strong><b>'+esc(v.sold??'—')+' venduti</b><b style="color:#18577e">'+esc(v.listings??'—')+' attive</b><span>'+esc(v.followers??'—')+' follower</span><span>'+esc(v.percent==null?'—':v.percent+'%')+' positivi</span><small>'+(!v.at?'Dati salvati':!v.observed?'Manuale':Date.parse(v.at)!==Date.parse(a.attempt)?'Storico':v.observed.length<5?'Web parziale':'Web')+' · '+fmt(v.at)+'</small></button>'}).join('');
 }
 function alertText(t){return [t.followers!=null?'Follower '+(t.followers>0?'+':'')+t.followers:null,t.sold!=null?'Venduti '+(t.sold>0?'+':'')+t.sold:null,t.listings!=null?'In vendita '+(t.listings>0?'+':'')+t.listings:null,t.units!=null?'Vecchio contatore da verificare '+t.units:null].filter(Boolean).join(' · ')}
 function statusPublic(a){if(/non autorizzat/i.test(a.publicStatus))return 'Lettura automatica disattivata nel workflow. Restano i dati salvati.';return a.publicStatus||(a.user?'In attesa di lettura web; dati manuali disponibili':'Da configurare')}
@@ -236,23 +254,8 @@ el('keImport').onchange=async e=>{
 };
 el('keRead').onclick=refresh;
 el('keWorkflow').href=P.workflowUrl();
-let poll;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editing&&!busy)refresh()});
-el('keCheck').onclick=async()=>{
- if(busy||poll)return;
- const b=el('keCheck'),start=Date.parse(doc.lastRun)||0,requested=Date.now();
- busy=true;b.disabled=true;
- try{
-  await P.requestCheck();msg('Avviato su GitHub · attendo il nuovo risultato per due minuti.');
-  poll=setInterval(async()=>{
-   if(Date.now()-requested>120000){clearInterval(poll);poll=null;b.disabled=false;msg('Nessun nuovo esito confermato. Premi Sincronizza dati. '+statusText());return}
-   if(editing||busy||document.hidden)return;
-   await refresh();
-   if(Date.parse(doc.lastRun)>start&&Date.parse(doc.lastRun)>=requested-5000){clearInterval(poll);poll=null;b.disabled=false}
-  },15000)
- }catch(e){msg(e.message);b.disabled=false}finally{busy=false}
-};
 
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editing&&!busy)refresh()});
 function counters12(raw,user){
  const t=raw.toLowerCase().replace(/\s+/g,' ').split(/\b(?:tutti gli oggetti|all items|tutte le inserzioni)\b/)[0].trim();
  const id=P.norm(user).toLowerCase();
@@ -326,7 +329,7 @@ el('keGrid').onsubmit=async e=>{
  const payload={user,values,baseline:drafts[n]?.baseline??profileStats(n).v.at??'',expectedUser,allowChange,at:new Date().toISOString(),...(photo!==undefined?{photo}:{})};
  drafts[n]=payload;const stored=await P.setDraft(n,payload);err.textContent=stored?'Bozza salvata sul dispositivo. Invio a GitHub…':'Invio a GitHub… (memoria locale non disponibile)';
  const ok=await run(()=>P.saveProfile(n,payload),'Profilo salvato su GitHub',false);
- if(!ok){err.textContent=el('keMsg').textContent+(stored?' · Bozza conservata, riprova.':' · Non chiudere la pagina.');return}
+ if(!ok){err.textContent=el('keInfo').textContent+(stored?' · Bozza conservata, riprova.':' · Non chiudere la pagina.');return}
  await P.setDraft(n,undefined);drafts[n]=null;try{localStorage.removeItem('keImg'+n)}catch{};editing=false;draw();
  }catch(ex){err.textContent=ex.message;msg(ex.message)}finally{btn.disabled=false}
 };
@@ -337,7 +340,7 @@ if(location.hash==='#ke')el('ke').open=true;
 })();
 </script>
 <section class="card"><div class="eyebrow">SELEZIONA UN ACCOUNT</div><div class="tabs" id="accountTabs" role="group" aria-label="Filtra per account eBay"></div><div class="summary" aria-live="polite"><div><strong id="metricOrders">—</strong><small>Ordini</small></div><div><strong id="metricUnits">—</strong><small>Pezzi</small></div><div><strong id="metricItems">—</strong><small>Prodotti diversi</small></div></div><details style="margin-top:14px" open><summary id="topName11">Prodotti più venduti in KING</summary><label>Periodo della classifica <select id="period11"><option value="0">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><small>Solo ordini registrati in KING che corrispondono alla ricerca.</small><div id="top11"></div></details><p id="status" class="notice" role="status">Lettura archivio in corso…</p></section>
-<section class="card"><h2 id="listTitle">📋 Ordini registrati</h2><div class="tools"><div class="search"><label for="search">Cerca cliente, prodotto, data o riferimento</label><input id="search" type="search" autocomplete="off" placeholder="Es. multivitamin, Gianni…"></div><div class="filter"><label for="sort">Ordina per</label><select id="sort"><option value="recent">Più recenti</option><option value="oldest">Più vecchi</option><option value="pieces">Più pezzi</option></select></div><button class="btn" id="refresh" type="button">↻ Aggiorna</button></div><p id="count" class="count" role="status"></p><div id="orders"></div><button id="more" class="loadmore" type="button" hidden>Mostra altri ordini ↓</button><p class="private">🔒 Questa pagina legge soltanto i dati del gestionale salvati nello stesso browser. Non registra nuovi ordini, non modifica scorte e non pubblica dati dei clienti su GitHub.</p></section>
+<section class="card"><h2 id="listTitle">📋 Ordini registrati</h2><div class="tools"><div class="search"><label for="search">Cerca cliente, prodotto, data o riferimento</label><input id="search" type="search" autocomplete="off" placeholder="Es. multivitamin, Gianni…"></div><div class="filter"><label for="sort">Ordina per</label><select id="sort"><option value="recent">Più recenti</option><option value="oldest">Più vecchi</option><option value="pieces">Più pezzi</option></select></div><button class="btn" id="refresh" type="button">↻ Leggi ordini GitHub</button></div><p id="count" class="count" role="status"></p><div id="orders"></div><button id="more" class="loadmore" type="button" hidden>Mostra altri ordini ↓</button><p class="private">🔒 All’apertura vedi gli ordini locali. Leggi ordini GitHub aggiorna solo questa vista dal backup privato. Non registra nuovi ordini, non modifica scorte e non pubblica dati dei clienti su GitHub.</p></section>
 <footer>KING EUROPE · Collegamenti rapidi tra ordini, clienti e prodotti</footer>
 </main>
 <script>
@@ -381,7 +384,55 @@ function productEl(l){const el=document.createElement(l.href?'a':'div');el.class
 function makeOrder(r){const card=document.createElement('article');card.className='order';const top=text(card,'div','', 'order-top');text(top,'span',r.date.label+' · eBay '+r.account,'order-date');text(top,'span',r.pieces+' pz','order-pill');text(card,'div',r.customer,'buyer');if(r.phone)text(card,'div','📱 '+(r.phone.startsWith('0')?r.phone:'+39 '+r.phone),'buyer-sub');const products=document.createElement('div');products.className='products';r.lines.forEach(l=>products.append(productEl(l)));if(!r.lines.length)text(products,'p','Nessun prodotto associato a questo ordine.','sub');card.append(products);
  const actions=document.createElement('div');actions.className='order-actions';const clientUrl=r.query?'./clienti.html?cliente='+encodeURIComponent(r.query):'./clienti.html';linkButton(actions,r.query?'👤 Cliente → Rubrica':'👥 Apri Rubrica',clientUrl);linkButton(actions,'📋 Storico ordini','./ordine-rapido.html#historySection');card.append(actions);
  const details=document.createElement('details');details.className='details';const summary=document.createElement('summary');summary.textContent='Altri dettagli ordine';details.append(summary);const items=[['Riferimento / dati registrati',r.o.ref||'—'],['Account',r.o.platform||r.account],['Destinazione',r.o.country||'Non disponibile'],['Modalità',r.o.fulfilment||'Non specificata'],['Scorte',r.o.stockDeducted===true?'Scaricate':r.o.stockDeducted===false?'Non scaricate':'Non verificabile'],['ID',r.o.id||'Non disponibile']];text(details,'p',items.map(([a,b])=>a+': '+String(b)).join('\n'));card.append(details);return card;}
-function load(){try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(!data||!Array.isArray(data.orders)){db=null;records=[];update();$('status').textContent='Nessun archivio locale trovato: apri prima la Home KING EUROPE sullo stesso browser, poi aggiorna.';return;}db=data;productLookups();records=data.orders.map(makeRecord).filter(Boolean);update();$('status').textContent='✓ Archivio eBay letto in sola lettura. Nessuna vendita o scorta modificata.';}catch(e){db=null;records=[];update();$('status').textContent='Non riesco a leggere il database locale: '+e.message;}}
+async function cloudOrders(){
+function dbRead(name,store,id,mode='readonly',value){return new Promise((resolve,reject)=>{
+ const o=indexedDB.open(name,1);o.onupgradeneeded=()=>{if(!o.result.objectStoreNames.contains(store))o.result.createObjectStore(store)};o.onerror=()=>reject(o.error);o.onsuccess=()=>{const db=o.result;let result;try{const tx=db.transaction(store,mode),s=tx.objectStore(store),r=mode==='readonly'?s.get(id):value===undefined?s.delete(id):s.put(value,id);r.onsuccess=()=>{result=r.result};tx.oncomplete=()=>{db.close();resolve(result)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('Memoria locale'))}}catch(e){db.close();reject(e)}}
+})}
+
+async function token(){let t=sessionStorage.getItem('KING_SYNC_TOKEN');if(t)return t;try{const v=await dbRead('king_sync_device_credentials_v1','secrets','github');if(v?.key&&v.iv&&v.data){const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(v.iv)},v.key,new Uint8Array(v.data));t=new TextDecoder().decode(raw);if(t){sessionStorage.setItem('KING_SYNC_TOKEN',t);return t}}}catch{};throw Error('Autorizza SYNC nella Home (stesso browser), poi riprova.')}
+const decode=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+const clone=x=>JSON.parse(JSON.stringify(x));
+function apply(data,events){const d=clone(data),seen=new Set();for(const ev of events){if(!ev?.id||seen.has(ev.id))continue;seen.add(ev.id);const f=ev.field;if(ev.kind==='replace'){d[f]=clone(ev.value);continue}if(!Array.isArray(d[f]))d[f]=[];const arr=d[f],at=arr.findIndex(x=>String(x.id)===String(ev.key));if(ev.kind==='delete'){if(at>=0)arr.splice(at,1)}else if(ev.kind==='delta'){if(at>=0)arr[at].qty=(Number(arr[at].qty)||0)+ev.amount}else if(ev.kind==='upsert'){if(at>=0)arr[at]=clone(ev.value);else arr.push(clone(ev.value))}else if(ev.kind==='upsertMeta'){if(at>=0)Object.assign(arr[at],clone(ev.value),{qty:arr[at].qty})}}
+return d;}
+
+const c=JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}');
+if(c.enabled===false||(c.owner||'Bananaroot').toLowerCase()!=='bananaroot'||(c.repo||'king-sync-test')!=='king-sync-test'||(c.branch||'main')!=='main')throw Error('Verifica la configurazione SYNC nella Home.');
+const auth=await token();
+async function get(path){
+ const r=await fetch('https://api.github.com/repos/Bananaroot/king-sync-test/'+path,{headers:{Authorization:'Bearer '+auth},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+ if(!r.ok)throw Error('Lettura ordini GitHub HTTP '+r.status);
+ return r.json()
+}
+const file=await get('contents/king-sync-test/archivio-sync.json?ref=main');
+const doc=decode(file.content||(await get('git/blobs/'+encodeURIComponent(file.sha))).content);
+if(!Array.isArray(doc.base?.orders)||!Array.isArray(doc.events))throw Error('Formato archivio non riconosciuto.');
+const events=doc.events.filter(e=>e?.field==='orders');
+if(events.some(e=>!e.id||!['replace','upsert','upsertMeta','delete','delta'].includes(e.kind)))throw Error('Operazione ordini non riconosciuta.');
+const orders=apply({orders:doc.base.orders},events).orders;
+if(!Array.isArray(orders))throw Error('Ordini non validi.');
+return {orders,sha:file.sha.slice(0,7)}
+}
+let reading=false,epoch=0;
+async function syncOrders(){
+ if(reading)return;
+ reading=true;const id=epoch,btn=$('refresh');btn.disabled=true;
+ try{
+ $('status').textContent='Lettura ordini da GitHub…';
+ const {orders,sha}=await cloudOrders();
+ if(id!==epoch)return;
+ if(JSON.parse(localStorage.getItem('king_sync_queue_v1')||'[]').length)throw Error('Modifiche locali in attesa. Apri SYNC nella Home.');
+ const local=JSON.parse(localStorage.getItem(KEY)||'{}');
+ const ids=new Set(orders.map(y=>String(y.id)));if((local?.orders||[]).some(x=>x.id==null||!ids.has(String(x.id))))throw Error('Ordini locali assenti su GitHub. Verifica SYNC nella Home.');
+ const previous=db,prevRows=records;
+ try{db={...local,orders};productLookups();records=orders.map(makeRecord).filter(Boolean);update()}
+ catch(e){db=previous;records=prevRows;if(db)productLookups();update();throw e}
+ $('status').textContent='GitHub · '+records.length+' ordini eBay · letto alle '+new Date().toLocaleTimeString('it-IT')+' · '+sha+' · sola lettura';
+ }catch(e){if(id===epoch)$('status').textContent='Vista invariata. '+e.message}
+ finally{reading=false;btn.disabled=false}
+}
+
+
+function load(){epoch++;try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(!data||!Array.isArray(data.orders)){db=null;records=[];update();$('status').textContent='Nessun archivio locale trovato: apri prima la Home KING EUROPE sullo stesso browser, poi aggiorna.';return;}db=data;productLookups();records=data.orders.map(makeRecord).filter(Boolean);update();$('status').textContent='✓ Archivio eBay letto in sola lettura. Nessuna vendita o scorta modificata.';}catch(e){db=null;records=[];update();$('status').textContent='Non riesco a leggere il database locale: '+e.message;}}
 function choose(value){selected=value;limit=20;const url=new URL(location.href);if(value==='Tutti')url.searchParams.delete('account');else url.searchParams.set('account',value);history.replaceState(null,'',url.href);update();}
 function rank11(rows){
  const map=new Map();
@@ -421,7 +472,7 @@ const requested=kingLinkParams.get('account');if(accounts.includes(requested))se
 const kingRequestedOrder=String(kingLinkParams.get('ordine')||'').slice(0,200);
 const kingRequestedClient=String(kingLinkParams.get('cliente')||'').slice(0,160);
 if(kingRequestedOrder||kingRequestedClient)$('search').value=kingRequestedOrder||kingRequestedClient;
-$('period11').addEventListener('change',update);$('search').addEventListener('input',()=>{limit=20;update();});$('sort').addEventListener('change',()=>{limit=20;update();});$('refresh').addEventListener('click',load);$('more').addEventListener('click',()=>{limit+=20;update();});window.addEventListener('storage',e=>{if(e.key===KEY)load();});load();
+$('period11').addEventListener('change',update);$('search').addEventListener('input',()=>{limit=20;update();});$('sort').addEventListener('change',()=>{limit=20;update();});$('refresh').addEventListener('click',syncOrders);$('more').addEventListener('click',()=>{limit+=20;update();});window.addEventListener('storage',e=>{if(e.key===KEY)load();});load();
 })();
 </script>
 </body>
