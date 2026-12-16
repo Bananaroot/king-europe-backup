@@ -1,1 +1,1 @@
-{"id":"./","name":"KING EURO BACKUP","short_name":"KING","display":"standalone","scope":"./","start_url":"./","theme_color":"#10334b","background_color":"#eef4f7"}
+{"id":"./","name":"KING EURO BACKUP","short_name":"KING","display":"standalone","scope":"./","start_url":"./","theme_color":"#10334b","background_color":"#eef4f7","icons":[{"src":"./king-app.png","sizes":"512x512","type":"image/png","purpose":"any"}]}

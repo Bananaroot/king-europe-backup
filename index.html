@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e7edf1">
 <link rel="manifest" href="./king-backup.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="./king-app.png">
 <title>KING EUROPE MANAGER</title>
 <style>
 :root{
@@ -550,8 +551,18 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 .king-search-product-main{flex:1;min-width:0}
 .king-search-product-line .king-search-thumb{width:66px;height:75px;object-fit:contain;border-radius:9px;background:#fff;border:1px solid #e0e7ed;flex-shrink:0}
 .king-search-product-line .king-search-placeholder{display:grid;place-items:center;font-size:25px;color:#879bab}
+.king-search-product-line .king-search-thumb-link{flex-shrink:0;display:block;width:66px}
+.king-search-thumb-link img{display:block}
 .king-search-product-main>a{display:block;text-decoration:none;color:inherit;overflow-wrap:anywhere}
 .king-search-product-main small{display:block;margin-top:4px}
+/* KING 16-12 · solo schede delle tre ricerche */
+.king-unified-sales{margin:8px 0;padding:9px;border:1px solid #d4e5ef;border-radius:12px;background:#f1f8fc;color:#28566d;font-size:13px}
+.king-unified-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.king-unified-metrics span{display:flex;flex-direction:column;align-items:center;text-align:center;padding:7px 3px;background:#e1eef5;border-radius:9px;min-width:0}
+.king-unified-metrics b{font-size:20px;color:#23688c}.king-unified-metrics small{font-size:11px;line-height:1.3}
+.king-unified-sales details{margin:8px 0}.king-unified-sales summary{cursor:pointer;color:#206c91;font-weight:750}.king-unified-sales ul{padding-left:17px;margin:5px 0 9px}.king-unified-sales li{margin:4px 0;overflow-wrap:anywhere}.king-unified-sales a{color:#206c91!important;text-decoration:underline!important;display:inline!important}
+.king-unified-prices{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.king-unified-prices span{flex:1 1 105px;background:#e1eef5;border-radius:9px;padding:8px;font-size:12px;color:#245a78}.king-unified-location{padding:5px 0;overflow-wrap:anywhere}.king-unified-location small{display:block}.king-search-product-result .actions a{display:inline-flex!important}.king-search-product-result .king-search-product-links a,.stock-result .king-search-product-links a{display:inline-flex!important}
+
 .king-search-product-main .king-inline-qty{margin-top:8px}
 .king-search-product-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .king-search-product-links a{display:inline-flex!important;width:auto!important;font-size:11px;font-weight:650;padding:5px 8px;border-radius:7px;background:#e8f2f8;color:#235f82!important;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
@@ -2180,6 +2191,116 @@ function kingPurchasePriceRemove(id,i){
 function kingCatalogFilter(){const inp=$('kingCatalogFind');if(!inp)return;const q=inp.value.trim().toLocaleLowerCase('it-IT');let shown=0;document.querySelectorAll('#productList [data-king-catalog-row]').forEach(el=>{const yes=kingSearchMatch(el.dataset.search,q);el.classList.toggle('hidden',!yes);if(yes)shown++;});$('kingCatalogCount').textContent=shown+' prodotti trovati';}
 function kingPrepareOrder(sku){const x=(db.products||[]).find(p=>kingSkuOf(p)===sku);const stock=(db.stock||[]).find(p=>kingSkuOf(p)===sku||p.name===x?.name);if(!stock){alert('Prodotto non presente nel magazzino. Puoi usare il collegamento OstroVit per cercarlo.');return;}kingInternalNavigate('?page=ordini&product='+encodeURIComponent(stock.id));}
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-king-order]');if(btn){e.preventDefault();kingPrepareOrder(btn.dataset.kingOrder);}});
+/* KING 16-12: vista unificata, in sola lettura. Non altera gli archivi. */
+function kingUnifiedSales(){
+ const period='all',sort='qty',now=Date.now(),cutoff=0;
+ const stocks=Array.isArray(db.stock)?db.stock:[],products=Array.isArray(db.products)?db.products:[];
+ const normal=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it-IT').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+ const getSku=x=>String(x?.catalogSku||x?.sku||x?.productSku||'').trim().toLowerCase();
+ const readDate=o=>{
+  const raw=o.orderDate||o.saleDate||o.date||o.createdAt||o.created_at||o.dataOrdine||o.data||'';
+  if(typeof raw==='number')return raw<1e11?raw*1000:raw;
+  const str=String(raw).trim();const it=str.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:\s|$)/);
+  if(it){const d=new Date(+it[3],+it[2]-1,+it[1],12);return d.getFullYear()===+it[3]&&d.getMonth()===+it[2]-1&&d.getDate()===+it[1]?d.getTime():NaN;}
+  return str?Date.parse(str):NaN;
+ };
+ const byId=(arr,id)=>id==null?null:arr.find(x=>String(x.id)===String(id))||null;
+ const bySku=(arr,sku)=>sku?arr.find(x=>getSku(x)===sku)||null:null;
+ const byName=(arr,name)=>name?arr.find(x=>normal(x.name)===name)||null:null;
+ const items=new Map();let orders=0,units=0,knownProfit=0,pricedUnits=0,undated=0,unmatched=0;
+ for(const o of db.orders||[]){
+  if(!o||typeof o!=='object')continue;
+  const timestamp=readDate(o);
+  if(period!=='all'&&(!Number.isFinite(timestamp)||timestamp<cutoff||timestamp>now))continue;
+  if(!Number.isFinite(timestamp))undated++;
+  const lines=Array.isArray(o.items)&&o.items.length?o.items:[o];
+  let used=false;
+  for(const line of lines){
+   if(!line||typeof line!=='object')continue;
+   const rawQty=line.qty??line.quantity??line.units??(lines.length===1?o.qty??o.quantity??o.units:null);
+   const qty=typeof rawQty==='string'?Number(rawQty.trim().replace(',','.')):Number(rawQty);
+   if(!Number.isFinite(qty)||qty<=0)continue;
+   const stockId=line.stockId??line.stockItemId??line.product??(lines.length===1?o.product:null);
+   const productId=line.catalogProductId??line.productId;
+   const sku=getSku(line);
+   const providedName=normal(line.productName||line.name||line.title||o.productName||'');
+   let st=byId(stocks,stockId)||bySku(stocks,sku)||byName(stocks,providedName);
+   let p=byId(products,productId)||byId(products,stockId)||bySku(products,sku)||bySku(products,getSku(st))||byName(products,normal(st?.name||''))||byName(products,providedName);
+   if(!st&&p)st=bySku(stocks,getSku(p))||byName(stocks,normal(p.name));
+   const name=String(p?.name||st?.name||line.productName||line.name||line.title||o.productName||'').trim();
+   // Il nome completo distingue formulazioni/confezioni; SKU diversi dello STESSO nome non sdoppiano la classifica.
+   // Senza alcun nome disponibile non si uniscono prodotti sconosciuti tra loro.
+   const full=normal(name);
+   const key=full?'name:'+full:sku?'sku:'+sku:'unknown:'+String(stockId??productId??o.id??o.ref??'non_identificato');
+   if(!full)unmatched++;
+   if(!items.has(key))items.set(key,{name:name||('Prodotto da identificare · '+String(stockId??productId??o.ref??'')),qty:0,orders:0,profit:0,pricedQty:0,orderIds:new Set(),customers:new Map(),channels:new Map(),recent:[]});
+   const row=items.get(key);row.qty+=qty;row.orders++;units+=qty;used=true;
+   const orderKey=String(o.id??db.orders.indexOf(o));row.orderIds.add(orderKey);
+   const channel=String(o.platform||'Canale non indicato');row.channels.set(channel,(row.channels.get(channel)||0)+qty);
+   const person=kingEbayClientOf(o);
+   const explicit=[o.customerName,o.buyerName,o.fullName].some(v=>typeof v==='string'&&v.trim());
+   if(person.buyer!=='Cliente da verificare'&&(explicit||person.lookup)){
+    const ck=person.phone.replace(/\D/g,'')||normal(person.buyer);if(ck){let c=row.customers.get(ck);if(!c){c={name:person.buyer,lookup:person.lookup,qty:0,orders:new Set()};row.customers.set(ck,c);}c.qty+=qty;c.orders.add(orderKey);}
+   }
+   row.recent.push({ts:timestamp,qty,platform:channel});
+   const rawSale=line.saleUnitPrice??line.unitPrice??(lines.length===1?o.saleUnitPrice:null)??p?.saleUnitPrice;
+   const sale=rawSale==null||rawSale===''?null:Number(rawSale),cost=kingSalesCost(p);
+   if(sale!==null&&Number.isFinite(sale)&&cost!==null){const margin=(sale-cost)*qty;row.profit+=margin;row.pricedQty+=qty;knownProfit+=margin;pricedUnits+=qty;}
+  }
+  if(used)orders++;
+ }
+ const list=[...items.values()].sort((a,b)=>sort==='profit'?b.profit-a.profit||b.qty-a.qty:b.qty-a.qty||b.profit-a.profit);
+ list.forEach((row,i)=>row.rank=i+1);
+ return items;
+}
+function kingUnifiedName(x){return kingSearchNormalize(x?.name||'');}
+function kingUnifiedGroups(){
+ const groups=[];
+ for(const [kind,records] of [['catalog',db.products||[]],['stock',db.stock||[]]]){
+  for(const x of records){
+   const sku=kingSkuOf(x).toLowerCase(),name=kingUnifiedName(x);
+   let candidates=sku?groups.filter(g=>g.sku===sku):[];
+   if(!candidates.length&&name)candidates=groups.filter(g=>g.name===name&&(!g.sku||!sku));
+   let g=candidates.length===1?candidates[0]:null;
+   if(!g){g={sku,name,catalog:[],stock:[]};groups.push(g);}
+   if(!g.sku&&sku)g.sku=sku;
+   g[kind].push(x);
+  }
+ }
+ return groups;
+}
+function kingUnifiedGroupFor(x,groups){return groups.find(g=>g.catalog.includes(x)||g.stock.includes(x));}
+function kingUnifiedLinks(g){
+ const seen=new Set(),out=[];
+ for(const x of [...g.catalog,...g.stock])for(const l of kingProductLinks(x)){
+  const url=secureUrl(l.url);if(!url||seen.has(url))continue;seen.add(url);out.push({...l,url});
+ }
+ return out;
+}
+function kingUnifiedLinksHtml(g){
+ const links=kingUnifiedLinks(g);return links.length?`<div class="king-search-product-links">${links.map(l=>{let host='Link';try{host=new URL(l.url).hostname.replace(/^www\./,'')}catch{}return `<a class="btn small" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(l.title||host)}</a>`}).join('')}</div>`:'';
+}
+function kingUnifiedSalesHtml(x,index){
+ const name=kingUnifiedName(x),sku=kingSkuOf(x).toLowerCase();
+ const data=index.get('name:'+name)||(!name&&sku?index.get('sku:'+sku):null);
+ const count=data?.qty||0,orders=data?.orderIds.size||0;
+ const customers=data?[...data.customers.values()].sort((a,b)=>b.qty-a.qty||b.orders.size-a.orders.size||a.name.localeCompare(b.name,'it')):[];
+ const people=customers.map(c=>`<li><a href="./clienti.html${c.lookup?'?cliente='+encodeURIComponent(c.lookup):''}">${esc(c.name)}</a> · ${c.qty} pz · ${c.orders.size} ord.</li>`).join('');
+ const channels=data?[...data.channels].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li>${esc(k)} · ${v} pz</li>`).join(''):'';
+ const recent=data?data.recent.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5).map(r=>`<li>${Number.isFinite(r.ts)?esc(new Date(r.ts).toLocaleDateString('it-IT')):'Data da verificare'} · ${esc(r.platform)} · ${r.qty} pz</li>`).join(''):'';
+ return `<div class="king-unified-sales"><div class="king-unified-metrics"><span><b>${count}</b><small>Pezzi venduti</small></span><span><b>${orders}</b><small>Ordini</small></span><span><b>${data?.rank?'#'+data.rank:'—'}</b><small>Bestseller storico</small></span></div>${count?`<details><summary>📊 Dettagli vendite e clienti (${customers.length} noti)</summary><small>Per account</small><ul>${channels}</ul><small>Ultime vendite</small><ul>${recent}</ul><small>Clienti per pezzi acquistati</small>${people?'<ul>'+people+'</ul>':'<p>Nessun cliente identificabile nei dati.</p>'}<a href="./clienti.html">👥 Rubrica clienti ↗</a></details>`:''}<small>Vendite registrate nel gestionale · classifica storica per pezzi.</small></div>`;
+}
+function kingUnifiedPricesHtml(p){
+ if(!p)return '';
+ const cost=kingSalesCost(p),sale=p.saleUnitPrice;
+ const known=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+ return `<div class="king-unified-prices"><span>💶 Acquisto / pz: <b>${known(cost)?kingSalesEuro(cost):'—'}</b></span><span>💙 Vendita / pz: <b>${known(sale)?kingSalesEuro(sale):'—'}</b></span>${known(p.catalogPrice)&&(!known(cost)||Number(p.catalogPrice)!==Number(cost))?`<span>Prezzo catalogo: <b>${kingSalesEuro(p.catalogPrice)}</b></span>`:''}</div>`;
+}
+function kingUnifiedLocationsHtml(g,controls){
+ if(!g.stock.length)return '<small>Nessuna posizione in magazzino registrata.</small>';
+ return g.stock.map(st=>{const box=getBox(st.boxId);return `<div class="king-unified-location"><small>📦 ${esc(box?.name||'Senza scatola')} · 📍 ${esc(boxLocation(box))}</small>${controls?kingInlineQty(st):''}</div>`}).join('');
+}
+
 function kingSearchResults(){
  const raw=$("kingSearchInput").value.trim().toLocaleLowerCase("it-IT");
  const q=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -2188,7 +2309,7 @@ function kingSearchResults(){
   $("kingLinkProvider").value=domain;kingSetSearchMode("links");return;
  }
  const results=[],seen=new Set();
- const add=(title,sub,url,stockId,product)=>{if(!seen.has(url)){seen.add(url);results.push({title,sub,url,stockId,product});}};
+ const add=(title,sub,url,stockId,product,group)=>{const key=group||url;if(!seen.has(key)){seen.add(key);results.push({title,sub,url,stockId,product,group});}};
  const pages=[
   ["ordini","🛒 Ordini eBay / Etsy","ordini ordine ordinare acquisto acquistare vendita vendite spedizione spedire registra ordine registrare ordine"],
   ["strategiche","🛡️ Riordino e Scorte Strategiche","riordino intelligente scorte strategiche esauriti monitoraggio disponibilità spirulina allarme avvisi"],
@@ -2211,20 +2332,57 @@ function kingSearchResults(){
  if(q){
   LOC.forEach(c=>{if(match(c[1]+' '+c[0]))add(c[2]+' '+c[1],'Scheda nazione e fornitori','?page=paesi&country='+encodeURIComponent(c[0]));});
   (db.accounts||[]).forEach(a=>{if(match(a.name+' '+a.supplier+' '+name(a.country)))add('🔐 '+a.name,'Account fornitore · '+name(a.country),'?page=account&focus='+encodeURIComponent(a.id));});
-  (db.stock||[]).forEach(a=>{if(match(String(a.name)+' '+kingSkuOf(a)))add('📦 '+a.name,'Magazzino · quantità '+(Number(a.qty)||0),'?page=magazzino&find='+encodeURIComponent(a.name),a.id,a);});
-  (db.products||[]).forEach(a=>{if(match(String(a.name)+' '+kingSkuOf(a)))add('🔗 '+a.name,'SKU '+kingSkuOf(a)+' · Catalogo','?page=prodotti&sku='+encodeURIComponent(kingSkuOf(a)),null,a);});
+  for(const g of kingUnifiedGroups()){
+   if(![...g.catalog,...g.stock].some(x=>match(String(x.name)+' '+kingSkuOf(x))))continue;
+   const p=g.catalog[0],st=g.stock[0],x=p||st;
+   const url=p?'?page=prodotti&find='+encodeURIComponent(kingSkuOf(p)||p.name):'?page=magazzino&find='+encodeURIComponent(st.name);
+   add(x.name,'SKU '+(kingSkuOf(x)||'—')+' · '+(p&&st?'Catalogo e magazzino':p?'Catalogo':'Magazzino'),url,st?.id,x,g);
+  }
  }
+ const sales=results.some(a=>a.product)?kingUnifiedSales():null;
  $("kingSearchResults").innerHTML=results.length?results.slice(0,35).map(a=>{
  if(!a.product)return `<div class="king-result"><a href="${esc(a.url)}"><strong>${esc(a.title)}</strong><small>${esc(a.sub)}</small></a></div>`;
- const x=a.product,photo=kingPhotoFor(x),stock=a.stockId?(db.stock||[]).find(s=>String(s.id)===String(a.stockId)):kingStockForProduct(x);
- const product=(db.products||[]).find(p=>kingSkuOf(p)&&kingSkuOf(p)===kingSkuOf(x))||(db.products||[]).find(p=>p.name===x.name);
- const links=product?kingProductLinks(product).filter(l=>secureUrl(l.url)):[];
- const seenLinks=new Set();const linkHtml=links.filter(l=>{if(seenLinks.has(l.url))return false;seenLinks.add(l.url);return true;}).slice(0,5).map(l=>{let host='Link';try{host=new URL(l.url).hostname.replace(/^www\./,'');}catch{}return `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc(l.title||host)}">↗ ${esc(host)}</a>`;}).join('');
- return `<div class="king-result king-product-result"><div class="king-search-product-line"><div class="king-search-product-main"><a href="${esc(a.url)}"><strong>${esc(a.title)}</strong><small>${esc(a.sub)}</small></a>${stock?kingInlineQty(stock):''}</div>${photo?`<img class="king-search-thumb" src="${esc(photo)}" alt="Foto ${esc(x.name)}" loading="lazy" decoding="async">`:'<span class="king-search-thumb king-search-placeholder">📦</span>'}</div>${linkHtml?`<div class="king-search-product-links">${linkHtml}</div>`:''}</div>`;
+ const x=a.product,g=a.group,photo=kingPhotoFor(x),p=g.catalog[0],st=g.stock[0];
+ const qty=g.stock.reduce((sum,row)=>sum+Math.max(0,Number(row.qty)||0),0);
+ const stockUrl=st?'?page=magazzino&find='+encodeURIComponent(st.name):'';
+ return `<div class="king-result king-product-result" data-king-search-stock="${esc(a.stockId??'')}" data-king-search-catalog="${esc((x.name+' '+kingSkuOf(x)).toLocaleLowerCase('it-IT'))}"><div class="king-search-product-line"><div class="king-search-product-main"><a href="${esc(a.url)}"><strong>${esc(a.title)}</strong><small>${esc(a.sub)}</small></a><small>📦 ${qty} confezioni in magazzino</small></div><a class="king-search-thumb-link" href="${esc(a.url)}" aria-label="Apri ${esc(x.name)}">${photo?`<img class="king-search-thumb" src="${esc(photo)}" alt="Foto ${esc(x.name)}" loading="lazy" decoding="async">`:'<span class="king-search-thumb king-search-placeholder">📦</span>'}</a></div>${kingUnifiedPricesHtml(p)}${kingUnifiedSalesHtml(x,sales)}${kingUnifiedLocationsHtml(g,true)}<div class="actions">${p?`<a class="btn small" href="${esc(a.url)}">🔗 Scheda prodotto</a>`:''}${st?`<a class="btn small" href="${esc(stockUrl)}">📦 Magazzino</a>`:''}</div>${kingUnifiedLinksHtml(g)}</div>`;
  }).join(''):'<p>Nessun risultato. Prova «ordini», «Francia» o uno SKU.</p>';
 }
 
-$("kingSearchPanel").addEventListener("click",e=>{if(e.target.id==="kingSearchPanel")kingCloseSearch();});
+$("kingSearchPanel").addEventListener("click",e=>{
+ if(e.target.id==="kingSearchPanel"){kingCloseSearch();return;}
+ if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const link=e.target.closest("#kingSearchResults a[href]");
+ if(!link||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
+ const url=new URL(link.href,location.href);
+ if(url.origin!==location.origin)return;
+ const page=url.searchParams.get("page")||"home";
+ if(url.pathname!==location.pathname){
+  $("kingSearchInput").blur();kingCloseSearch();return;
+ }
+ if(!Object.prototype.hasOwnProperty.call(pageNames,page))return;
+ const card=link.closest(".king-product-result");
+ const stockId=card?.dataset.kingSearchStock, catalogKey=card?.dataset.kingSearchCatalog;
+ e.preventDefault();
+ $("kingSearchInput").blur();
+ kingCloseSearch();
+ kingInternalNavigate(url.href);
+ if(card&&(page==="magazzino"||page==="prodotti")){
+  const expected=url.href;
+  setTimeout(()=>{
+   if(location.href!==expected||$("kingSearchPanel").classList.contains("visible"))return;
+   let dest;
+   if(page==="magazzino"){
+    const rows=Array.from(document.querySelectorAll("#stockSearchResults .stock-result"));
+    dest=rows.find(el=>stockId&&el.querySelector("[data-edit-stock]")?.dataset.editStock===stockId)||rows[0]||$("stockSearch");
+   }else{
+    const rows=Array.from(document.querySelectorAll("#productList [data-king-catalog-row]")).filter(el=>!el.classList.contains("hidden"));
+    dest=rows.find(el=>el.dataset.search===catalogKey)||rows[0]||$("kingCatalogFind");
+   }
+   dest?.scrollIntoView({block:"start"});
+  },350);
+ }
+});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")kingCloseSearch();});
 
 function countryDetailHTML(code,editable){
@@ -3005,21 +3163,23 @@ const found=db.stock.filter(x=>
 kingSearchMatch(String(x.name)+" "+kingStockRecord(x).sku,query)
 );
 
+const groups=kingUnifiedGroups(),sales=kingUnifiedSales();
 $("stockSearchResults").innerHTML=found.length
 ?found.map(x=>{
-const box=getBox(x.boxId);
+const box=getBox(x.boxId),g=kingUnifiedGroupFor(x,groups),p=g?.catalog[0];
 
 return `
 <div class="stock-result">
-<div class="king-stock-head">${kingStockThumb(x)}<strong>🔎 ${esc(x.name)}</strong></div>${kingSkuTools(x)}${kingLinksForStock(x)}
+<div class="king-stock-head">${kingStockThumb(x)}<strong>🔎 ${esc(x.name)}</strong></div>${kingSkuTools(x)}
+${kingUnifiedPricesHtml(p)}${kingUnifiedSalesHtml(p||x,sales)}
 <p>📦 <b>${esc(box?.name||"Senza scatola")}</b></p>
 <p>📍 ${esc(boxLocation(box))}</p>
 <p>Disponibili: ${kingInlineQty(x)}</p>
 <div class="actions">
 <button class="btn small"
 data-edit-stock="${esc(x.id)}">✏️ Modifica</button>
-
-</div>
+${p?`<a class="btn small" href="?page=prodotti&find=${encodeURIComponent(kingSkuOf(p)||p.name)}">🔗 Scheda prodotto</a>`:''}
+</div>${g?kingUnifiedLinksHtml(g):kingLinksForStock(x)}
 </div>`;
 }).join("")
 :"<p>Nessun prodotto trovato.</p>";
@@ -3937,11 +4097,13 @@ data-done="${esc(x.id)}">✓</button>
 }).join("")
 :"<small>Nessun ordine.</small>";
 
-const kingSalesByProduct=kingProductSalesIndex();
+const kingSalesByProduct=kingUnifiedSales();
+const kingCatalogGroups=kingUnifiedGroups();
 $("productList").innerHTML=db.products.length
 ?db.products.map(x=>{
  const st=kingStockForProduct(x);
- const q=Math.max(0,Number(st?.qty)||0);
+ const group=kingUnifiedGroupFor(x,kingCatalogGroups)||{catalog:[x],stock:st?[st]:[]};
+ const q=group.stock.reduce((sum,row)=>sum+Math.max(0,Number(row.qty)||0),0);
  const sku=kingSkuOf(x);
  const hasPrice=x.catalogPrice!==null&&x.catalogPrice!==undefined&&x.catalogPrice!==''&&Number.isFinite(Number(x.catalogPrice));
  return `<div class="row king-product-card" data-king-catalog-row="1" data-search="${esc((x.name+" "+sku).toLocaleLowerCase("it-IT"))}">
@@ -3950,11 +4112,11 @@ $("productList").innerHTML=db.products.length
    <div class="king-prod-head-actions"><button class="mini-edit" data-edit-product-full="${esc(x.id)}" title="Modifica prodotto">✏️ Modifica</button>${delButton("products",x)}</div>
   </div>
   <div class="king-prod-meta"><span>🏷️ SKU ${esc(sku||'—')}</span><span>📦 ${q} ${q===1?'confezione disponibile':'confezioni disponibili'}</span>${hasPrice?`<span>💶 € ${fmt(x.catalogPrice)}</span>`:''}</div>
-  ${kingProductSalesMarkup(x,kingSalesByProduct)}
-  ${!st||q<=0?'<div class="king-prod-status"><span class="tag bad">SCORTE ESAURITE</span></div>':''}
+  ${kingUnifiedSalesHtml(x,kingSalesByProduct)}
+  ${!group.stock.length||q<=0?'<div class="king-prod-status"><span class="tag bad">SCORTE ESAURITE</span></div>':''}
   ${kingProductActions(x)}
   <div class="king-prod-prices">${kingPurchasePriceMarkup(x)}${kingSalePriceMarkup(x)}</div>
-  <div class="king-prod-bottom"><div class="king-catalog-qty"><small>📦 Magazzino</small>${kingInlineQty(st)}</div>${kingLinksMarkup(x,"prodotti")}</div>
+  <div class="king-prod-bottom"><div class="king-catalog-qty"><small>📦 Magazzino</small>${group.stock.length>1?kingUnifiedLocationsHtml(group,true):kingInlineQty(group.stock[0]||null)+kingUnifiedLocationsHtml(group,false)}</div>${kingLinksMarkup({...x,links:kingUnifiedLinks(group)},"prodotti")}</div>
  </div>`;
 }).join('')
 :"<small>Nessun prodotto.</small>";
