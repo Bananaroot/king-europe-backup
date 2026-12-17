@@ -61,7 +61,7 @@ if(old&&p.baseline!==undefined){
  const last=[old.manual?.at(-1),old.publicLog?.at(-1),old.start].filter(x=>validAt(x?.at)).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0];
  if((last?.at||'')!==p.baseline&&last?.at!==at)throw Error('Profilo aggiornato altrove. Annota le modifiche, scarta la bozza e rileggi i risultati prima di salvare.')
 }
-const a={...prev,user,start:prev.start||p.values,manual:[...(prev.manual||[]).filter(x=>x.at!==at),{...p.values,at}].sort((a,b)=>a.at.localeCompare(b.at)).slice(-60)};if(old?.user===user){const prior=[...(prev.manual||[]).slice(-1),...(prev.publicLog||[]).slice(-1)].sort((x,y)=>String(y.at).localeCompare(String(x.at)))[0]||prev.start||{};const delta={};for(const k of ['followers','sold','listings'])if(Number.isFinite(prior[k])&&Number.isFinite(p.values[k])&&prior[k]!==p.values[k])delta[k]=p.values[k]-prior[k];if(Object.keys(delta).length){a.publicAlerts=[...(a.publicAlerts||[]),{at,...delta,source:'manual'}].slice(-80);a.soldPending=(a.soldPending||0)+Math.max(0,delta.sold||0)}}if(p.photo!==undefined)a.photo=p.photo;d.accounts[n]=a})}
+const a={...prev,user,start:prev.start||p.values,manual:[...(prev.manual||[]).filter(x=>x.at!==at),{...p.values,at}].sort((a,b)=>a.at.localeCompare(b.at)).slice(-60)};if(old?.user===user){const prior=[...(prev.manual||[]).slice(-1),...(prev.publicLog||[]).slice(-1)].sort((x,y)=>String(y.at).localeCompare(String(x.at)))[0]||prev.start||{};const delta={};for(const k of ['followers','sold','listings'])if(Number.isFinite(prior[k])&&Number.isFinite(p.values[k])&&prior[k]!==p.values[k])delta[k]=p.values[k]-prior[k];if(p.soldChange!==undefined){delete delta.sold;if(Number.isSafeInteger(p.soldChange)&&p.soldChange!==0)delta.sold=p.soldChange}if(Object.keys(delta).length){a.publicAlerts=[...(a.publicAlerts||[]),{at,...delta,source:'manual'}].slice(-80);a.soldPending=(a.soldPending||0)+Math.max(0,delta.sold||0)}}if(p.soldAnchor!==undefined){if(p.soldAnchor===null){a.kingSoldAnchor=null;a.kingSoldClearedAt=at}else{a.kingSoldAnchor=p.soldAnchor;delete a.kingSoldClearedAt}}if(p.photo!==undefined)a.photo=p.photo;d.accounts[n]=a})}
 function savePhoto(n,user,photo){if(!names.includes(n)||!user)throw Error('Prima configura il profilo nel Monitor account eBay.');if(photo!==null&&!photoOK(photo))throw Error('Foto non valida.');return transact(d=>{const a=d.accounts[n];if(!a||a.user!==user)throw Error('Profilo non configurato o cambiato. Apri il Monitor account eBay.');a.photo=photo})}
 function importSeed(seed){return transact(d=>{for(const n of names){const s=seed[n];if(!s)continue;const user=norm(s.user);validateUser(user);const values=Object.fromEntries(valueKeys.map(k=>[k,s[k]??null]));validateValues(values);if(Number.isSafeInteger(s.units)&&s.units>=0)values.units=s.units;if(d.accounts[n]){const existing=d.accounts[n];if(norm(existing.user)===user&&!Object.prototype.hasOwnProperty.call(existing,'photo')&&!localStorage.getItem('keImg'+n)&&photoOK(s.photo))existing.photo=s.photo;continue}if(Object.entries(d.accounts).some(([k,a])=>k!==n&&norm(a.user)===user))continue;d.accounts[n]={user,start:values,manual:[{...values,at:'2026-12-12'}]};if(photoOK(s.photo))d.accounts[n].photo=s.photo}})}
 const draftKey=n=>key()+':draft:'+n;
@@ -72,6 +72,31 @@ async function makePhoto(source){let img,release=()=>{};try{if(typeof source==='
 const publicUsers=['serda6262','kingintegratorialimentari','va_453875','tonykingintegratorialimentari'];
 const publicFields=['followers','sold','listings','percent','score'];
 const validAt=x=>typeof x==='string'&&Number.isFinite(Date.parse(x));
+
+// Contatore derivato: una registrazione KING per ID, non per pezzo. Nessuna scrittura degli ordini.
+const ordersKey='king_europe_manager_EMERGENZA_2026_v1';
+let ordersRaw,ordersCache=null;
+function localOrders(){try{const raw=localStorage.getItem(ordersKey);if(raw!==ordersRaw){ordersRaw=raw;const d=JSON.parse(raw||'null');ordersCache=Array.isArray(d?.orders)?d.orders:null}return ordersCache}catch{return null}}
+function saleAccount(o){const s=String(o?.platform??o?.accountName??o?.sellerAccount??o?.account??o?.store??'').toLowerCase();if(!/\bebay\b/.test(s))return null;if(/\bgiancarla\b/.test(s))return 'Giancarla';if(/\bvania\b/.test(s))return 'Vania';if(/\bserghei\b/.test(s))return 'Serghei';if(/\b(?:monene|tony\s+king|tonykingintegratorialimentari)\b/.test(s))return 'Monene';return null}
+function saleTime(o){const raw=o?.createdAt??o?.created_at??o?.orderDate??o?.saleDate??o?.date; if(typeof raw==='number')return raw<1e11?raw*1000:raw;return Date.parse(raw||'')}
+const validCount=x=>Number.isSafeInteger(x)&&x>=0;
+function soldAnchor(a){if(a?.kingSoldClearedAt&&!a.kingSoldAnchor)return null;if(a?.kingSoldAnchor&&validCount(a.kingSoldAnchor.sold)&&validAt(a.kingSoldAnchor.at))return {sold:a.kingSoldAnchor.sold,at:a.kingSoldAnchor.at,credit:validCount(a.kingSoldAnchor.credit)?a.kingSoldAnchor.credit:0};const row=[...(a?.manual||[]),...(a?.publicLog||[])].filter(x=>validCount(x.sold)&&validAt(x.at)&&(!x.observed||x.observed.includes('sold'))).sort((x,y)=>Date.parse(y.at)-Date.parse(x.at))[0];if(row)return {sold:row.sold,at:row.at,credit:0};if(validCount(a?.start?.sold)&&validAt(a.start.at))return {sold:a.start.sold,at:a.start.at,credit:0};return null}
+function soldProjection(a,n,orders=localOrders()){
+ const anchor=soldAnchor(a);const seen=new Set(),keys=new Set();let registered=0,after=0;const available=Array.isArray(orders);
+ for(const o of available?orders:[]){if(saleAccount(o)!==n||o.id==null||String(o.id)===''||seen.has(String(o.id)))continue;seen.add(String(o.id));const k=String(o.stockSaleKey||'').trim().toLowerCase();if(k&&keys.has(k))continue;if(k)keys.add(k);registered++;if(anchor&&saleTime(o)>Date.parse(anchor.at))after++}
+ const credit=anchor?.credit||0,extra=Math.max(0,after-credit);
+ const total=anchor?anchor.sold+extra:!a?.kingSoldClearedAt&&validCount(a?.start?.sold)?a.start.sold:null;
+ return {anchor,registered:available?registered:null,after:available?after:null,extra:available?extra:0,remaining:Math.max(0,credit-after),total,available};
+}
+function makeSoldAnchor(a,n,total,at,creditInput,force=false,orders=localOrders()){
+ const p=soldProjection(a,n,orders);if(total==null)return null;if(!validCount(total)||!validAt(at))throw Error('Totale venduti non valido.');
+ if(!force&&total===p.total&&creditInput==null&&p.anchor)return p.anchor;
+ const suggestion=p.total==null?0:Math.max(0,total-p.total)+p.remaining;
+ const credit=creditInput==null?Math.min(total,suggestion):creditInput;
+ if(!validCount(credit)||credit>total)throw Error('Le vendite già incluse devono essere comprese tra zero e il totale.');
+ return {sold:total,at,credit};
+}
+
 function mergePublic(d,feed){
  if(feed?.schema!==1||!feed.results||typeof feed.results!=='object')throw Error('Formato risultati pubblici non valido.');
  let changed=false;
@@ -102,7 +127,7 @@ function mergePublic(d,feed){
 }
 
 let warning='';
-function report(d){
+function reportWeb(d){
  const rows=['Serghei','Giancarla','Vania','Monene'].map(n=>d.accounts[n]).filter(a=>a?.user);
  const current=rows.filter(a=>validAt(a.attempt)&&validAt(d.lastRun));
  const ok=current.filter(a=>Date.parse(a.publicLog?.at(-1)?.at)===Date.parse(a.attempt)).length;
@@ -160,5 +185,7 @@ function progress(n,a,v){
  }
  return info+'</div>'
 }
-window.KingEbayProfiles={trend,change,goals,saveGoals,progress,report,names,key,requestCheck,workflowUrl,memory,hydrate,read:readPublic,transact,saveProfile,savePhoto,importSeed,norm,validateUser,validateValues,picture,makePhoto,getDraft,setDraft};
+function report(d){return 'Modalità manuale · venduti aggiornati dagli ordini KING registrati'}
+function readSaved(){return transact(null,true)}
+window.KingEbayProfiles={trend,change,goals,saveGoals,progress,report,reportWeb,names,key,requestCheck,workflowUrl,memory,hydrate,read:readSaved,readPublic,transact,saveProfile,savePhoto,importSeed,norm,validateUser,validateValues,picture,makePhoto,getDraft,setDraft,soldProjection,makeSoldAnchor};
 })();
