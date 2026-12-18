@@ -44,6 +44,20 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 .king-shortcuts .quicklinks{margin-top:11px}
 .king-shell-header a:focus-visible,.king-page-backbar a:focus-visible,.king-sync-line a:focus-visible{outline:3px solid #4d9ac8;outline-offset:3px}
 @media (max-width:410px){.king-shell-header{padding:18px 10px 22px}.king-shell-header .king-logo-link{font-size:14px}.king-sync-line{gap:7px}}
+/* Una sola fonte per il totale eBay; contatori KING separati. */
+.king-account-note{font-size:12px;color:#527085;margin:0 0 12px;line-height:1.45}
+.king-archive-heading{font-size:13px;font-weight:800;color:#386b88;margin:16px 0 5px}
+.tab .tab-king{display:block;font-size:11px;font-weight:750;color:#315d77;margin-top:8px;line-height:1.35}
+.tab .tab-king+small{font-size:11px;color:#58778b}
+.king-rank-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #deebf1;min-width:0}
+.king-rank-row .thumb{width:58px;height:66px;flex:0 0 58px}
+.king-rank-info{min-width:0;flex:1;overflow-wrap:anywhere}
+.king-rank-info strong,.king-rank-info a{font-weight:750;color:var(--ink);font-size:15px;line-height:1.35;display:block}
+.king-rank-info a{text-decoration:none}
+.king-rank-info a:hover{text-decoration:underline}
+.king-rank-meta{font-size:13px;color:#07675f;margin-top:4px}
+.king-rank-thumb-link{display:block;flex:0 0 58px;border-radius:10px}
+@media(max-width:410px){.tab .tab-king,.tab .tab-king+small{font-size:10px}.king-rank-row .thumb{width:51px;height:59px;flex-basis:51px}.king-rank-thumb-link{flex-basis:51px}}
 </style>
 <script id="king-photo-archive-v2">
 /* KING SYNC FOTO: solo immagini di catalogo, nessun ordine, cliente o token. */
@@ -167,7 +181,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 </style><div id="keOverview"   class="ke-overview" aria-label="Riepilogo dei profili"></div>
 
 <div id="keAlerts" class="ke-alerts" aria-live="polite"></div><h2 class="ke-title" id="keSelectTitle">Progresso per account</h2><div id="kePicker" class="ke-picker" role="group" aria-labelledby="keSelectTitle"></div>
-<div class="ke-hint"><strong>Vista generale</strong>Tocca la foto o il nome per aprire i dettagli, lo storico e gli ordini di un solo account. Venduti stimati dal totale eBay salvato e dagli ordini KING successivi. Inserzioni e follower restano manuali.</div>
+<div class="ke-hint"><strong>Vista generale</strong>Tocca la foto o il nome per aprire i dettagli, lo storico e gli ordini di un solo account. Venduti eBay: totale storico salvato, più i nuovi ordini KING non ancora compresi. I numeri sotto distinguono il totale eBay dagli ordini documentati in KING. Inserzioni e follower restano manuali.</div>
 <button type="button" id="keBack" hidden>↑ Torna alla vista generale</button><details class="ke-extra"><summary>Aggiorna da un profilo eBay</summary>
 <p>Apri il profilo e copia l’intestazione con il nome utente. Su iPhone puoi selezionare il testo anche dalla foto dello schermo. Incolla qui solo i contatori di un account per volta.</p>
 <textarea id="paste12" maxlength="1600" rows="4" placeholder="Nome utente, follower, venduti, in vendita, feedback" aria-label="Testo da eBay"></textarea>
@@ -193,9 +207,13 @@ function drawOverview(){
  const percentages=stats.filter(x=>x.a.user&&known(x.pct)).map(x=>Number(x.pct));const unanimous=percentages.length>0&&percentages.every(x=>x===percentages[0]);
  const pct=unanimous?percentages[0]+'%':percentages.length?Math.min(...percentages)+'–'+Math.max(...percentages)+'%':'—';
  const coverage=k=>stats.filter(x=>x.a.user&&known(x.v[k])).length+'/4';
- const kpis=[[sum('sold'),'Oggetti venduti · '+coverage('sold')],[sum('listings'),'In vendita · '+coverage('listings')],[sum('followers'),'Follower · '+coverage('followers')],[pct,'Feedback positivi · '+percentages.length+'/4']];
+ const kpis=[[sum('sold'),'Venduti eBay (stima) · '+coverage('sold')],[sum('listings'),'In vendita · '+coverage('listings')],[sum('followers'),'Follower · '+coverage('followers')],[pct,'Feedback positivi · '+percentages.length+'/4']];
  el('keOverview').innerHTML=kpis.map(([v,k])=>'<div class="ke-kpi"><strong>'+esc(v)+'</strong><span>'+esc(k)+'</span></div>').join('');
- el('kePicker').innerHTML=names.map(n=>{const {a,v,pct,pic}=profileStats(n);const photo=pic&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(pic)?'<img alt="" src="'+esc(pic)+'">':displayName(n)[0];return '<button type="button" class="ke-pick" data-profile="'+n+'" aria-pressed="false" aria-controls="ke-profile-'+n+'"><span class="ke-avatar">'+photo+'</span><strong>'+displayName(n)+'</strong><b>'+esc(v.sold??'—')+' venduti</b><b style="color:#18577e">'+esc(v.listings??'—')+' attive</b><span>'+esc(v.followers??'—')+' follower</span><span>'+esc(v.percent==null?'—':v.percent+'%')+' positivi</span><small>'+(!v.at?'Dati salvati':!v.observed?'Manuale':Date.parse(v.at)!==Date.parse(a.attempt)?'Storico':v.observed.length<5?'Web parziale':'Web')+' · '+fmt(v.at)+'</small></button>'}).join('');
+ el('kePicker').innerHTML=names.map((n,i)=>{const {a,v,pct,pic}=stats[i];const photo=pic&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(pic)?'<img alt="" src="'+esc(pic)+'">':displayName(n)[0];return '<button type="button" class="ke-pick" data-profile="'+n+'" aria-pressed="false" aria-controls="ke-profile-'+n+'"><span class="ke-avatar">'+photo+'</span><strong>'+displayName(n)+'</strong><b>'+esc(v.sold??'—')+' venduti</b><b style="color:#18577e">'+esc(v.listings??'—')+' attive</b><span>'+esc(v.followers??'—')+' follower</span><span>'+esc(v.percent==null?'—':v.percent+'%')+' positivi</span><small>'+(!v.at?'Dati salvati':!v.observed?'Manuale':Date.parse(v.at)!==Date.parse(a.attempt)?'Storico':v.observed.length<5?'Web parziale':'Web')+' · '+fmt(v.at)+'</small></button>'}).join('');
+ const totals=Object.fromEntries(names.map((n,i)=>[n,known(stats[i].v.sold)?Number(stats[i].v.sold):null]));
+ const configured=stats.filter(x=>x.a.user&&known(x.v.sold));
+ window.KING_CENTRO_EBAY_TOTALS=Object.freeze({accounts:Object.freeze(totals),total:configured.length?configured.reduce((n,x)=>n+Number(x.v.sold),0):null,coverage:configured.length});
+ window.dispatchEvent(new Event('king-centro-ebay-totals'));
 }
 function alertText(t){return [t.followers!=null?'Follower '+(t.followers>0?'+':'')+t.followers:null,t.sold!=null?'Venduti '+(t.sold>0?'+':'')+t.sold:null,t.listings!=null?'In vendita '+(t.listings>0?'+':'')+t.listings:null,t.units!=null?'Vecchio contatore da verificare '+t.units:null].filter(Boolean).join(' · ')}
 function statusPublic(a){return a.user?'Dati profilo salvati · lettura eBay in pausa':'Da configurare'}
@@ -349,7 +367,7 @@ el('ke').ontoggle=()=>{if(el('ke').open)refresh()};
 if(location.hash==='#ke')el('ke').open=true;
 })();
 </script>
-<section class="card"><div class="eyebrow">SELEZIONA UN ACCOUNT</div><div class="tabs" id="accountTabs" role="group" aria-label="Filtra per account eBay"></div><div class="summary" aria-live="polite"><div><strong id="metricOrders">—</strong><small>Ordini</small></div><div><strong id="metricUnits">—</strong><small>Pezzi</small></div><div><strong id="metricItems">—</strong><small>Prodotti diversi</small></div></div><details style="margin-top:14px" open><summary id="topName11">Prodotti più venduti in KING</summary><label>Periodo della classifica <select id="period11"><option value="0">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><small>Solo ordini registrati in KING che corrispondono alla ricerca.</small><div id="top11"></div></details><p id="status" class="notice" role="status">Lettura archivio in corso…</p></section>
+<section class="card"><div class="eyebrow">SELEZIONA UN ACCOUNT</div><p class="king-account-note">Il totale venduti eBay è lo stesso del monitor sopra. Gli ordini e i pezzi KING sono solo quelli presenti nel gestionale, non vendite da sommare al totale eBay.</p><div class="tabs" id="accountTabs" role="group" aria-label="Filtra per account eBay"></div><div class="king-archive-heading">Archivio KING · <span id="archiveAccount">Tutti</span></div><div class="summary" aria-live="polite"><div><strong id="metricOrders">—</strong><small>Ordini KING</small></div><div><strong id="metricUnits">—</strong><small>Pezzi KING</small></div><div><strong id="metricItems">—</strong><small>Prodotti diversi</small></div></div><details style="margin-top:14px" open><summary id="topName11">Prodotti più venduti in KING</summary><label>Periodo della classifica <select id="period11"><option value="0">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><small>Solo ordini registrati in KING che corrispondono alla ricerca.</small><p id="duplicateViewNote" class="notice" hidden></p><div id="top11"></div></details><p id="status" class="notice" role="status">Lettura archivio in corso…</p></section>
 <section class="card"><h2 id="listTitle">📋 Ordini registrati</h2><div class="tools"><div class="search"><label for="search">Cerca cliente, prodotto, data o riferimento</label><input id="search" type="search" autocomplete="off" placeholder="Es. multivitamin, Gianni…"></div><div class="filter"><label for="sort">Ordina per</label><select id="sort"><option value="recent">Più recenti</option><option value="oldest">Più vecchi</option><option value="pieces">Più pezzi</option></select></div><button class="btn" id="refresh" type="button">↻ Leggi ordini GitHub</button></div><p id="count" class="count" role="status"></p><div id="orders"></div><button id="more" class="loadmore" type="button" hidden>Mostra altri ordini ↓</button><p class="private">🔒 All’apertura vedi gli ordini locali. Leggi ordini GitHub aggiorna solo questa vista dal backup privato. Non registra nuovi ordini, non modifica scorte e non pubblica dati dei clienti su GitHub.</p></section>
 <footer>KING EUROPE · Collegamenti rapidi tra ordini, clienti e prodotti</footer>
 </main>
@@ -357,7 +375,7 @@ if(location.hash==='#ke')el('ke').open=true;
 (()=>{'use strict';
 const KEY='king_europe_manager_EMERGENZA_2026_v1';
 const $=id=>document.getElementById(id);
-const accounts=['Giancarla','Vania','Serghei','Tonio','Monene'];
+const accounts=['Serghei','Giancarla','Vania','Monene','Tonio','Non assegnato'];
 const nameNorm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const qty=v=>{if(v===null||v===undefined||v==='')return 0;const n=Number(typeof v==='string'?v.trim().replace(',','.'):v);return Number.isFinite(n)&&n>0?n:0;};
@@ -368,7 +386,7 @@ function ebayAccount(o){const raw=String(o?.platform??o?.accountName??o?.sellerA
 function dateInfo(o){const raw=o.orderDate||o.saleDate||o.date||o.createdAt||o.created_at||'';if(!raw)return {ts:0,label:'Data da verificare'};let dt;if(typeof raw==='number')dt=new Date(raw<1e11?raw*1000:raw);else{const m=String(raw).match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);dt=m?new Date(+m[3],+m[2]-1,+m[1]):new Date(raw);}return Number.isFinite(dt.getTime())?{ts:dt.getTime(),label:dt.toLocaleDateString('it-IT')}:{ts:0,label:'Data da verificare'};}
 function safeImage(v){const t=String(v||'').trim();if(/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(t))return t;try{const u=new URL(t);return u.protocol==='https:'?u.href:'';}catch{return '';}}
 function sku(v){return String(v?.catalogSku||v?.sku||v?.productSku||'').trim().toLowerCase();}
-let db=null,records=[],selected='Tutti',limit=20;
+let db=null,records=[],selected='Tutti',limit=20,duplicateRows=0;
 let byProductId=new Map(),byProductSku=new Map(),byProductName=new Map(),byStockId=new Map(),byStockSku=new Map(),byStockName=new Map();
 function productLookups(){const products=Array.isArray(db?.products)?db.products:[],stock=Array.isArray(db?.stock)?db.stock:[];byProductId=new Map(products.filter(x=>x?.id!=null).map(x=>[String(x.id),x]));byProductSku=new Map(products.filter(x=>sku(x)).map(x=>[sku(x),x]));byProductName=new Map(products.filter(x=>x.name).map(x=>[nameNorm(x.name),x]));byStockId=new Map(stock.filter(x=>x?.id!=null).map(x=>[String(x.id),x]));byStockSku=new Map(stock.filter(x=>sku(x)).map(x=>[sku(x),x]));byStockName=new Map(stock.filter(x=>x.name).map(x=>[nameNorm(x.name),x]));}
 function linesFor(o){const entries=Array.isArray(o.items)&&o.items.length?o.items:[o];return entries.filter(x=>x&&typeof x==='object').map(x=>{
@@ -390,10 +408,24 @@ function linesFor(o){const entries=Array.isArray(o.items)&&o.items.length?o.item
 function makeRecord(o,i){const account=ebayAccount(o);if(!account)return null;const date=dateInfo(o),phone=pickPhone(o.ref,o),customer=parseName(o.ref,o),lines=linesFor(o),pieces=lines.reduce((s,l)=>s+l.pieces,0);
  const query=phone||((customer&&customer.split(/\s+/).length>=2)?customer:'');
  return {o,i,account,date,phone,customer:customer||'Cliente da verificare',query,lines,pieces};}
+function readRecords(orders){
+ const seenIds=new Set(),seenKeys=new Set();duplicateRows=0;const out=[];
+ for(const [i,o] of orders.entries()){
+  const account=ebayAccount(o);if(!account||!o||typeof o!=='object')continue;
+  const id=String(o.id??'').trim(),key=String(o.stockSaleKey??'').trim().toLowerCase();
+  const idTag=id?account+':'+id:'',keyTag=key?account+':'+key:'';
+  if(idTag&&seenIds.has(idTag)||keyTag&&seenKeys.has(keyTag)){duplicateRows++;continue;}
+  if(idTag)seenIds.add(idTag);if(keyTag)seenKeys.add(keyTag);
+  const rec=makeRecord(o,i);if(rec)out.push(rec);
+ }
+ return out;
+}
+function marketNumber(o){return String(o.marketOrderNumber||'').trim()||String(o.ref||'').match(/(?:^|[^\d])(\d{2}-\d{5}-\d{5})(?!\d)/)?.[1]||'';}
+function accountLabel(n){return n==='Monene'?'Tony King':n;}
 function text(el,tag,value,cls){const t=document.createElement(tag);if(cls)t.className=cls;t.textContent=value;el.append(t);return t;}
 function linkButton(parent,title,url){const a=document.createElement('a');a.className='btn';a.href=url;a.textContent=title;parent.append(a);return a;}
 function productEl(l){const el=document.createElement(l.href?'a':'div');el.className='product'+(l.href?'':' unlinked');if(l.href){el.href=l.href;el.title='Apri scheda prodotto';}const photo=document.createElement('span');photo.className='thumb';if(l.photo){const img=document.createElement('img');img.src=l.photo;img.alt='Foto prodotto';img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.remove();photo.textContent='📦';});photo.append(img);}else{photo.textContent='📦';photo.setAttribute('aria-hidden','true');}el.append(photo);text(el,'span',l.name+(l.href?' ↗':''),'name');text(el,'span',l.pieces>0?l.pieces+' pz':'Q.tà ?','qty');return el;}
-function makeOrder(r){const card=document.createElement('article');card.className='order';const top=text(card,'div','', 'order-top');text(top,'span',r.date.label+' · eBay '+r.account,'order-date');text(top,'span',r.pieces+' pz','order-pill');text(card,'div',r.customer,'buyer');if(r.phone)text(card,'div','📱 '+(r.phone.startsWith('0')?r.phone:'+39 '+r.phone),'buyer-sub');const products=document.createElement('div');products.className='products';r.lines.forEach(l=>products.append(productEl(l)));if(!r.lines.length)text(products,'p','Nessun prodotto associato a questo ordine.','sub');card.append(products);
+function makeOrder(r){const card=document.createElement('article');card.className='order';const top=text(card,'div','', 'order-top');text(top,'span',r.date.label+' · eBay '+r.account,'order-date');text(top,'span',r.pieces+' pz','order-pill');text(card,'div',r.customer,'buyer');if(r.phone)text(card,'div','📱 '+(r.phone.startsWith('0')?r.phone:'+39 '+r.phone),'buyer-sub');if(marketNumber(r.o))text(card,'div','Numero ordine: '+marketNumber(r.o),'buyer-sub');const products=document.createElement('div');products.className='products';r.lines.forEach(l=>products.append(productEl(l)));if(!r.lines.length)text(products,'p','Nessun prodotto associato a questo ordine.','sub');card.append(products);
  const actions=document.createElement('div');actions.className='order-actions';const clientUrl=r.query?'./clienti.html?cliente='+encodeURIComponent(r.query):'./clienti.html';linkButton(actions,r.query?'👤 Cliente → Rubrica':'👥 Apri Rubrica',clientUrl);linkButton(actions,'📋 Storico ordini','./ordine-rapido.html#historySection');card.append(actions);
  const details=document.createElement('details');details.className='details';const summary=document.createElement('summary');summary.textContent='Altri dettagli ordine';details.append(summary);const items=[['Riferimento / dati registrati',r.o.ref||'—'],['Account',r.o.platform||r.account],['Destinazione',r.o.country||'Non disponibile'],['Modalità',r.o.fulfilment||'Non specificata'],['Scorte',r.o.stockDeducted===true?'Scaricate':r.o.stockDeducted===false?'Non scaricate':'Non verificabile'],['ID',r.o.id||'Non disponibile']];text(details,'p',items.map(([a,b])=>a+': '+String(b)).join('\n'));card.append(details);return card;}
 async function cloudOrders(){
@@ -435,16 +467,16 @@ async function syncOrders(){
  if(JSON.parse(localStorage.getItem('king_sync_queue_v1')||'[]').length)throw Error('Modifiche locali in attesa. Apri SYNC nella Home.');
  const local=JSON.parse(localStorage.getItem(KEY)||'{}');
  const ids=new Set(orders.map(y=>String(y.id)));if((local?.orders||[]).some(x=>x.id==null||!ids.has(String(x.id))))throw Error('Ordini locali assenti su GitHub. Verifica SYNC nella Home.');
- const previous=db,prevRows=records;
- try{db={...local,orders};productLookups();records=orders.map(makeRecord).filter(Boolean);update()}
- catch(e){db=previous;records=prevRows;if(db)productLookups();update();throw e}
+ const previous=db,prevRows=records,prevDuplicates=duplicateRows;
+ try{db={...local,orders};productLookups();records=readRecords(orders);update()}
+ catch(e){db=previous;records=prevRows;duplicateRows=prevDuplicates;if(db)productLookups();update();throw e}
  $('status').textContent='GitHub · '+records.length+' ordini eBay · letto alle '+new Date().toLocaleTimeString('it-IT')+' · '+sha+' · sola lettura';
  }catch(e){if(id===epoch)$('status').textContent='Vista invariata. '+e.message}
  finally{reading=false;btn.disabled=false}
 }
 
 
-function load(){epoch++;try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(!data||!Array.isArray(data.orders)){db=null;records=[];update();$('status').textContent='Nessun archivio locale trovato: apri prima la Home KING EUROPE sullo stesso browser, poi aggiorna.';return;}db=data;productLookups();records=data.orders.map(makeRecord).filter(Boolean);update();$('status').textContent='✓ Archivio eBay letto in sola lettura. Nessuna vendita o scorta modificata.';}catch(e){db=null;records=[];update();$('status').textContent='Non riesco a leggere il database locale: '+e.message;}}
+function load(){epoch++;try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(!data||!Array.isArray(data.orders)){db=null;records=[];duplicateRows=0;update();$('status').textContent='Nessun archivio locale trovato: apri prima la Home KING EUROPE sullo stesso browser, poi aggiorna.';return;}db=data;productLookups();records=readRecords(data.orders);update();$('status').textContent='✓ Archivio eBay letto in sola lettura. Nessuna vendita o scorta modificata.';}catch(e){db=null;records=[];duplicateRows=0;update();$('status').textContent='Non riesco a leggere il database locale: '+e.message;}}
 function choose(value){selected=value;limit=20;const url=new URL(location.href);if(value==='Tutti')url.searchParams.delete('account');else url.searchParams.set('account',value);history.replaceState(null,'',url.href);update();}
 function rank11(rows){
  const map=new Map();
@@ -452,15 +484,30 @@ function rank11(rows){
   const seen=new Set();
   for(const l of r.lines){
    const id=l.sku?'sku:'+l.sku:'name:'+nameNorm(l.name);
-   const item=map.get(id)||{name:l.name,sku:l.sku,units:0,orders:0};
+   const item=map.get(id)||{name:l.name,sku:l.sku,units:0,orders:0,photo:l.photo||'',href:l.href||''};
+    if(!item.photo&&l.photo)item.photo=l.photo;if(!item.href&&l.href)item.href=l.href;
    item.units+=l.pieces;if(!seen.has(id))item.orders++;seen.add(id);map.set(id,item)
   }
  }
  return [...map.values()].sort((a,b)=>b.units-a.units||b.orders-a.orders||a.name.localeCompare(b.name,'it'))
 }
-function update(){const groups=Object.fromEntries(['Tutti',...accounts,'Non assegnato'].map(k=>[k,[]]));for(const r of records){groups.Tutti.push(r);(groups[r.account]||groups['Non assegnato']).push(r);}
- const tabs=$('accountTabs');tabs.replaceChildren();for(const n of ['Tutti',...accounts.filter(n=>n!=='Tonio'||groups.Tonio.length>0)]){const data=groups[n];const b=document.createElement('button');b.type='button';b.className='tab'+(selected===n?' active':'');b.setAttribute('aria-pressed',selected===n?'true':'false');text(b,'span',n==='Tutti'?'Tutti':n==='Monene'?'Tony King':n,'tname');text(b,'strong',String(data.length));text(b,'small','ordini');text(b,'div',data.reduce((s,r)=>s+r.pieces,0)+' pezzi','pieces');b.addEventListener('click',()=>choose(n));tabs.append(b);}
- const selectedRows=groups[selected]||groups.Tutti;const term=norm($('search').value);const filtered=selectedRows.filter(r=>!term||norm([r.customer,r.phone,r.o.ref,r.o.platform,r.o.country,r.date.label,...r.lines.map(l=>l.name),r.o.id].join(' ')).includes(term));
+function accountGroups(){const groups=Object.fromEntries(['Tutti',...accounts].map(k=>[k,[]]));for(const r of records){groups.Tutti.push(r);(groups[r.account]||groups['Non assegnato']).push(r);}return groups;}
+function renderAccountTabs(groups){
+ const totals=window.KING_CENTRO_EBAY_TOTALS;
+ const tabs=$('accountTabs');tabs.replaceChildren();
+ for(const n of ['Tutti',...accounts.filter(n=>!['Tonio','Non assegnato'].includes(n)||groups[n].length>0||selected===n)]){
+  const data=groups[n],sold=n==='Tutti'?totals?.total:totals?.accounts?.[n];
+  const b=document.createElement('button');b.type='button';b.className='tab'+(selected===n?' active':'');b.setAttribute('aria-pressed',selected===n?'true':'false');text(b,'span',accountLabel(n),'tname');
+  text(b,'strong',sold==null?'—':Number(sold).toLocaleString('it-IT'));
+  text(b,'small',n==='Tutti'?'venduti eBay · '+(totals?.coverage??0)+'/4':['Tonio','Non assegnato'].includes(n)?'non monitorato':'venduti eBay');
+  text(b,'span',data.length+' '+(data.length===1?'ordine KING':'ordini KING'),'tab-king');
+  text(b,'small',data.reduce((s,r)=>s+r.pieces,0)+' pezzi KING');
+  b.addEventListener('click',()=>choose(n));tabs.append(b);
+ }
+}
+function update(){const groups=accountGroups();renderAccountTabs(groups);$('archiveAccount').textContent=accountLabel(selected);
+ const dup=$('duplicateViewNote');dup.hidden=!duplicateRows;dup.textContent=duplicateRows?duplicateRows+' righe duplicate escluse solo dalla vista. Archivio invariato.':'';
+ const selectedRows=groups[selected]||groups.Tutti;const term=norm($('search').value);const filtered=selectedRows.filter(r=>!term||norm([r.customer,r.phone,r.o.ref,marketNumber(r.o),r.o.platform,r.o.country,r.date.label,...r.lines.map(l=>l.name),r.o.id].join(' ')).includes(term));
  const top=$('top11');top.replaceChildren();const days=Number($('period11').value);
  const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate()-days+1),end=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
  const products=rank11(days?filtered.filter(r=>r.date.ts>=+start&&r.date.ts<+end):filtered);
@@ -468,12 +515,18 @@ function update(){const groups=Object.fromEntries(['Tutti',...accounts,'Non asse
  if(!products.length)text(top,'p','Nessun prodotto negli ordini selezionati.');
  const more=document.createElement('details');text(more,'summary','Altri prodotti · '+Math.max(0,products.length-3));
  for(const [i,p] of products.entries()){
-  const row=text(i<3?top:more,'div','');row.style.cssText='padding:10px 0;border-bottom:1px solid #deebf1;overflow-wrap:anywhere';
-  text(row,'strong',p.name);text(row,'div',p.units+' pz · '+p.orders+(p.orders===1?' ordine':' ordini')+(p.sku?' · '+p.sku:'')).style.color='#07675f'
+   const row=text(i<3?top:more,'div','','king-rank-row');
+   const thumb=document.createElement('span');thumb.className='thumb';
+   if(p.photo){const img=document.createElement('img');img.src=p.photo;img.alt='Foto '+p.name;img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.remove();thumb.textContent='📦';});thumb.append(img);}
+   else{thumb.textContent='📦';thumb.setAttribute('aria-hidden','true');}
+   if(p.href){const link=document.createElement('a');link.className='king-rank-thumb-link';link.href=p.href;link.title='Apri scheda prodotto';link.append(thumb);row.append(link);}else row.append(thumb);
+   const info=text(row,'div','','king-rank-info');
+   if(p.href){const link=text(info,'a',p.name+' ↗');link.href=p.href;}else text(info,'strong',p.name);
+   text(info,'div',p.units+' pz · '+p.orders+(p.orders===1?' ordine':' ordini')+(p.sku?' · SKU '+p.sku:''),'king-rank-meta');
  }
  if(products.length>3)top.append(more);
  const sort=$('sort').value;filtered.sort((a,b)=>sort==='pieces'?b.pieces-a.pieces||b.date.ts-a.date.ts:sort==='oldest'?a.date.ts-b.date.ts||a.i-b.i:b.date.ts-a.date.ts||a.i-b.i);
- $('metricOrders').textContent=selectedRows.length;$('metricUnits').textContent=selectedRows.reduce((s,r)=>s+r.pieces,0);$('metricItems').textContent=new Set(selectedRows.flatMap(r=>r.lines.map(l=>nameNorm(l.name)))).size;
+ $('metricOrders').textContent=selectedRows.length;$('metricUnits').textContent=selectedRows.reduce((s,r)=>s+r.pieces,0);$('metricItems').textContent=new Set(selectedRows.flatMap(r=>r.lines.map(l=>l.sku?'sku:'+l.sku:'name:'+nameNorm(l.name)))).size;
  $('listTitle').textContent=selected==='Tutti'?'📋 Tutti gli ordini eBay':'📋 Ordini · '+(selected==='Monene'?'Tony King':selected);
  const shown=filtered.slice(0,limit),root=$('orders');root.replaceChildren();for(const r of shown){const card=makeOrder(r);if(kingRequestedOrder&&String(r.o.id)===kingRequestedOrder){card.classList.add('king-linked-order');const details=card.querySelector('details');if(details)details.open=true;}root.append(card);}if(!shown.length)text(root,'div',term?'Nessun ordine corrisponde alla ricerca.':'Nessun ordine per questo account.','empty');
  $('count').textContent=filtered.length+' ordini trovati · '+selectedRows.length+' nell’account selezionato';$('more').hidden=filtered.length<=limit;$('more').textContent='Mostra altri ordini ('+(filtered.length-limit)+') ↓';
@@ -484,7 +537,7 @@ const requested=kingLinkParams.get('account');if(accounts.includes(requested))se
 const kingRequestedOrder=String(kingLinkParams.get('ordine')||'').slice(0,200);
 const kingRequestedClient=String(kingLinkParams.get('cliente')||'').slice(0,160);
 if(kingRequestedOrder||kingRequestedClient)$('search').value=kingRequestedOrder||kingRequestedClient;
-$('period11').addEventListener('change',update);$('search').addEventListener('input',()=>{limit=20;update();});$('sort').addEventListener('change',()=>{limit=20;update();});$('refresh').addEventListener('click',syncOrders);$('more').addEventListener('click',()=>{limit+=20;update();});window.addEventListener('storage',e=>{if(e.key===KEY)load();});load();
+$('period11').addEventListener('change',update);$('search').addEventListener('input',()=>{limit=20;update();});$('sort').addEventListener('change',()=>{limit=20;update();});$('refresh').addEventListener('click',syncOrders);$('more').addEventListener('click',()=>{limit+=20;update();});window.addEventListener('king-centro-ebay-totals',()=>renderAccountTabs(accountGroups()));window.addEventListener('storage',e=>{if(e.key===KEY)load();});load();
 })();
 </script>
 </body>
