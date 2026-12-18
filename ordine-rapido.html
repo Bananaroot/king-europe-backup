@@ -90,12 +90,12 @@ header.king-header button{width:auto}
 <p class="hint">Cerca un prodotto per nome o SKU. Puoi selezionarlo oppure cercare i suoi link online.</p><div class="actions" style="margin:9px 0"><button type="button" id="kingInternalMode" onclick="kingSetSearchMode('internal')">⌂ Nel gestionale</button><button type="button" id="kingLinksMode" onclick="kingSetSearchMode('links')">⭐ Cerca link prodotto</button></div>
 <input id="kingQuickSearch" type="search" placeholder="Nome prodotto o SKU" oninput="kingRenderSearch()">
 <div class="king-search-results" id="kingQuickResults"></div></div></div>
-<main><div class="card"><h1>Registra una vendita</h1><p class="sub">Ricerca dal catalogo locale del BACKUP, verifica le scorte, scegli il canale e conferma una sola volta.</p><div class="status" id="connection">⏳ Caricamento del magazzino locale…</div><div class="actions" style="margin-top:9px"><button type="button" onclick="loadData()">↻ Aggiorna disponibilità</button></div></div>
+<main><div class="card"><h1 id="editHeading">Registra una vendita</h1><div id="editBanner" class="status good hidden"><b>✏️ Stai modificando un ordine già registrato</b><p style="margin:6px 0">Correggi i dati come per una nuova vendita. Il salvataggio aggiornerà lo stesso ordine.</p><button type="button" onclick="kingCancelEdit()">✕ Annulla modifica</button></div><p class="sub">Ricerca dal catalogo locale del BACKUP, verifica le scorte, scegli il canale e conferma una sola volta.</p><div class="status" id="connection">⏳ Caricamento del magazzino locale…</div><div class="actions" style="margin-top:9px"><button type="button" onclick="loadData()">↻ Aggiorna disponibilità</button></div></div>
 <section class="card"><h2>1 · Cerca prodotto</h2><label for="search">Nome, SKU o variante</label><input autocomplete="off" id="search" oninput="renderProducts()" placeholder="Es. Chlorella, Glutatione, 25327" type="search"><label for="format">Formato</label><select id="format" onchange="renderProducts()"><option value="">Tutti i formati</option><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option><option value="180">180</option><option value="1000">1000</option></select><div class="results" id="results"></div><p class="hint">Le schede e le fotografie sono quelle di Prodotti. «Foto / modifica» apre la sezione Prodotti nel gestionale.</p></section>
-<section class="card"><h2>2 · Prodotto e quantità</h2><div class="status" id="picked">Seleziona prima un prodotto dalla ricerca.</div><label>Quantità da vendere (lo scarico avviene quando confermi la vendita)</label><div class="stepper"><button type="button" aria-label="Diminuisci quantità venduta" onclick="changeQty(-1)">−</button><output id="qty">1</output><button type="button" aria-label="Aumenta quantità venduta" onclick="changeQty(1)">+</button></div><div style="margin:12px 0"><button type="button" class="primary" id="addToOrder" onclick="addSelectedToCart()">➕ Aggiungi questo prodotto all’ordine</button><p class="hint" style="margin:6px 0">Per più prodotti: aggiungi il primo, cercane un altro e aggiungilo. Le scorte si scalano solo alla conferma finale.</p></div><div class="king-cart" id="orderCart" aria-live="polite"></div><div id="inventory" class="inventory hidden"><h3>📦 Correzione magazzino</h3><p class="hint">Questi pulsanti modificano davvero le scorte condivise, ma non registrano una vendita. Utilizzali per correggere inventario o test, non per scaricare due volte un ordine.</p><div class="stepper"><button type="button" id="stockMinus" onclick="adjustStock(-1)" aria-label="Togli una confezione dal magazzino">−</button><output id="stockQty">—</output><button type="button" id="stockPlus" onclick="adjustStock(1)" aria-label="Aggiungi una confezione al magazzino">+</button></div><div id="stockStatus" class="hint" role="status" style="margin-top:8px"></div></div></section>
-<section class="card"><h2>3 · Dove hai venduto?</h2><label for="platform">Profilo / canale</label><select id="platform" onchange="preview()"><option value="eBay · Serghei">eBay · Serghei</option><option value="eBay · Giancarla">eBay · Giancarla</option><option value="eBay · Vania">eBay · Vania</option><option value="eBay · Tonio">eBay · Tonio</option><option value="eBay · Monene">eBay · Monene</option><option value="Etsy · King Integratori">Etsy · King Integratori</option><option value="Altro">Altro</option></select><label for="reference">Dati cliente / riferimento (obbligatorio)</label><input autocomplete="off" id="reference" oninput="preview()" placeholder="Incolla nominativo, indirizzo e dati del cliente" type="text"><label for="marketOrderNumber">Numero ordine (facoltativo)</label><input autocomplete="off" id="marketOrderNumber" oninput="preview()" placeholder="Es. 12-34567-89012" type="text"><p class="hint">Se i dati cliente sono identici a quelli di un ordine già registrato, inserisci il numero del nuovo ordine.</p><label for="country">Destinazione</label><select id="country"><option value="IT">🇮🇹 Italia</option><option value="DE">🇩🇪 Germania</option><option value="FR">🇫🇷 Francia</option><option value="PL">🇵🇱 Polonia</option><option value="ES">🇪🇸 Spagna</option><option value="GB">🇬🇧 Regno Unito</option><option value="OTHER">🌍 Altro paese</option></select></section>
-<section class="card"><h2>4 · Come evadi l'ordine?</h2><label class="option"><input checked name="fulfilment" onchange="preview()" type="radio" value="stock"><span><b>📦 Preleva dal Magazzino di casa</b><br>Scala le confezioni disponibili e aggiorna la Lista ordini.</span></label><label class="option"><input name="fulfilment" onchange="preview()" type="radio" value="supplier"><span><b>🚚 Ordina dal fornitore e invia al cliente</b><br>Registra la vendita senza toccare le scorte di casa.</span></label><div class="hidden" id="supplierLinks"></div></section>
-<section class="card"><h2>5 · Verifica e conferma</h2><div class="status" id="preview">Seleziona un prodotto per iniziare.</div><div class="status good hidden" id="saleSuccess" role="status" style="margin-top:8px"></div><button class="primary" disabled id="confirm" onclick="confirmSale()" style="width:100%;margin-top:12px" type="button">✓ Registra vendita</button><p class="hint">Non registrare di nuovo ordini già scalati manualmente. Per una vendita esistente, verifica prima il numero ordine nello storico.</p></section>
+<section class="card"><h2>2 · Prodotto e quantità</h2><div class="status" id="picked">Seleziona prima un prodotto dalla ricerca.</div><label>Quantità da vendere (lo scarico avviene quando confermi la vendita)</label><div class="stepper"><button type="button" aria-label="Diminuisci quantità venduta" onclick="changeQty(-1)">−</button><output id="qty">1</output><button type="button" aria-label="Aumenta quantità venduta" onclick="changeQty(1)">+</button></div><div style="margin:12px 0"><button type="button" class="primary" id="addToOrder" onclick="addSelectedToCart()">➕ Aggiungi questo prodotto all’ordine</button><p class="hint" style="margin:6px 0">Per più prodotti: aggiungi il primo, cercane un altro e aggiungilo. Le scorte si scalano solo alla conferma finale.</p></div><div class="king-cart" id="orderCart" aria-live="polite"></div><div class="status hidden" id="editMissing"><p id="editMissingText"></p><button type="button" id="editReplace" onclick="kingAllowReplace()">Sostituisci gli articoli non collegati</button></div><div id="inventory" class="inventory hidden"><h3>📦 Correzione magazzino</h3><p class="hint">Questi pulsanti modificano davvero le scorte condivise, ma non registrano una vendita. Utilizzali per correggere inventario o test, non per scaricare due volte un ordine.</p><div class="stepper"><button type="button" id="stockMinus" onclick="adjustStock(-1)" aria-label="Togli una confezione dal magazzino">−</button><output id="stockQty">—</output><button type="button" id="stockPlus" onclick="adjustStock(1)" aria-label="Aggiungi una confezione al magazzino">+</button></div><div id="stockStatus" class="hint" role="status" style="margin-top:8px"></div></div></section>
+<section class="card"><h2>3 · Dove hai venduto?</h2><label for="platform">Profilo / canale</label><select id="platform" onchange="preview()"><option value="eBay · Serghei">eBay · Serghei</option><option value="eBay · Giancarla">eBay · Giancarla</option><option value="eBay · Vania">eBay · Vania</option><option value="eBay · Tonio">eBay · Tonio</option><option value="eBay · Monene">eBay · Monene</option><option value="Etsy · King Integratori">Etsy · King Integratori</option><option value="Altro">Altro</option></select><label for="reference" id="referenceLabel">Dati cliente / riferimento (obbligatorio)</label><input autocomplete="off" id="reference" oninput="preview()" placeholder="Incolla nominativo, indirizzo e dati del cliente" type="text"><label for="marketOrderNumber">Numero ordine (facoltativo)</label><input autocomplete="off" id="marketOrderNumber" oninput="preview()" placeholder="Es. 12-34567-89012" type="text"><p class="hint">Se i dati cliente sono identici a quelli di un ordine già registrato, inserisci il numero del nuovo ordine.</p><div id="editFields" class="hidden"><p class="hint">Dati cliente separati (facoltativi). Correggi anche il riferimento se contiene informazioni sbagliate.</p><label for="edit_customerName">Nome e cognome cliente</label><input id="edit_customerName" type="text" oninput="preview()" autocomplete="off"><label for="edit_customerPhone">Telefono</label><input id="edit_customerPhone" type="tel" oninput="preview()" autocomplete="off"><label for="edit_customerEmail">Email</label><input id="edit_customerEmail" type="email" oninput="preview()" autocomplete="off"><label for="edit_shippingAddress">Indirizzo di consegna</label><input id="edit_shippingAddress" type="text" oninput="preview()" autocomplete="off"><label for="edit_customerNote">Note</label><input id="edit_customerNote" type="text" oninput="preview()" autocomplete="off"><label for="edit_saleDate">Data effettiva della vendita</label><input id="edit_saleDate" type="date" oninput="preview()" autocomplete="off"></div><label for="country">Destinazione</label><select id="country" onchange="preview()"><option value="IT">🇮🇹 Italia</option><option value="DE">🇩🇪 Germania</option><option value="FR">🇫🇷 Francia</option><option value="PL">🇵🇱 Polonia</option><option value="ES">🇪🇸 Spagna</option><option value="GB">🇬🇧 Regno Unito</option><option value="OTHER">🌍 Altro paese</option></select></section>
+<section class="card"><h2>4 · Come evadi l'ordine?</h2><label class="option"><input checked name="fulfilment" onchange="preview()" type="radio" value="stock"><span><b>📦 Preleva dal Magazzino di casa</b><br>Scala le confezioni disponibili e aggiorna la Lista ordini.</span></label><label class="option"><input name="fulfilment" onchange="preview()" type="radio" value="supplier"><span><b>🚚 Ordina dal fornitore e invia al cliente</b><br>Registra la vendita senza toccare le scorte di casa.</span></label><label class="option hidden" id="editUnknownMode"><input name="fulfilment" onchange="preview()" type="radio" value="unknown"><span><b>Modalità storica non verificata</b><br>Nessuno scarico automatico.</span></label><div class="hidden" id="supplierLinks"></div></section>
+<section class="card"><h2>5 · Verifica e conferma</h2><div class="status" id="preview">Seleziona un prodotto per iniziare.</div><div class="status good hidden" id="saleSuccess" role="status" style="margin-top:8px"></div><button class="primary" disabled id="confirm" onclick="confirmSale()" style="width:100%;margin-top:12px" type="button">✓ Registra vendita</button><button type="button" id="editCancelEnd" class="hidden" onclick="kingCancelEdit()" style="margin-top:8px">✕ Annulla modifica</button><p class="hint">Non registrare di nuovo ordini già scalati manualmente. Per una vendita esistente, verifica prima il numero ordine nello storico.</p></section>
 <section class="card" id="historySection"><h2>📋 Ordini registrati</h2><p class="sub">Storico letto dall'archivio condiviso: nessuna nuova registrazione e nessun ulteriore scarico delle scorte.</p><div class="row"><div><label for="historySearch">Cerca ordine, prodotto o negozio</label><input id="historySearch" type="search" autocomplete="off" oninput="renderHistory()" placeholder="Cerca nello storico"></div><div><label for="historyLimit">Mostra</label><select id="historyLimit" onchange="renderHistory()"><option value="20">Ultimi 20</option><option value="50">Ultimi 50</option><option value="100">Ultimi 100</option><option value="all">Tutti</option></select></div></div><p id="historyCount" class="count"></p><div class="history" id="history"><div class="status">Caricamento storico…</div></div><div class="actions" style="margin-top:10px"><button type="button" onclick="loadData()">↻ Aggiorna storico</button></div></section>
 <p class="footer">KING EUROPE MANAGER · Archivio locale KING EURO BACKUP</p></main>
 <script id="king-photo-archive-v2">
@@ -111,6 +111,7 @@ const CLOUD_URL='https://umuyfbjqpftfqhnhoiig.supabase.co';
 const CLOUD_KEY='sb_publishable_CFLEIJ97UT31_jxxHaeI2Q_r_uEmTEP';
 const cloud=window.supabase?.createClient(CLOUD_URL,CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 let data={stock:[],products:[],orders:[]},ready=false,selectedId=null,quantity=1,busy=false,confirmedKey='';
+let kingEdit=null;
 let kingCart=[]; // righe dell'ordine in preparazione; nessuno scarico scorte fino alla conferma
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const alias=v=>norm(v).replace(/\b(glutatione|glutathione)\b/g,'glutathione').replace(/\b(clorella|chlorella)\b/g,'chlorella').replace(/\b(spirulina|spiruline)\b/g,'spirulina').replace(/\b(vitamina|vitamin)\b/g,'vitamin').replace(/\b(capsule|capsules|caps)\b/g,'capsule').replace(/\b(compresse|tablets|tabs)\b/g,'compresse');
@@ -168,7 +169,7 @@ async function kingRefreshSavedPhotos(){
 }
 function renderProducts(){const q=$('search').value.trim(),format=$('format').value;const rows=allRows().filter(({p})=>matches(p,q)&&(!format||new RegExp('(^|\\D)'+format+'(\\D|$)').test(p.name||''))).slice(0,75);const root=$('results');root.replaceChildren();if(!ready){root.textContent='Caricamento archivio locale al catalogo.';return;}if(!rows.length){root.textContent='Nessun prodotto trovato. Prova nome o SKU.';return;}
 for(const {p,s} of rows){const box=document.createElement('div');box.className='product'+(String(p.id)===String(selectedId)?' selected':'');const photo=imageFor(p,s);const thumb=document.createElement(photo?'img':'div');thumb.className='thumb'+(photo?'':' placeholder');if(photo){thumb.src=photo;thumb.alt='Foto prodotto';thumb.loading='lazy';thumb.onerror=()=>{thumb.replaceWith(document.createTextNode('📦'));};}else thumb.textContent='📦';box.append(thumb);const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=p.name||'Senza nome';const meta=document.createElement('small');meta.textContent='SKU '+(sku(p)||'—')+' · '+(s?qty(s)+' pezzi in magazzino':'Magazzino non collegato');const actions=document.createElement('div');actions.className='actions';const select=document.createElement('button');select.textContent=String(p.id)===String(selectedId)?'✓ Selezionato':'Seleziona';select.onclick=()=>{selectedId=String(p.id);quantity=1;renderProducts();preview();$('picked').scrollIntoView({behavior:'smooth',block:'center'});};const edit=document.createElement('a');edit.href='index.html#prodotti';edit.className='button';edit.textContent='✏️ Foto / modifica';edit.title='Apri Prodotti nel gestionale e cerca lo stesso SKU';actions.append(select,edit);info.append(title,meta,actions);
-if(s){const stockTools=document.createElement('div');stockTools.className='inline-stock';const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Togli una confezione dal magazzino per '+p.name);minus.disabled=busy||qty(s)<1;minus.onclick=()=>{selectedId=String(p.id);adjustStock(-1);};const number=document.createElement('output');number.textContent=qty(s);number.setAttribute('aria-label','Quantità disponibile');const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Aggiungi una confezione al magazzino per '+p.name);plus.disabled=busy;plus.onclick=()=>{selectedId=String(p.id);adjustStock(1);};stockTools.append(minus,number,plus);info.append(stockTools);}
+if(s){const stockTools=document.createElement('div');stockTools.className='inline-stock';const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Togli una confezione dal magazzino per '+p.name);minus.disabled=!!kingEdit||busy||qty(s)<1;minus.onclick=()=>{selectedId=String(p.id);adjustStock(-1);};const number=document.createElement('output');number.textContent=qty(s);number.setAttribute('aria-label','Quantità disponibile');const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Aggiungi una confezione al magazzino per '+p.name);plus.disabled=!!kingEdit||busy;plus.onclick=()=>{selectedId=String(p.id);adjustStock(1);};stockTools.append(minus,number,plus);info.append(stockTools);}
 box.append(info);root.append(box);}}
 
 // KING MULTI: carrello in memoria, non modifica gli ordini né il magazzino finché non confermi.
@@ -217,6 +218,7 @@ function addSelectedToCart(){
 }
 // Ripetizione: prepara le righe senza creare ordini, riutilizzare riferimenti o scalare scorte.
 function kingRepeatOrder(orderId){
+ if(kingEdit)return alert('Prima salva o annulla la modifica in corso.');
  if(busy||!ready)return;
  const o=data.orders.find(x=>String(x.id)===String(orderId));if(!o)return alert('Ordine non trovato.');
  if((kingCart.length||selectedId)&&!confirm('Sostituire la preparazione attuale con i prodotti di questo ordine?'))return;
@@ -269,11 +271,12 @@ function preview(){
  const orderCheck=kingOrderCheck(data.orders,platform,ref,$('marketOrderNumber').value),key=orderCheck.key;$('qty').textContent=quantity;
  const box=$('preview'),picked=$('picked'),btn=$('confirm');btn.disabled=true;
  btn.textContent=mode==='stock'?'✓ Registra e scala magazzino':'✓ Registra vendita dal fornitore';
- $('inventory').classList.toggle('hidden',!p||!s);$('stockQty').textContent=s?qty(s):'—';
- $('stockMinus').disabled=busy||!ready||!s||qty(s)<1;$('stockPlus').disabled=busy||!ready||!s;
+ $('inventory').classList.toggle('hidden',!!kingEdit||!p||!s);$('stockQty').textContent=s?qty(s):'—';
+ $('stockMinus').disabled=!!kingEdit||busy||!ready||!s||qty(s)<1;$('stockPlus').disabled=!!kingEdit||busy||!ready||!s;
  $('addToOrder').disabled=busy||!ready||!p;kingRenderCart();
  picked.textContent=p?p.name+' · SKU '+(sku(p)||'—')+' · '+(s?qty(s)+' disponibili':'magazzino non collegato'):'Seleziona un prodotto dalla ricerca o usa quelli già aggiunti.';
  if(p)showSupplier(p);else $('supplierLinks').classList.add('hidden');
+ if(kingEdit){kingPreviewEdit(box,btn);return;}
  const lines=kingDraftLines();
  if(!lines.length){box.textContent='Seleziona un prodotto per iniziare.';return;}
  let error=false;let message='🛒 '+lines.length+' prodotto/i · '+lines.reduce((sum,x)=>sum+x.qty,0)+' pezzi · '+platform+'\n';
@@ -343,11 +346,198 @@ function kingHistoryCustomerName(order){
  if(!/^[A-Za-zÀ-ÿ'’][A-Za-zÀ-ÿ'’\s.-]+$/.test(name))return '';
  return name;
 }
+/* KING: modifica di una vendita esistente, stessa identità, nessuna nuova registrazione. */
+const kingEditFields={
+ customerName:['customerName','buyerName','fullName'],
+ customerPhone:['customerPhone','buyerPhone','phone','telephone'],
+ customerEmail:['customerEmail','buyerEmail','email','contactEmail'],
+ shippingAddress:['shippingAddress','deliveryAddress','customerAddress','buyerAddress','fullAddress','streetAddress','address'],
+ customerNote:['customerNote','notes','note']
+};
+function kingEditValue(o,keys){for(const k of keys){if(typeof o[k]==='string'&&o[k].trim())return o[k];}return '';}
+function kingEditDay(raw){
+ if(!raw)return '';
+ const m=String(raw).match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
+ if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ if(/^\d{4}-\d{2}-\d{2}$/.test(String(raw)))return String(raw);
+ const d=new Date(typeof raw==='number'&&raw<1e11?raw*1000:raw);
+ return Number.isFinite(d.getTime())?[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'):'';
+}
+function kingEditSignature(lines){return JSON.stringify(lines.map(x=>[String(x.productId),Number(x.qty)]).sort((a,b)=>a[0].localeCompare(b[0])));}
+function kingEditStockKnown(o){return o.stockDeducted===true||o.stockDeducted===false;}
+function kingEditSetSelect(id,value){
+ const el=$(id),old=el.querySelector('option[data-king-edit]');
+ if(old)old.remove();
+ const v=String(value??'');
+ if(![...el.options].some(x=>x.value===v)){
+  const opt=document.createElement('option');opt.value=v;opt.textContent=v||'Da specificare';opt.dataset.kingEdit='1';el.append(opt);
+ }
+ el.value=v;
+}
+function kingEditMode(mode){document.querySelectorAll('input[name="fulfilment"]').forEach(el=>{el.checked=el.value===mode;});}
+function kingOpenEdit(orderId){
+ if(!ready||busy)return;
+ if(orderId==null||String(orderId)==='')return alert('Ordine storico privo di ID: non modificabile in sicurezza.');
+ if((kingEdit||kingCart.length||selectedId||$('reference').value||$('marketOrderNumber').value)&&!confirm('Sostituire la preparazione attuale? Nessuna vendita o scorta sarà modificata.'))return;
+ try{
+  const fresh=localRead(),matches=fresh.orders.filter(o=>String(o.id)===String(orderId));
+  if(matches.length!==1)throw Error('Ordine non individuabile in modo univoco.');
+  const o=matches[0];data=fresh;
+  const draft=[],missing=[];
+  for(const line of Array.isArray(o.items)&&o.items.length?o.items:[o]){
+   const p=kingHistoryCatalogProduct(line),q=Number(line.qty??line.quantity);
+   if(!p||!Number.isInteger(q)||q<1||q>999){missing.push(orderProductName(line));continue;}
+   const prior=draft.find(x=>x.productId===String(p.id));
+   if(prior)prior.qty+=q;else draft.push({productId:String(p.id),qty:q});
+  }
+  const embedded=kingEmbeddedOrderNumber(o.ref),number=String(o.marketOrderNumber||embedded||'');
+  let ref=String(o.ref||'');
+  if(embedded&&kingOrderNumber(number)===kingOrderNumber(embedded)){
+   ref=ref.replace(embedded,'').replace(/^\s*(?:(?:n(?:umero)?\.?\s*)?ordine\s*(?:ebay)?\s*[:#-]?|ebay\s*[:#-]?)\s*/i,'').trim();
+  }
+  const mode=o.stockDeducted===true?'stock':o.stockDeducted===false?'supplier':['stock','supplier'].includes(o.fulfilment)?o.fulfilment:'unknown';
+  const date=kingEditDay(o.saleDate||o.orderDate||o.date||o.createdAt||o.created_at);
+  const fields={};for(const [field,keys] of Object.entries(kingEditFields))fields[field]=kingEditValue(o,keys);
+  if(!fields.customerName)fields.customerName=kingHistoryCustomerName({...o,ref});
+  if(!fields.customerPhone)fields.customerPhone=ref.match(/(?:\+\s?39|0039)(?:[\s.\/-]*\d){8,12}/)?.[0]||'';
+  if(!fields.customerEmail)fields.customerEmail=ref.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i)?.[0]||'';
+  kingEdit={id:String(o.id),snapshot:JSON.stringify(o),signature:kingEditSignature(draft),mode,date,missing,replace:false,initialFields:fields};
+  kingCart=draft;selectedId=null;quantity=1;
+  $('search').value='';$('format').value='';$('reference').value=ref;$('marketOrderNumber').value=number;
+  kingEditSetSelect('platform',o.platform);kingEditSetSelect('country',o.country);
+  for(const [field,val] of Object.entries(fields))$('edit_'+field).value=val;
+  $('edit_saleDate').value=date;
+  $('editUnknownMode').classList.toggle('hidden',kingEditStockKnown(o));kingEditMode(mode);
+  $('editHeading').textContent='Modifica una vendita';$('referenceLabel').textContent='Dati cliente / riferimento';
+  $('editBanner').classList.remove('hidden');$('editFields').classList.remove('hidden');$('editCancelEnd').classList.remove('hidden');
+  $('editMissing').classList.toggle('hidden',!missing.length);$('editMissingText').textContent=missing.length?'Articoli storici non collegati: '+missing.join(', ')+'. Puoi correggere i dati del cliente senza perderli. Per sostituire i prodotti, conferma qui sotto.':'';
+  $('editReplace').disabled=false;$('editReplace').textContent='Sostituisci gli articoli non collegati';
+  $('saleSuccess').classList.add('hidden');
+  renderProducts();renderHistory();preview();$('editBanner').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){alert('Modifica non aperta: '+e.message);}
+}
+function kingAllowReplace(){
+ if(!kingEdit||busy)return;
+ if(!confirm('Sostituire gli articoli storici non collegati con quelli preparati nel carrello? Lo storico non cambierà fino a Salva modifiche.'))return;
+ kingEdit.replace=true;$('editReplace').disabled=true;$('editReplace').textContent='Sostituzione autorizzata';preview();
+}
+function kingFinishEdit(){
+ kingEdit=null;kingCart=[];selectedId=null;quantity=1;
+ $('editHeading').textContent='Registra una vendita';$('referenceLabel').textContent='Dati cliente / riferimento (obbligatorio)';for(const id of ['editBanner','editFields','editCancelEnd','editUnknownMode','editMissing'])$(id).classList.add('hidden');
+ $('search').value='';$('format').value='';$('reference').value='';$('marketOrderNumber').value='';$('edit_saleDate').value='';
+ for(const field of Object.keys(kingEditFields))$('edit_'+field).value='';
+ for(const id of ['platform','country']){const el=$(id),old=el.querySelector('option[data-king-edit]');if(old){old.remove();el.selectedIndex=0;}}
+ kingEditMode('stock');renderProducts();renderHistory();preview();
+}
+function kingCancelEdit(){
+ if(!kingEdit||busy)return;
+ if(!confirm('Annullare le modifiche a questo ordine? Nessun dato sarà salvato.'))return;
+ kingFinishEdit();$('historySection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function kingEditInput(){
+ const fields={};for(const field of Object.keys(kingEditFields))fields[field]=$('edit_'+field).value.trim();
+ return {platform:$('platform').value,country:$('country').value,ref:$('reference').value.trim(),number:$('marketOrderNumber').value,mode:fulfilment(),date:$('edit_saleDate').value,fields,lines:kingDraftLines(),pending:kingSelectedPending()};
+}
+function kingEditPlan(next,input,edit){
+ const matches=next.orders.map((o,i)=>({o,i})).filter(({o})=>String(o.id)===edit.id);
+ if(matches.length!==1||JSON.stringify(matches[0].o)!==edit.snapshot)throw Error('L’ordine è cambiato: annulla e riaprilo dallo storico.');
+ const {o,i:index}=matches[0],order={...o};
+ if(input.pending)throw Error('Aggiungi il prodotto selezionato al carrello prima di salvare.');
+ const ref=input.ref,number=kingOrderNumber(input.number),platform=input.platform;
+ const check=kingOrderCheck(next.orders.filter((_,i)=>i!==index),platform,ref,number);
+ if(check.error&&(check.number||check.error.startsWith('I due numeri')))throw Error(check.error);
+ const oldNumber=kingOrderNumber(o.marketOrderNumber||kingEmbeddedOrderNumber(o.ref));
+ if(ref!==String(o.ref||'')||platform!==String(o.platform||'')||check.number!==oldNumber){
+  if(check.number)order.stockSaleKey=check.key;
+  else if(oldNumber||platform!==String(o.platform||'')||!o.stockSaleKey)order.stockSaleKey=String(platform).trim().toLowerCase()+':king:'+edit.id;
+  else if(ref!==String(o.ref||''))order.stockSaleKey=String(platform).trim().toLowerCase()+':king:'+edit.id;
+ }
+ order.ref=ref;order.platform=platform;order.country=input.country;
+ if(check.number)order.marketOrderNumber=check.number;else delete order.marketOrderNumber;
+ for(const [field,keys] of Object.entries(kingEditFields)){
+  const value=String(input.fields[field]||'').trim();
+  if(value!==String(edit.initialFields[field]||'').trim()||value&&!o[field]){
+   for(const k of keys){if(k!==field&&k in o&&value!==String(edit.initialFields[field]||'').trim()){if(value)order[k]=value;else delete order[k];}}
+   if(value)order[field]=value;else delete order[field];
+  }
+ }
+ if(input.date!==edit.date){
+  if(!input.date)throw Error('Inserisci la data della vendita oppure mantieni la data originale.');
+  if(!o.createdAt&&!o.created_at){
+   const fallback=o.orderDate??o.saleDate??o.date;
+   if(fallback!=null&&fallback!=='')order.createdAt=fallback;
+  }
+  order.saleDate=input.date;if('orderDate' in o)order.orderDate=input.date;
+ }
+ const changed=kingEditSignature(input.lines)!==edit.signature||input.mode!==edit.mode||edit.replace;
+ const known=kingEditStockKnown(o),changes=[];
+ let message='✏️ Salvataggio dello stesso ordine · '+(platform||'Canale da specificare')+'\n';
+ if(changed){
+  if(edit.missing.length&&!edit.replace)throw Error('Prima autorizza la sostituzione degli articoli storici non collegati, oppure mantieni i prodotti originali.');
+  if(!input.lines.length)throw Error('Seleziona almeno un prodotto.');
+  if(known&&!['stock','supplier'].includes(input.mode))throw Error('Seleziona una modalità di evasione valida.');
+  const refunds=known?kingRefundsForOrder(o,next.stock):new Map(),net=new Map(),items=[];
+  for(const [key,{stock,count}] of refunds)net.set(key,{stock,delta:count});
+  for(const entry of input.lines){
+   const q=Number(entry.qty),hits=next.products.filter(p=>String(p.id)===String(entry.productId));
+   if(hits.length!==1||!Number.isInteger(q)||q<1||q>999)throw Error('Prodotto o quantità non validi.');
+   const p=hits[0],candidates=next.stock.filter(s=>sku(p)?sku(s)===sku(p):alias(s.name)===alias(p.name)),s=candidates.length===1?candidates[0]:null;
+   const deduct=known&&input.mode==='stock';
+   if(deduct&&!s)throw Error('Magazzino non collegato in modo univoco: '+p.name);
+   if(deduct){const id=String(s.id),entry=net.get(id)||{stock:s,delta:0};entry.delta-=q;net.set(id,entry);}
+   items.push({product:deduct?String(s.id):String(p.id),stockId:s?String(s.id):null,catalogProductId:String(p.id),catalogSku:sku(p),productName:p.name,qty:q,...(known?{stockDeducted:deduct}:{})});
+  }
+  for(const [id,{stock,delta}] of net){
+   const before=Number(stock.qty),after=before+delta;
+   if(!Number.isFinite(before)||before<0||after<0)throw Error('Giacenza insufficiente o non valida: '+stock.name+'. Nessun dato modificato.');
+   if(delta)changes.push({id,before,after,name:stock.name});
+  }
+  const first=items[0],total=items.reduce((sum,x)=>sum+x.qty,0);
+  // Preserva gli altri campi storici; sostituisci solo i dati relativi agli articoli.
+  for(const k of ['product','stockId','catalogProductId','catalogSku','productName'])order[k]=first[k];
+  order.qty=total;if('quantity' in o)order.quantity=total;
+  for(const k of ['productId','sku','productSku','name','productNameSnapshot'])if(k in o)order[k]=k==='productId'?first.catalogProductId:['sku','productSku'].includes(k)?first.catalogSku:first.productName;
+  if(items.length>1){order.items=items;order.orderItemCount=items.length;order.kingMultiProductOrder=true;}
+  else{delete order.items;delete order.orderItemCount;delete order.kingMultiProductOrder;}
+  if(input.mode==='unknown')delete order.fulfilment;else order.fulfilment=input.mode;
+  if(known){order.stockDeducted=input.mode==='stock';order.stockDeductedAt=order.stockDeducted?(o.stockDeductedAt||new Date().toISOString()):null;}
+  else message+='⚠ Scarico storico non verificabile: le scorte non saranno modificate.\n';
+  message+=items.map(x=>'• '+x.qty+' × '+x.productName).join('\n')+'\n';
+ }else{message+='Prodotti e quantità originali conservati.\n';}
+ if(!changes.length)message+='✓ Nessuna variazione di magazzino.\n';
+ for(const c of changes)message+='📦 '+c.name+': '+c.before+' → '+c.after+'\n';
+ if(check.number)message+='Numero ordine: '+check.number+'\n';
+ message+='Nessun nuovo ordine verrà creato.';
+ return {order,index,changes,message};
+}
+function kingPreviewEdit(box,btn){
+ btn.textContent='✓ Salva modifiche ordine';
+ try{const plan=kingEditPlan(data,kingEditInput(),kingEdit);box.textContent=plan.message;box.className='status good';btn.disabled=busy||!ready;}
+ catch(e){box.textContent='⚠ '+e.message;box.className='status bad';btn.disabled=true;}
+}
+function kingSaveEdit(){
+ if(!kingEdit||busy||!ready)return;
+ try{
+  const input=kingEditInput(),edit=kingEdit,plan=kingEditPlan(localRead(),input,edit);
+  if(!confirm(plan.message+'\n\nConfermi le correzioni?'))return;
+  busy=true;
+  const next=localRead(),fresh=kingEditPlan(next,input,edit);
+  if(JSON.stringify(plan.changes)!==JSON.stringify(fresh.changes))throw Error('Giacenze cambiate nel frattempo: controlla di nuovo prima di salvare.');
+  for(const c of fresh.changes)next.stock.find(s=>String(s.id)===c.id).qty=c.after;
+  fresh.order.updatedAt=new Date().toISOString();next.orders[fresh.index]=fresh.order;
+  localWrite(next);busy=false;kingFinishEdit();
+  $('connection').textContent='✓ BACKUP locale · '+next.products.length+' prodotti · '+next.stock.length+' righe di magazzino · '+next.orders.length+' ordini';
+  const success='✓ Ordine aggiornato senza nuova vendita.'+(fresh.changes.length?' Differenze di scorta applicate.':' Scorte invariate.');
+  $('saleSuccess').textContent=success;$('saleSuccess').classList.remove('hidden');$('saleSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(e){alert('Salvataggio non completato: '+e.message);}
+ finally{busy=false;preview();}
+}
+
 function renderHistory(){
  const root=$('history');root.replaceChildren();if(!ready){root.textContent='Caricamento archivio locale.';return;}
  const search=norm($('historySearch').value);const all=Array.isArray(data.orders)?data.orders:[];
  const orderLines=o=>Array.isArray(o.items)&&o.items.length?o.items:[o];
- const rows=all.map((o,i)=>({o,i})).filter(({o})=>!search||norm([o.ref,o.marketOrderNumber,o.platform,o.country,o.id,...orderLines(o).flatMap(x=>[orderProductName(x),x.catalogSku,x.productName])].join(' ')).includes(search));
+ const rows=all.map((o,i)=>({o,i})).filter(({o})=>!search||norm([o.ref,o.marketOrderNumber,o.customerName,o.customerPhone,o.customerEmail,o.shippingAddress,o.platform,o.country,o.id,...orderLines(o).flatMap(x=>[orderProductName(x),x.catalogSku,x.productName])].join(' ')).includes(search));
  rows.sort((a,b)=>{const da=Date.parse(a.o.createdAt||a.o.date||'')||0,db=Date.parse(b.o.createdAt||b.o.date||'')||0;return db-da||a.i-b.i;});
  const limit=$('historyLimit').value;const visible=limit==='all'?rows:rows.slice(0,Number(limit));
  $('historyCount').textContent=rows.length+' ordini trovati · '+all.length+' totali';
@@ -357,7 +547,7 @@ function renderHistory(){
   item.dataset.kingOrderId=String(o.id??'');
   const focusedId=new URLSearchParams(location.search).get('ordine');
   if(focusedId && item.dataset.kingOrderId===focusedId)item.classList.add('order-targeted');
-  const title=document.createElement('b');title.textContent=(o.platform||'Canale non specificato')+' · '+(o.ref||'Riferimento non presente')+(o.marketOrderNumber?' · Ordine n. '+o.marketOrderNumber:'');
+  const title=document.createElement('b');title.textContent=(o.platform||'Canale non specificato')+' · '+(o.customerName&&!(o.ref||'').includes(o.customerName)?o.customerName+' · ':'')+(o.ref||'Riferimento non presente')+(o.marketOrderNumber?' · Ordine n. '+o.marketOrderNumber:'');
   const customerName=kingHistoryCustomerName(o);
   let rubricaLink=null;
   if(customerName){
@@ -382,16 +572,17 @@ function renderHistory(){
    const amount=document.createElement('span');amount.className='order-product-count';amount.textContent=(line.qty??line.quantity??'—')+' pz';
    productRow.append(photoLink,nameLink,amount);productRows.append(productRow);
   }
-  const date=document.createElement('small');const timestamp=o.createdAt||o.date;const parsed=timestamp?new Date(timestamp):null;
+  const date=document.createElement('small');const timestamp=o.saleDate||o.orderDate||o.createdAt||o.date;const parsed=timestamp?new Date(timestamp):null;
   const formatted=parsed&&!Number.isNaN(parsed.getTime())?parsed.toLocaleString('it-IT'):'Data non disponibile';
   const stockLabel=o.stockDeducted===true?'📦 Scorte scaricate':o.stockDeducted===false?'🚚 Nessuno scarico da Ordine Rapido':'Scorte: stato non verificabile';
   date.textContent=formatted+' · '+stockLabel;
   const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Mostra dettagli';
-  const body=document.createElement('p');body.textContent='Riferimento: '+(o.ref||'—')+'\nCanale: '+(o.platform||'—')+'\nDestinazione: '+(o.country||'—')+'\nArticoli: '+lines.length+'\n'+lines.map(x=>'• '+(x.qty??x.quantity??'—')+' × '+orderProductName(x)+' (SKU '+(x.catalogSku||'—')+')').join('\n')+'\nModalità: '+(o.fulfilment||'Non specificata')+'\nID: '+(o.id||'—');
+  const body=document.createElement('p');body.textContent='Riferimento: '+(o.ref||'—')+(o.marketOrderNumber?'\nNumero ordine: '+o.marketOrderNumber:'')+(o.customerName?'\nCliente: '+o.customerName:'')+(o.customerPhone?'\nTelefono: '+o.customerPhone:'')+(o.customerEmail?'\nEmail: '+o.customerEmail:'')+(o.shippingAddress?'\nIndirizzo: '+o.shippingAddress:'')+(o.customerNote?'\nNote: '+o.customerNote:'')+'\nCanale: '+(o.platform||'—')+'\nDestinazione: '+(o.country||'—')+'\nArticoli: '+lines.length+'\n'+lines.map(x=>'• '+(x.qty??x.quantity??'—')+' × '+orderProductName(x)+' (SKU '+(x.catalogSku||'—')+')').join('\n')+'\nModalità: '+(o.fulfilment||'Non specificata')+'\nID: '+(o.id||'—');
   details.append(summary,body);
   const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='8px';
   const repeat=document.createElement('button');repeat.type='button';repeat.textContent='↻ Ripeti prodotti (nuovo ordine)';repeat.onclick=()=>kingRepeatOrder(o.id);
-  actions.append(repeat);
+  const editButton=document.createElement('button');editButton.type='button';editButton.textContent='✏️ Modifica ordine';editButton.className='primary';editButton.onclick=()=>kingOpenEdit(o.id);
+  actions.append(editButton,repeat);
   const deleteButton=document.createElement('button');deleteButton.type='button';
   deleteButton.className='king-quick-delete';deleteButton.textContent='🗑 Elimina ordine';
   deleteButton.setAttribute('aria-label','Elimina questa vendita dallo storico: '+String(o.ref||o.id||'ordine'));
@@ -421,6 +612,7 @@ function kingRefundsForOrder(order, stock){
  return refunds;
 }
 function kingDeleteHistoryOrder(orderId){
+ if(kingEdit)return alert('Prima salva o annulla la modifica in corso.');
  if(!ready||busy)return alert('Archivio in aggiornamento. Riprova dopo aver controllato lo stato.');
  if(orderId==null)return;
  const id=String(orderId);
@@ -509,6 +701,7 @@ async function loadData(){
  void kingRefreshSavedPhotos();
 }
 async function adjustStock(delta){
+ if(kingEdit)return;
  if(busy||!ready||!selectedId||![1,-1].includes(delta))return;
  const p=data.products.find(x=>String(x.id)===String(selectedId));if(!p)return;
  const s=linkedStock(p);if(!s)return alert('Magazzino non collegato in modo univoco.');
@@ -525,6 +718,7 @@ async function adjustStock(delta){
 }
 async function confirmSale(){
  if(busy||!ready)return;
+ if(kingEdit)return kingSaveEdit();
  if(kingSelectedPending())return alert('Prima aggiungi il prodotto selezionato all’ordine.');
  const lines=kingDraftLines();if(!lines.length)return;
  const mode=fulfilment(),ref=$('reference').value.trim(),platform=$('platform').value,country=$('country').value;
