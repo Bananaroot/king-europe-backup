@@ -422,6 +422,7 @@ function kingAllowReplace(){
  kingEdit.replace=true;$('editReplace').disabled=true;$('editReplace').textContent='Sostituzione autorizzata';preview();
 }
 function kingFinishEdit(){
+ try{const u=new URL(location.href);if(u.searchParams.has('modifica')){u.searchParams.delete('modifica');history.replaceState(null,'',u.pathname+u.search+u.hash);}}catch(e){}
  kingEdit=null;kingCart=[];selectedId=null;quantity=1;
  $('editHeading').textContent='Registra una vendita';$('referenceLabel').textContent='Dati cliente / riferimento (obbligatorio)';for(const id of ['editBanner','editFields','editCancelEnd','editUnknownMode','editMissing'])$(id).classList.add('hidden');
  $('search').value='';$('format').value='';$('reference').value='';$('marketOrderNumber').value='';$('edit_saleDate').value='';
@@ -670,6 +671,12 @@ function kingOpenLinkedHistoryOrder(){
  renderHistory();
  const exact=id?[...$('history').querySelectorAll('[data-king-order-id]')].find(el=>el.dataset.kingOrderId===id):null;
  if(exact)exact.classList.add('order-targeted');
+ if(id&&q.get('modifica')==='1'){
+  if(ready&&data.orders.filter(x=>String(x.id)===id).length===1){
+   kingOpenEdit(id);
+   if(kingEdit?.id===id)return;
+  }else {$('connection').textContent='Ordine non ancora presente nell’archivio locale. Verifica la sincronizzazione nella Home e riapri la modifica.';}
+ }
  const spot=exact||$('historySection');
  requestAnimationFrame(()=>spot.scrollIntoView({block:'start',behavior:'auto'}));
 }
@@ -930,5 +937,5 @@ function kingReturnHome(event){
  }
 })();
 </script>
-<script src="./king-github-sync-bridge.js?v=20261031-verifica-qty-3"></script>
+<script src="./king-github-sync-bridge.js?v=20261219-catalogo-2"></script>
 </body></html>

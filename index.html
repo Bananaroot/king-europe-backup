@@ -5859,7 +5859,7 @@ void cloudBoot();
    dot.setAttribute('aria-label',warn?'Controlla il backup: attenzione':ok?'Backup: stato aggiornato. Tocca per vedere':'Controlla lo stato del backup');
   }
   const observer=new MutationObserver(updateIcon);observer.observe(status,{childList:true,subtree:true,characterData:true});
-  updateIcon();stage('dot');
+  updateIcon();stage(new URLSearchParams(location.search).get('sync')==='1'?'full':'dot');
   const menuMeta=document.getElementById('king-menu-meta');
   if(menuMeta)menuMeta.appendChild(shell); // Solo posizione del pannello esistente.
   return true;
@@ -5870,7 +5870,7 @@ void cloudBoot();
  }
 })();
 </script>
-<script src="./king-github-sync-bridge.js?v=20261219-diario-sync-1"></script>
+<script src="./king-github-sync-bridge.js?v=20261219-catalogo-2"></script>
 
 <dialog id="ke7dialog" aria-label="Permessi KING Europe" style="border:0;padding:0;width:min(100%,560px);max-width:100%;height:100%;height:100dvh;max-height:100dvh;margin:auto;background:#eef4f7;overflow:hidden">
 <iframe id="ke7frame" title="Permessi e dispositivi KING" allow="camera 'self'; microphone 'self'; geolocation 'self'; bluetooth 'self'; fullscreen 'self'" style="display:block;width:100%;height:100%;border:0"></iframe>
