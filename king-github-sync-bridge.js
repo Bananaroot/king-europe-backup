@@ -104,7 +104,7 @@ function mergeCatalog(current,incoming,updateOrders=false){
  for(const k of Object.keys(incoming))if(!(k in d))d[k]=snapshot(incoming[k]);
  return {data:d,added};
 }
-async function persistState(d){await persistSmart(d)}
+async function persistState(d,guard){return await persistSmart(d,guard)}
 
 // Backup ampio e privato del browser. IndexedDB non ha il piccolo limite di localStorage.
 const DATA_DB='king_sync_full_store_v2';
@@ -112,9 +112,10 @@ function dataDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(D
 async function putLarge(d){const database=await dataDB();try{await new Promise((res,rej)=>{const tx=database.transaction('data','readwrite');const os=tx.objectStore('data'),req=os.get('full');req.onsuccess=()=>{try{os.put(preserveLocalPhotos(d,req.result),'full')}catch(e){try{tx.abort()}catch{}rej(e)}};req.onerror=()=>rej(req.error);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}finally{database.close()}}
 async function getLarge(){const database=await dataDB();try{return await new Promise((res,rej)=>{const tx=database.transaction('data','readonly');const q=tx.objectStore('data').get('full');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}finally{database.close()}}
 function currentState(){try{return typeof db==='object'&&db&&Array.isArray(db.orders)?db:local()}catch{return local()}}
-async function persistSmart(d){
+async function persistSmart(d,guard){
  // Scrivere PRIMA nella memoria grande; nessuna operazione rischia di distruggere la vecchia copia.
  await putLarge(d);
+ if(guard&&!guard())return false;
  try{store(KEY,d)}catch(e){
   // Ultima risorsa: conservare il magazzino leggero nel vecchio formato e le foto in IndexedDB.
   if(!/quota|storage/i.test(String(e))&&e?.name!=='QuotaExceededError')throw e;
@@ -124,6 +125,7 @@ async function persistSmart(d){
  const compact=snapshot(d);try{store(LAST,compact)}catch(e){console.warn('Baseline temporaneamente non salvata',e)}
  last=compact;
  try{if(typeof db==='object'){db=clone(d); if(typeof render==='function')render()}}catch(e){console.warn('KING rendering',e)}
+ return true;
 }
 async function restoreLarge(){
  try{
@@ -257,10 +259,14 @@ async function initPhotos(){
  if(photosReady)return;
  photosReady=true;await photoCapture(currentState(),true);
 }
+let openingSync=false,lastOpenAttempt=0;
 async function syncOnOpen(){
- try{await initPhotos();await photoChain;if(read(Q,[]).length||Object.keys(await photoPending()).length)await push();}
- catch(e){st('⚠️ Foto locali: '+e.message,true);}
- if(token()&&!read(Q,[]).length)await autoPull();
+ if(openingSync||!token())return;openingSync=true;lastOpenAttempt=Date.now();
+ try{
+  await initPhotos();await photoChain;if(read(Q,[]).length||Object.keys(await photoPending()).length)await push();
+  if(token()&&!read(Q,[]).length)await autoPull();
+ }catch(e){st('⚠️ Foto locali: '+e.message,true);}
+ finally{openingSync=false;}
 }
 
 function diff(old,now){old=snapshot(old);now=snapshot(now);const items=[];const ts=new Date().toISOString();const make=(field,kind,x,extra={})=>items.push({id:id(),ts,field,kind,...x,...extra});
@@ -333,6 +339,7 @@ let last=snapshot(read(LAST,null));
 if(!last && local()){last=snapshot(local());try{store(LAST,last)}catch(e){console.warn('KING SYNC baseline',e)}}
 window.KING_SYNC_AFTER_SAVE=function(){try{
  const now=currentState();if(!now)return;
+ draftInteraction=false; // Il modulo è stato salvato.
  void putLarge(clone(now)).catch(e=>console.warn('IndexedDB backup',e));
  const photoTask=photoCapture(now);
  const schedule=()=>{void photoTask.then(()=>{if(token())void push();else if(!read(Q,[]).length)st('Modifiche locali conservate. Autorizza GitHub per inviarle.');}).catch(e=>{st('⚠️ Coda foto: '+e.message,true);if(token()&&read(Q,[]).length)void push();});};
@@ -360,6 +367,10 @@ async function pull(){try{if(read(Q,[]).length)throw Error('Ci sono modifiche lo
 // Recupero una volta dopo l'autorizzazione: nessuna verifica periodica.
 // Recupero esplicito da un altro browser: preserva i dati locali prima di adottare GitHub.
 // NON elimina ordini esclusivi del dispositivo o eventi in attesa.
+async function backupBeforeAlignment(before){
+ if(!before)return;
+ const database=await dataDB();try{await new Promise((resolve,reject)=>{const tx=database.transaction('data','readwrite');tx.objectStore('data').put(clone(before),'pre-recupero-github');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('Backup locale non riuscito'));tx.onabort=()=>reject(tx.error||Error('Backup locale interrotto'))})}finally{database.close()}
+}
 async function recoverTrustedRemote(){
  try{
   if(!token())throw Error('Autorizza prima GitHub');
@@ -374,7 +385,7 @@ async function recoverTrustedRemote(){
   const before=current?clone(current):null;
   const adopted=overlayPhotos(mergeCatalog(current,remote,true).data,remotePhotos(r.doc),await photoPending().catch(()=>remotePhotos(r.doc)));
   if(!confirm('GitHub: '+remote.orders.length+' ordini. Sul dispositivo: '+(current?.orders?.length||0)+'. Allineare giacenze e dati da GitHub? Creo prima un backup locale, senza toccare l’archivio privato.'))return;
-  if(before){const database=await dataDB();try{await new Promise((resolve,reject)=>{const tx=database.transaction('data','readwrite');tx.objectStore('data').put(before,'pre-recupero-github');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}finally{database.close()}}
+  await backupBeforeAlignment(before);
   await persistState(adopted);
   store('king_sync_auto_import_confirmed_v1',true);
   st('✅ Ripristino da GitHub completato: '+adopted.orders.length+' ordini. Ricarico la pagina.');
@@ -409,8 +420,30 @@ function reconcileDiary(remote){
  }
  return needsSend;
 }
+// L'ordine delle proprietà JSON non è una modifica dell'archivio.
+function canonicalSync(value){if(Array.isArray(value))return value.map(canonicalSync);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonicalSync(value[k])]));return value;}
+const sameSync=(a,b)=>sig(canonicalSync(snapshot(a)))===sig(canonicalSync(snapshot(b)));
+// Non ricaricare un modulo in compilazione o durante la modifica di un ordine.
+let draftInteraction=false;
+function canAutoRefresh(){
+ try{
+  if(draftInteraction||document.visibilityState==='hidden')return false;
+  if(typeof kingEdit!=='undefined'&&kingEdit)return false;
+  if(typeof kingCart!=='undefined'&&kingCart.length)return false;
+  if(typeof selectedId!=='undefined'&&selectedId!=null)return false;
+  if(typeof editingStock!=='undefined'&&editingStock)return false;
+  if(typeof editingAccountId!=='undefined'&&(editingAccountId||editingProductId||editingIdeaId||editingOrderId||editingMarketingId))return false;
+  if(document.querySelector('dialog[open]'))return false;
+  const active=document.activeElement;if(active?.matches?.('input,textarea,select,[contenteditable=true]')&&!active.closest('#king-sync-controls'))return false;
+  return true;
+ }catch(e){return false;}
+}
+function watchDraftInputs(){
+ const observe=e=>{if(e.isTrusted&&e.target?.matches?.('input:not([type=button]):not([type=submit]),textarea,select,[contenteditable=true]')&&!e.target.closest('#king-sync-controls')&&!/search|filter|format|sort|find|period|query/i.test((e.target.id||'')+' '+(e.target.name||'')))draftInteraction=true;};
+ document.addEventListener('input',observe,true);document.addEventListener('change',observe,true);
+}
 async function autoPull(){
- if(busy||!token())return;const viewAtStart=photoView;
+ if(busy||!token()||!canAutoRefresh())return;const viewAtStart=photoView;
  try{
   // Una sola lettura all'apertura: niente timer e nessun clic richiesto.
   const pending=read(Q,[]);
@@ -418,23 +451,26 @@ async function autoPull(){
   const r=await remoteRead();
   if(!r.doc){st('⚠️ Archivio remoto non inizializzato: non creare una seconda copia');return}
   const remote=apply(r.doc.base,r.doc.events);
+  if(read(Q,[]).length||busy||!canAutoRefresh())return;
   const rp=remotePhotos(r.doc);let pendingPhotos={};
-  try{await photoChain;pendingPhotos=await photoPending();await photoComplete({},rp);await adoptPhotosOnly(rp,pendingPhotos,viewAtStart)}catch(e){console.warn('KING foto',e);pendingPhotos=rp;}
-  if(read(Q,[]).length||busy)return;
-  if(typeof kingEdit!=='undefined'&&kingEdit)return;
+  try{await photoChain;pendingPhotos=await photoPending();if(read(Q,[]).length||busy||!canAutoRefresh())return;await photoComplete({},rp);if(read(Q,[]).length||busy||!canAutoRefresh())return;await adoptPhotosOnly(rp,pendingPhotos,viewAtStart)}catch(e){console.warn('KING foto',e);pendingPhotos=rp;}
+  if(read(Q,[]).length||busy||!canAutoRefresh())return;
   if(reconcileDiary(remote)){await push();return;}
   const current=currentState();
   // Non cancellare vendite presenti soltanto su questo dispositivo.
   const ids=new Set((remote.orders||[]).filter(o=>o&&o.id!=null).map(o=>String(o.id)));
-  const exclusive=(current?.orders||[]).filter(o=>o&&o.id!=null&&!ids.has(String(o.id)));
-  if(exclusive.length){if(await adoptNewCatalog(remote,rp,pendingPhotos)){location.reload();return}writeLog('pending','Ordini locali non allineati');st('⚠️ '+exclusive.length+' ordini soltanto su questo dispositivo: sincronizzali prima di recuperare GitHub',true);return}
+  const exclusive=(current?.orders||[]).filter(o=>!o||o.id==null||!ids.has(String(o.id)));
+  if(exclusive.length){if(await adoptNewCatalog(remote,rp,pendingPhotos)){if(canAutoRefresh())location.reload();return}writeLog('pending','Ordini locali non allineati');st('⚠️ '+exclusive.length+' ordini soltanto su questo dispositivo: sincronizzali prima di recuperare GitHub',true);return}
   // Una modifica locale non registrata in coda deve essere verificata, non sovrascritta.
-  if(current&&last&&sig(snapshot(current))!==sig(last)&&!canInitialJoin(current,remote)){
-   if(await adoptNewCatalog(remote,rp,pendingPhotos)){location.reload();return}writeLog('pending','Modifiche locali non allineate');st('⚠️ Modifiche locali non inviate: recupero sospeso per sicurezza',true);return;
+  const clean=!current||!!last&&sameSync(current,last);
+  const joining=!!current&&!!last&&canInitialJoin(current,remote)&&sameSync({...current,orders:[]},{...last,orders:[]})&&current.orders.every(o=>remote.orders.some(r=>String(r.id)===String(o.id)&&sameSync(o,r)));
+  if(current&&(!last||!clean&&!joining)){
+   if(await adoptNewCatalog(remote,rp,pendingPhotos)){if(canAutoRefresh())location.reload();return}writeLog('pending','Modifiche locali non allineate');st('⚠️ Modifiche locali non inviate: recupero sospeso per sicurezza',true);return;
   }
   const remoteEdits=new Set(r.doc.events.filter(ev=>ev.field==='orders'&&ev.kind==='upsert'&&ev.key!=null).map(ev=>String(ev.key)));
-  const fresh=overlayPhotos(mergeCatalog(current,remote,!current||!last||sig(snapshot(current))===sig(last)?remoteEdits:false).data,rp,pendingPhotos);
-  if(current&&sig(snapshot(current))===sig(snapshot(fresh))&&sig(catalogPhotos(current))===sig(catalogPhotos(fresh))){
+  // Quando il riferimento locale è pulito, adotta anche le correzioni già presenti nella base remota, come nell’allineamento manuale.
+  const fresh=overlayPhotos(mergeCatalog(current,remote,clean?true:!last?remoteEdits:false).data,rp,pendingPhotos);
+  if(current&&sameSync(current,fresh)&&sig(catalogPhotos(current))===sig(catalogPhotos(fresh))){
    const missing=missingCatalogPlan(current,remote,r.doc,'');
    const log=read(SYNC_LOG,null);
    if(missing.length){writeLog('pending','Schede locali assenti da GitHub');st('⚠️ '+missing.length+' schede solo su questo dispositivo. Usa Recupera prodotto mancante nelle impostazioni.',true);}
@@ -444,10 +480,15 @@ async function autoPull(){
   }
   // Prima memorizza in IndexedDB e localStorage, poi aggiorna la pagina.
   // Il riferimento LAST è riscritto solo dopo il salvataggio completato.
-  await persistState(fresh);
+  // Lo stesso backup locale dell’allineamento manuale: prima di adottare i dati.
+  const storedBefore=local(),currentBefore=clone(current);
+  const unchanged=()=>!busy&&!read(Q,[]).length&&canAutoRefresh()&&sameSync(currentBefore,currentState())&&sameSync(storedBefore,local())&&sig(catalogPhotos(currentBefore))===sig(catalogPhotos(currentState()))&&sig(catalogPhotos(storedBefore))===sig(catalogPhotos(local()));
+  await backupBeforeAlignment(currentBefore);
+  if(!unchanged()||!await persistState(fresh,unchanged)){st('⏳ Allineamento rinviato: dati locali cambiati. Riapri KING dopo il salvataggio.');return;}
   store('king_sync_auto_import_confirmed_v1',true);
+  writeLog('read','Archivio GitHub allineato automaticamente');
   st('✅ Aggiornamento GitHub recuperato automaticamente · '+(fresh.orders?.length||0)+' ordini');
-  location.reload();
+  if(canAutoRefresh())location.reload();
  }catch(e){writeLog('error','Lettura GitHub non confermata');st('⚠️ Lettura GitHub: '+e.message,true)}
 }
 function missingCatalogPlan(current,remote,doc,term){
@@ -500,7 +541,7 @@ async function recoverMissingCatalog(){
 // Se vecchi ordini esclusivi impediscono la fusione completa, ricevi soltanto
 // nuove schede inequivocabili: mai toccare ordini o righe già esistenti.
 async function adoptNewCatalog(remote,rp,pendingPhotos){
- const current=currentState();if(!current||read(Q,[]).length||busy)return false;
+ const current=currentState();if(!current||read(Q,[]).length||busy||!canAutoRefresh())return false;
  const next=clone(current),baseline=last?clone(last):null;let count=0;
  if(!baseline)return false;
  for(const field of ['products','stock']){
@@ -553,7 +594,18 @@ function syncUi(){const s=document.createElement('section');s.id='king-sync-cont
  $('#king-sync-import').onclick=()=>$('#king-sync-file').click();
  $('#king-sync-file').onchange=async e=>{try{const f=e.target.files?.[0];if(!f)return;const data=JSON.parse(await f.text());if(!Array.isArray(data.stock)||!Array.isArray(data.products)||!Array.isArray(data.orders))throw Error('JSON non compatibile');if(read(Q,[]).length)throw Error('Esistono modifiche in attesa');const current=currentState();const {data:merged,added}=mergeCatalog(current,data);if(!confirm('Confronto per ID: '+added+' ordini NUOVI su '+data.orders.length+'; gli altri restano. Aggiornare soltanto le quantita diverse?'))return;await persistState(merged);st('✅ Importati '+added+' ordini nuovi. Totale '+merged.orders.length+'. Foto protette in IndexedDB. Ricarico pagina');setTimeout(()=>location.reload(),650)}catch(x){st('Errore importazione: '+x.message,true)}};
 }
-function enableRefresh(){/* Nessun polling. Il recupero avviene all’apertura con sessione autorizzata. */}
-async function bootSync(){await restoreLarge();syncUi();try{await initPhotos()}catch(e){st('⚠️ Foto locali: '+e.message,true)}if(!token()){try{if(await restoreToken()){authNote('✓ Token recuperato automaticamente.');st('✅ Token ricordato recuperato automaticamente');void syncOnOpen()}else st('Autorizza GitHub una volta in questa app; seleziona Ricorda.')}catch(e){st('⚠️ Token non recuperabile: '+e.message,true)}}else void syncOnOpen()}
+let refreshEnabled=false;
+function enableRefresh(){
+ if(refreshEnabled)return;refreshEnabled=true;watchDraftInputs();
+ // Eventi nativi dell’app: un controllo al ritorno in primo piano e al ritorno della rete, mai polling.
+ const resume=async(force=false)=>{
+  if(openingSync||busy||!canAutoRefresh()||(!force&&Date.now()-lastOpenAttempt<8000))return;
+  try{if(!token()&&!await restoreToken())return;if(document.visibilityState!=='hidden')await syncOnOpen();}catch(e){st('⚠️ Ripresa sincronizzazione: '+e.message,true);}
+ };
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void resume();});
+ window.addEventListener('pageshow',e=>{if(e.persisted)void resume();});
+ window.addEventListener('online',()=>{void resume(true);});
+}
+async function bootSync(){await restoreLarge();syncUi();enableRefresh();try{await initPhotos()}catch(e){st('⚠️ Foto locali: '+e.message,true)}if(!token()){try{if(await restoreToken()){authNote('✓ Token recuperato automaticamente.');st('✅ Token ricordato recuperato automaticamente');void syncOnOpen()}else st('Autorizza GitHub una volta in questa app; seleziona Ricorda.')}catch(e){st('⚠️ Token non recuperabile: '+e.message,true)}}else void syncOnOpen()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{void bootSync()});else void bootSync()
 })();

@@ -136,7 +136,8 @@
 
 </script>
 <style>/* KING: barra backup compatta, stato reale dell'ultimo invio. */
-.king-sync-line{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px!important;min-height:44px}
+.king-sync-line{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 10px!important;min-height:44px}
+.king-sync-line>span{display:none!important}
 .king-sync-line>span{min-width:0;font-size:clamp(10px,3vw,12px);white-space:nowrap;letter-spacing:-.15px}
 .king-sync-line a.king-backup-mark{flex:0 0 44px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:#f4fafc;border:1px solid #bdd5e3;border-radius:12px;color:#527085;font-size:25px;line-height:1;text-decoration:none}
 .king-sync-line a[data-state=ok]{color:#267750}.king-sync-line a[data-state=warn]{color:#b16b17}
@@ -494,7 +495,7 @@ setupExtraBackup();
  $('showAllClients').addEventListener('click',()=>showCustomerGroup('all'));
  $('showRepeatClients').addEventListener('click',()=>showCustomerGroup('repeat'));
  $('clearClientFilters').addEventListener('click',()=>showCustomerGroup('all'));
- $('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('sort').addEventListener('change',render);$('refresh').addEventListener('click',reload);window.addEventListener('storage',e=>{if(e.key===KEY)reload()});reload();
+ $('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('sort').addEventListener('change',render);$('refresh').addEventListener('click',reload);window.addEventListener('storage',e=>{if(e.key===KEY)reload()});window.addEventListener('pageshow',e=>{if(e.persisted)reload()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reload()});reload();
 })();
 </script><script id="king-backup-indicator">
 (()=>{'use strict';

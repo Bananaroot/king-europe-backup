@@ -828,6 +828,8 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 .king-menu-secondary{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .king-menu-secondary .king-search-button{min-height:44px;padding:8px 12px;font-size:13px}
 #king-menu-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:12px}
+/* Il comando Esporta resta nel pannello aperto dalla spunta. */
+#king-menu-meta #cloudIdentity{display:none!important}
 #king-menu-meta #cloudIdentity{margin:0;min-width:0}
 #king-menu-meta #king-sync-controls.king-sync-ui-dot{grid-column:2;grid-row:1;margin:0!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important}
 #king-menu-meta #king-sync-controls:not(.king-sync-ui-dot){grid-column:1/-1;width:100%!important;margin:0!important}
@@ -5842,9 +5844,9 @@ void cloudBoot();
    dot.setAttribute('aria-expanded',value==='dot'?'false':'true');
   }
   const preview=actionBar('king-sync-ui-preview','☁️ Stato sincronizzazione',[
-   ['Impostazioni',()=>stage('full')],['✕ Chiudi',()=>stage('dot')]]);
+   ['Impostazioni',()=>stage('full')],['Esporta JSON',()=>backup()],['✕ Chiudi',()=>stage('dot')]]);
   const fullnav=actionBar('king-sync-ui-fullnav','⚙️ Impostazioni backup',[
-   ['← Stato',()=>stage('status')],['✕ Chiudi',()=>stage('dot')]]);
+   ['← Stato',()=>stage('status')],['Esporta JSON',()=>backup()],['✕ Chiudi',()=>stage('dot')]]);
   shell.insertBefore(mini,details);shell.insertBefore(preview,details);shell.insertBefore(fullnav,details);
   dot.addEventListener('click',()=>stage('status'));
   details.addEventListener('toggle',()=>{
@@ -5870,7 +5872,7 @@ void cloudBoot();
  }
 })();
 </script>
-<script src="./king-github-sync-bridge.js?v=20261219-catalogo-2"></script>
+<script src="./king-github-sync-bridge.js?v=20261219-auto-3"></script>
 
 <dialog id="ke7dialog" aria-label="Permessi KING Europe" style="border:0;padding:0;width:min(100%,560px);max-width:100%;height:100%;height:100dvh;max-height:100dvh;margin:auto;background:#eef4f7;overflow:hidden">
 <iframe id="ke7frame" title="Permessi e dispositivi KING" allow="camera 'self'; microphone 'self'; geolocation 'self'; bluetooth 'self'; fullscreen 'self'" style="display:block;width:100%;height:100%;border:0"></iframe>
