@@ -822,6 +822,41 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 #stockList .king-stock-list-row.king-stock-matched{border-color:#9ccbb8;background:#e8f5ee}
 
 </style>
+
+<style id="king-menu-compact-20261219">
+/* Layout della pagina principale, senza modifiche ad archivio, ordini o bridge. */
+.king-menu-secondary{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.king-menu-secondary .king-search-button{min-height:44px;padding:8px 12px;font-size:13px}
+#king-menu-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:12px}
+#king-menu-meta #cloudIdentity{margin:0;min-width:0}
+#king-menu-meta #king-sync-controls.king-sync-ui-dot{grid-column:2;grid-row:1;margin:0!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important}
+#king-menu-meta #king-sync-controls:not(.king-sync-ui-dot){grid-column:1/-1;width:100%!important;margin:0!important}
+@media (max-width:600px){
+ body > header{padding:9px 12px 8px}
+ body > header .king-brandline-new{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:7px 10px}
+ body > header .king-brandline-new .brand{grid-column:1/-1;justify-self:center;gap:7px;padding:4px 11px;min-height:44px;border-radius:12px;font-size:clamp(12px,3.8vw,15px);letter-spacing:.25px}
+ body > header .king-brandline-new .crown{width:30px;height:30px;font-size:21px;border-radius:8px;flex-shrink:0}
+ body > header .king-header-tools{flex-wrap:nowrap;gap:6px;justify-content:flex-end}
+ body > header .king-header-tools .king-search-button{min-height:44px;padding:6px 10px;font-size:14px;border-radius:11px;white-space:nowrap}
+ body > header .king-header-tools .mini-edit{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:11px;font-size:19px}
+ body > header .king-brand-switch{width:auto;margin:0;gap:6px;justify-content:flex-start}
+ body > header .king-brand-choice{width:44px;height:44px;min-width:44px;min-height:44px;font-size:20px}
+ body > header #screenTitle{font-size:17px;line-height:1.2;margin:7px 0 0}
+ body > header .subtitle{font-size:10px;line-height:1.2;margin-top:3px}
+ body > main.wrap{padding-top:8px}
+ #king-menu-meta{gap:7px;margin-bottom:9px}
+ #king-menu-meta #cloudIdentity{gap:3px 7px;font-size:11px;line-height:1.25;justify-content:flex-start}
+ #king-menu-meta #cloudIdentity #cloudUserLabel{flex:1 1 150px;overflow-wrap:anywhere;min-width:0}
+ #king-menu-meta #cloudIdentity button{padding:5px 8px;min-height:44px;font-size:11px;white-space:nowrap}
+ #menu.menu{gap:8px;margin-bottom:9px}
+ #menu.menu > a,#menu.menu .king-ordini-pair>a[data-nav="ordini"]{min-height:75px;padding:9px 4px;line-height:1.22}
+ #menu.menu .symbol{margin-bottom:4px;font-size:23px}
+ #menu.menu .king-ordini-pair{min-height:75px}
+ #menu.menu .king-ordini-pair>a.king-ups-mini{width:44px;height:44px;min-height:44px;top:0;right:0}
+ #menu.menu .king-ordini-pair .symbol{padding-right:12px}
+ .king-menu-secondary{gap:7px;margin-bottom:12px}
+}
+</style>
 </head>
 <body>
 
@@ -871,7 +906,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <div class="wrap">
 <div class="brandline king-brandline-new">
 <a class="brand" href="?page=home" onclick="return kingGoHome(event)" aria-label="Torna alla Home"><span class="crown">♛</span><span>KING EUROPE MANAGER</span></a>
-<div class="king-header-tools"><button class="king-search-button" type="button" onclick="kingOpenSearch()" aria-label="Ricerca rapida nel gestionale">🔎 Cerca</button><button class="mini-edit" type="button" onclick="kingOpenSearch('links')" aria-label="Cerca link prodotti online" title="Cerca link">⭐</button><button type="button" class="king-search-button" onclick="kingAlertsOpen()" aria-label="Avvisi prodotti">🔔 Avvisi</button><button type="button" class="king-search-button" id="ke7open" aria-haspopup="dialog" aria-controls="ke7dialog">⚙ Permessi</button></div>
+<div class="king-header-tools"><button class="king-search-button" type="button" onclick="kingOpenSearch()" aria-label="Ricerca rapida nel gestionale">🔎 Cerca</button><button class="mini-edit" type="button" onclick="kingOpenSearch('links')" aria-label="Cerca link prodotti online" title="Cerca link">⭐</button></div>
 <div class="king-brand-switch" aria-label="Seleziona reparto"><a class="king-brand-choice is-active" href="?page=home" onclick="return kingGoHome(event)" aria-current="page" aria-label="Apri reparto OstroVit" title="OstroVit"><span class="king-brand-letter">O</span></a><a class="king-brand-choice " href="./index-bulk.html" aria-label="Apri reparto BULK" title="BULK"><span class="king-brand-letter">B</span></a></div>
 </div>
 <h1 id="screenTitle">La tua centrale operativa</h1>
@@ -881,7 +916,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 
 <main class="wrap">
 
-<div id="cloudIdentity"><span id="cloudUserLabel">☁️ Collegato al team</span><button class="btn small" type="button" onclick="cloudLogout()">Esci</button></div>
+<div id="king-menu-meta"><div id="cloudIdentity"><span id="cloudUserLabel">☁️ Collegato al team</span><button class="btn small" type="button" onclick="cloudLogout()">Esci</button></div></div>
 <nav class="menu" id="menu">
 <a href="?page=home" onclick="return kingGoHome(event)" data-nav="home"><span class="symbol">⌂</span>Home</a>
 <a href="./ordine-rapido.html"><span class="symbol">🧮</span>Convenienza</a>
@@ -904,6 +939,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <a href="./zenboy.html"><span class="symbol">🧠</span>ZenBoy</a>
 <a href="./king-laboratorio-scientifico.html"><span class="symbol">🔬</span>Laboratorio Scientifico V3</a>
 </nav>
+<div class="king-menu-secondary" aria-label="Altri strumenti"><button type="button" class="king-search-button" onclick="kingAlertsOpen()" aria-label="Avvisi prodotti">🔔 Avvisi</button><button type="button" class="king-search-button" id="ke7open" aria-haspopup="dialog" aria-controls="ke7dialog">⚙ Permessi</button></div>
 
 <style>
 #om .omTitle{display:flex;width:100%;text-align:left;align-items:center;padding:8px 0;gap:12px;border:0;color:#16394e;font-size:16px;line-height:1.32;overflow-wrap:anywhere}
@@ -5813,7 +5849,10 @@ void cloudBoot();
    dot.setAttribute('aria-label',warn?'Controlla il backup: attenzione':ok?'Backup: stato aggiornato. Tocca per vedere':'Controlla lo stato del backup');
   }
   const observer=new MutationObserver(updateIcon);observer.observe(status,{childList:true,subtree:true,characterData:true});
-  updateIcon();stage('dot');return true;
+  updateIcon();stage('dot');
+  const menuMeta=document.getElementById('king-menu-meta');
+  if(menuMeta)menuMeta.appendChild(shell); // Solo posizione del pannello esistente.
+  return true;
  }
  if(!initialize()){
   const watch=new MutationObserver(()=>{if(initialize())watch.disconnect()});
