@@ -43,13 +43,13 @@ a{color:#31779e}
 .king-header h1{font-size:22px;margin:14px 0 3px}
 .king-subtitle{color:#667d90;font-size:11px;margin-top:5px}
 </style>
-</head>
+<style>button.kLift{box-sizing:border-box;display:block;width:auto;min-height:44px;padding:6px 12px;border:1px solid #b5cfdc;border-radius:12px;background:#f2f8fb;color:#225e80;font:700 14px system-ui;cursor:pointer;justify-self:start;margin:0 auto 0 0}button.kLift.kUp{margin:12px 0 8px auto}@media print{button.kLift{display:none!important}}button.kLift:not(.kUp){margin:8px auto 8px 12px}button.kLift.kUp{margin-right:12px}</style></head>
 <body>
 <header class="king-header"><div class="king-header-wrap">
 <a class="king-brand" href="./index.html?page=home" onclick="return kingReturnHome(event)" aria-label="Torna alla Home"><span class="king-crown">♛</span><span>KING EUROPE MANAGER</span></a>
 <div class="king-header-tools"><a class="king-search" href="./ordine-rapido.html?kingSearch=internal" aria-label="Cerca prodotti nel gestionale">🔎 Cerca</a><a class="king-star" href="./ordine-rapido.html?kingSearch=links" aria-label="Cerca online link prodotti" title="Cerca link online">⭐</a></div>
 <h1>🎟️ Sconti e Promozioni</h1><div class="king-subtitle">INTERNATIONAL BUSINESS MANAGER</div>
-</div></header>
+</div></header><button type="button" class="kLift" aria-label="Vai in fondo alla pagina" onclick="window.scrollTo({top:document.documentElement.scrollHeight,behavior:&quot;instant&quot;})">🛗 ↓ Fondo</button>
 <main><div class="actions" style="margin:0 0 15px">
 <a class="btn" href="./index.html?page=home" onclick="return kingReturnHome(event)">⌂ Torna alla Home</a>
 <a class="btn" href="./ordine-rapido.html">🛒 Ordine rapido</a>
@@ -338,5 +338,5 @@ function kingReturnHome(event){
  return false;
 }
 </script>
-</body>
+<button type="button" class="kLift kUp" onclick="window.scrollTo({top:0,behavior:&quot;instant&quot;})">🛗 ↑ Inizio</button></body>
 </html>

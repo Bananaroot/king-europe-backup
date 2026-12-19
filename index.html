@@ -937,7 +937,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 
 <main class="wrap">
 
-<div id="king-menu-meta"><button type="button" class="kLift" aria-label="Vai in fondo alla pagina" onclick="window.scrollTo({top:document.documentElement.scrollHeight,behavior:&quot;instant&quot;})">🛗 ↓ Fondo</button><div id="cloudIdentity"><span id="cloudUserLabel">☁️ Collegato al team</span><button class="btn small" type="button" onclick="cloudLogout()">Esci</button></div></div>
+<div id="king-menu-meta" class="withLift"><button type="button" class="kLift" aria-label="Vai in fondo alla pagina" onclick="window.scrollTo({top:document.documentElement.scrollHeight,behavior:&quot;instant&quot;})">🛗 ↓ Fondo</button><div id="cloudIdentity"><span id="cloudUserLabel">☁️ Collegato al team</span><button class="btn small" type="button" onclick="cloudLogout()">Esci</button></div></div>
 <nav class="menu" id="menu">
 <a href="?page=home" onclick="return kingGoHome(event)" data-nav="home"><span class="symbol">⌂</span>Home</a>
 <a href="./ordine-rapido.html"><span class="symbol">🧮</span>Convenienza</a>
@@ -1110,7 +1110,7 @@ aria-live="polite"></div>
 </div>
 </section>
 
-<section id="bestseller" class="page" data-kclean>
+<section id="bestseller" class="page">
 <div class="card king-sales-dashboard">
 <div class="actions"><label for="kingSalesPeriod" style="margin:0">Periodo <select id="kingSalesPeriod" onchange="kingRenderSalesDashboard()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><label for="kingSalesSort" style="margin:0">Classifica <select id="kingSalesSort" onchange="kingRenderSalesDashboard()"><option value="qty">Pezzi venduti</option><option value="profit">Margine stimato</option></select></label></div>
 <div id="kingSalesLeaderboard"></div><div class="stats" id="kingSalesSummary"></div>
@@ -1261,7 +1261,7 @@ Conferma sempre magazzini locali, spedizioni e dogane.
 </section>
 
 <!-- MAGAZZINO AGGIORNATO -->
-<section id="magazzino" class="page" data-kclean>
+<section id="magazzino" class="page">
 
 <div class="card hero">
 <div class="eyebrow">HOME WAREHOUSE</div>
@@ -1379,7 +1379,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 </section>
 
 
-<section id="centro" class="page" data-kclean>
+<section id="centro" class="page">
 <div class="card hero"><div class="eyebrow">KING SMART OPERATIONS · TEST</div><h2>✈️ Centro ordini intelligente</h2><p>Valuta scorte, costi reali e tariffe. Le liste sono proposte operative: nessun acquisto viene effettuato automaticamente.</p></div>
 <div class="card"><h3>🏭 Fornitori di acquisto collegati</h3><p>Elenco sincronizzato con Account fornitori e Paesi. I negozi eBay/Etsy sono canali di vendita e si gestiscono nella sezione Marketing e negozi.</p><div id="kingLabSuppliers" class="king-lab-grid"></div></div>
 <div class="card"><h3>🚚 Tariffe spedizione per destinazione</h3><p>Tariffe iniziali per l'Italia: 5 € dal tuo magazzino e 4,50 € dal fornitore. Le altre nazioni vanno compilate. Sono valori modificabili, non preventivi dei corrieri.</p><div class="half"><div><label>Paese</label><select id="kingShipCountry"></select></div><div><label>Fornitore</label><select id="kingShipSupplier"><option>OstroVit</option><option>Bulk</option><option>Altro</option></select></div></div><div class="half"><div><label>Spedizione dal magazzino (€)</label><input id="kingShipOwn" type="number" min="0" step=".01" placeholder="Da verificare"></div><div><label>Spedizione dal fornitore al cliente (€)</label><input id="kingShipDirect" type="number" min="0" step=".01" placeholder="Da verificare"></div></div><div class="actions"><button class="btn primary" onclick="kingSaveShipping()">💾 Salva tariffe</button></div><small id="kingShipMessage"></small></div>
@@ -1390,7 +1390,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 <div class="card"><h3>🖼️ Miniature leggere dei prodotti</h3><p>Seleziona un prodotto e incolla un link HTTPS a una sua immagine. Il sito mostra una miniatura 52 × 52 px con caricamento ritardato. Per immagini caricate dal telefono, usa il convertitore WebP: genera un file piccolo senza inserirlo nel codice HTML.</p><label>Prodotto</label><select id="kingImageProduct"></select><label>URL HTTPS immagine già online</label><input id="kingImageUrl" type="url" placeholder="https://.../foto.webp"><div class="actions"><button class="btn primary" onclick="kingSaveImageUrl()">💾 Associa immagine</button></div><hr class="section-separator"><label>Comprimi una fotografia dal telefono (WebP, massimo 240 px)</label><input id="kingImageFile" type="file" accept="image/*"><div class="actions"><button class="btn" onclick="kingCompressImage()">🖼️ Crea miniatura WebP</button></div><div id="kingImageMessage" class="note-status">La miniatura scaricata andrà caricata su uno spazio web prima di poter essere condivisa tra tutti i dispositivi.</div></div>
 </section>
 
-<section id="strategiche" class="page" data-kclean>
+<section id="strategiche" class="page">
 <div class="card hero"><div class="eyebrow">KING EUROPE · OSTROVIT</div><h2>🛡️ Riordino e Scorte Strategiche</h2><p>Un unico reparto: riordino intelligente dalle scorte del magazzino e lista strategica dei prodotti difficili da riordinare. Cerca nel catalogo, aggiungi foto e link, controlla la disponibilità e prepara gli acquisti. Nessun acquisto automatico.</p></div>
 <div class="card" id="kingStrategicReorderCard">
   <h3>🛒 Riordino intelligente · Magazzino</h3>
@@ -1989,9 +1989,6 @@ $("screenTitle").textContent=pageNames[id];
 document.title="KING EUROPE | "+pageNames[id];
 
 $("menu").classList.toggle("hidden",id!=="home");
-const compact=['centro','magazzino','strategiche','bestseller'].includes(id);
-$("king-menu-meta").classList.toggle("withLift",compact);
-$("backbar").classList.toggle("hidden",compact||id==="home");
 $("localNotice").classList.toggle("hidden",id!=="home");
 
 document.querySelectorAll("[data-nav]").forEach(a=>{
@@ -3641,32 +3638,14 @@ function kingSectionComments(){
  if(!db.sectionComments||typeof db.sectionComments!=="object"||Array.isArray(db.sectionComments))return {};
  return db.sectionComments;
 }
-/* Ascensore discreto: pulsanti in cima e in fondo alle sole sezioni lunghe.
-   Nessun pulsante flottante, nessuno scroll animato. */
-function kingSectionElevatorsInit(){
- for(const id of ['prodotti']){
-  const section=document.getElementById(id);
-  if(!section||section.querySelector('[data-king-elevator]'))continue;
-  const top=document.createElement('div');top.setAttribute('data-king-elevator','top');
-  top.style.cssText='display:flex;justify-content:flex-end;margin:0 0 10px';
-  top.innerHTML='<button type="button" class="btn small" aria-label="Vai in fondo alla sezione" title="Vai in fondo" style="font-size:14px">🛗 ↓ Fondo</button>';
-  const bottom=document.createElement('div');bottom.setAttribute('data-king-elevator','bottom');
-  bottom.style.cssText='display:flex;justify-content:flex-end;margin:12px 0';
-  bottom.innerHTML='<button type="button" class="btn small" aria-label="Torna in cima alla sezione" title="Torna in cima" style="font-size:14px">🛗 ↑ Inizio</button>';
-  top.querySelector('button').addEventListener('click',()=>{window.scrollTo({top:Math.max(0,section.getBoundingClientRect().bottom+window.scrollY-window.innerHeight+12),behavior:'instant'});});
-  bottom.querySelector('button').addEventListener('click',()=>{window.scrollTo({top:Math.max(0,section.getBoundingClientRect().top+window.scrollY),behavior:'instant'});});
-  section.insertBefore(top,section.firstChild);
-  section.appendChild(bottom);
- }
-}
 function kingCommentPanelsInit(){
  document.querySelectorAll('section.page[id]').forEach(section=>{
   if(section.querySelector('[data-king-comments-panel]'))return;
   const panel=document.createElement('div');panel.className='card';panel.setAttribute('data-king-comments-panel',section.id);
   panel.innerHTML=`<h3 style="margin-top:0">📝 Diario e commenti</h3><p style="margin:6px 0 12px;color:#698193">Appunti di questa sezione, con data e storico salvati nell'archivio condiviso.</p><div data-king-comments-list></div><label for="king-comment-${esc(section.id)}">Nuovo commento</label><textarea id="king-comment-${esc(section.id)}" data-king-comment-input rows="3" maxlength="3000" placeholder="Scrivi un appunto, una cosa da ricordare o un'idea..."></textarea><div class="actions"><button type="button" class="btn small" data-king-comment-save="${esc(section.id)}">📝 Salva commento</button></div>`;
   section.appendChild(panel);
-  if(section.hasAttribute('data-kclean'))section.insertAdjacentHTML('beforeend','<button type="button" class="kLift kUp" onclick="window.scrollTo({top:0,behavior:&quot;instant&quot;})">🛗 ↑ Inizio</button>');
   if(section.id==='home')section.append(...section.querySelectorAll(':scope > [data-king-tail]'));
+  section.insertAdjacentHTML('beforeend','<button type="button" class="kLift kUp" onclick="window.scrollTo({top:0,behavior:&quot;instant&quot;})">🛗 ↑ Inizio</button>');
  });
 }
 function kingCommentsRender(){
@@ -4054,7 +4033,7 @@ function kingHomeOrderPhotoTiles(order){
 }
 
 function render(){
-kingCommentPanelsInit();kingSectionElevatorsInit();kingCommentsRender();
+kingCommentPanelsInit();kingCommentsRender();
 kingRenderPurchaseTotals();
 renderSupplierLists();renderMarketing();kingCountrySupplierRender();kingRenderSalesDashboard();if(typeof kingLabRender==="function")kingLabRender();
 const displayAccounts=kingNetworkAccounts();
