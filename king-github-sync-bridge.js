@@ -47,6 +47,26 @@ const snapshot=data=>{
  shrink(d);for(const field of ['products','stock'])for(const row of Array.isArray(d?.[field])?d[field]:[]){delete row.imageUrl;}return d;
 };
 const noImg=o=>snapshot(o);
+// Diario append-only: unione per sezione e ID, anche per vecchi commenti senza ID.
+// Il primo archivio prevale solo per un eventuale ID identico. Nessuna modifica agli ordini.
+function mergeSectionComments(...sources){
+ const sections=new Map();
+ for(const source of sources){
+  if(!source||typeof source!=='object'||Array.isArray(source))continue;
+  for(const [section,entries] of Object.entries(source)){
+   if(!Array.isArray(entries))continue;
+   if(!sections.has(section))sections.set(section,new Map());
+   const rows=sections.get(section);
+   for(const entry of entries){
+    if(!entry||typeof entry!=='object'||Array.isArray(entry))continue;
+    const key=entry.id!=null&&String(entry.id)!==''?'id:'+String(entry.id):'legacy:'+JSON.stringify([entry.date,entry.author,entry.text]);
+    if(!rows.has(key))rows.set(key,clone(entry));
+   }
+  }
+ }
+ const cmp=(a,b)=>a<b?-1:a>b?1:0;
+ return Object.fromEntries([...sections].filter(([,rows])=>rows.size).sort(([a],[b])=>cmp(a,b)).map(([section,rows])=>[section,[...rows].sort(([ka,a],[kb,b])=>(Date.parse(a.date)||0)-(Date.parse(b.date)||0)||cmp(ka,kb)).map(([,entry])=>entry)]));
+}
 // Gli ordini vengono uniti per ID. La base aggiornata prevale sulle vecchie quantita'.
 function mergeCatalog(current,incoming){
  if(!current)return {data:overlayPhotos(snapshot(incoming),catalogPhotos(incoming)),added:(incoming.orders||[]).length};
@@ -65,6 +85,7 @@ function mergeCatalog(current,incoming){
    }
    d[field]=existing;
  }
+ if(current.sectionComments||incoming.sectionComments)d.sectionComments=mergeSectionComments(incoming.sectionComments,current.sectionComments);
  for(const k of Object.keys(incoming))if(!(k in d))d[k]=snapshot(incoming[k]);
  return {data:d,added};
 }
@@ -247,7 +268,7 @@ for(const field of Object.keys(now)){
 }
 return items;
 }
-function apply(data,events){const d=clone(data),seen=new Set();for(const ev of events){if(!ev?.id||seen.has(ev.id))continue;seen.add(ev.id);const f=ev.field;if(ev.kind==='replace'){d[f]=clone(ev.value);continue}if(!Array.isArray(d[f]))d[f]=[];const arr=d[f],at=arr.findIndex(x=>String(x.id)===String(ev.key));if(ev.kind==='delete'){if(at>=0)arr.splice(at,1)}else if(ev.kind==='delta'){if(at>=0)arr[at].qty=(Number(arr[at].qty)||0)+ev.amount}else if(ev.kind==='upsert'){if(at>=0)arr[at]=clone(ev.value);else arr.push(clone(ev.value))}else if(ev.kind==='upsertMeta'){if(at>=0)Object.assign(arr[at],clone(ev.value),{qty:arr[at].qty})}}
+function apply(data,events){const d=clone(data),seen=new Set();for(const ev of events){if(!ev?.id||seen.has(ev.id))continue;seen.add(ev.id);const f=ev.field;if(ev.kind==='replace'){d[f]=f==='sectionComments'?mergeSectionComments(d[f],ev.value):clone(ev.value);continue}if(!Array.isArray(d[f]))d[f]=[];const arr=d[f],at=arr.findIndex(x=>String(x.id)===String(ev.key));if(ev.kind==='delete'){if(at>=0)arr.splice(at,1)}else if(ev.kind==='delta'){if(at>=0)arr[at].qty=(Number(arr[at].qty)||0)+ev.amount}else if(ev.kind==='upsert'){if(at>=0)arr[at]=clone(ev.value);else arr.push(clone(ev.value))}else if(ev.kind==='upsertMeta'){if(at>=0)Object.assign(arr[at],clone(ev.value),{qty:arr[at].qty})}}
 return d;}
 let busy=false,pushAgain=false;
 async function push(){
@@ -258,25 +279,35 @@ async function push(){
   try{await initPhotos();await photoChain;photos=await photoPending()}catch(e){photoError='Memoria foto: '+e.message;}
   const viewAtStart=photoView;
   if(!q.length&&!Object.keys(photos).length){if(photoError){st('⚠️ '+photoError,true);return;}const log=read(SYNC_LOG,null);st(log?.kind==='sent'?'✅ Ultimo invio GitHub: '+log.detail+' · '+new Date(log.at).toLocaleString('it-IT'):'Nessuna modifica in coda.');return;}
-  let done=false,confirmedPhotos=null;
+  let done=false,confirmedPhotos=null,confirmedEvents=[],diaryError="";
   for(let retry=0;retry<4&&!done;retry++){
    const r=await remoteRead();if(!r.doc)throw Error('Inizializza prima archivio privato dal pulsante dedicato');
-   const known=new Set(r.doc.events.map(x=>x.id)),adds=q.filter(x=>!known.has(x.id));
+   const known=new Set(r.doc.events.map(x=>x.id));let adds=q.filter(x=>!known.has(x.id));
+   if(adds.some(ev=>ev.field==='sectionComments'&&ev.kind==='replace')){
+    // Le note private devono restare nel repository privato già configurato.
+    try{await checkPrivatePhotoRepo();diaryError=''}catch(e){diaryError='Diario in attesa: verifica che il repository sia privato.';adds=adds.filter(ev=>ev.field!=='sectionComments');}
+    let diary=apply(r.doc.base,r.doc.events).sectionComments;
+    adds=adds.map(ev=>{
+     if(ev.field!=='sectionComments'||ev.kind!=='replace')return ev;
+     diary=mergeSectionComments(diary,ev.value);return {...ev,value:diary};
+    });
+   }
    const plan=preparePhotoWrite(r.doc,photos);
    let canSend=Object.keys(photos).length>0;
    if(plan.changed)try{await checkPrivatePhotoRepo()}catch(e){canSend=false;photoError=e.message;}
    const doc={...r.doc,events:r.doc.events.concat(adds)};
+   const eventIds=new Set(doc.events.map(ev=>ev.id));confirmedEvents=q.filter(ev=>eventIds.has(ev.id));
    if(canSend&&plan.changed)doc.catalogPhotos=plan.remote;
    if(!adds.length&&!(canSend&&plan.changed)){done=true;confirmedPhotos=canSend?plan.remote:remotePhotos(r.doc);break;}
    try{await remoteWrite(r.sha,doc);done=true;confirmedPhotos=canSend?plan.remote:remotePhotos(r.doc)}
    catch(e){if(!String(e).includes('409')&&!String(e).includes('422'))throw e}
   }
   if(!done)throw Error('Conflitto: riprova');
-  const left=read(Q,[]).filter(x=>!q.some(y=>x.id===y.id));store(Q,left);
+  const left=read(Q,[]).filter(x=>!confirmedEvents.some(y=>x.id===y.id));store(Q,left);
   let pending={};try{await photoChain;pending=await photoComplete(photoError?{}:photos,confirmedPhotos||{});}catch(e){photoError=photoError||'Memoria foto: '+e.message;pending=photos;}
-  writeLog('sent',q.length+' eventi e '+(photoError?0:Object.keys(photos).length)+' foto confermati');
+  writeLog('sent',confirmedEvents.length+' eventi e '+(photoError?0:Object.keys(photos).length)+' foto confermati');
   try{await adoptPhotosOnly(confirmedPhotos||{},pending,viewAtStart)}catch(e){photoError='Foto salvate su GitHub, ma recupero locale: '+e.message;}
-  st(photoError?'⚠️ '+photoError:'✅ GitHub: '+q.length+' eventi e '+Object.keys(photos).length+' foto confermati',!!photoError);
+  st(diaryError||photoError?'⚠️ '+[diaryError,photoError].filter(Boolean).join(' · '):'✅ GitHub: '+confirmedEvents.length+' eventi e '+Object.keys(photos).length+' foto confermati',!!(diaryError||photoError));
  }catch(e){st('⚠️ Salvataggio locale. GitHub: '+e.message,true)}
  finally{busy=false;if(pushAgain){pushAgain=false;if(token())void push();}}
 }
@@ -333,6 +364,34 @@ async function recoverTrustedRemote(){
   setTimeout(()=>location.reload(),600);
  }catch(e){st('⚠️ Recupero GitHub: '+e.message,true)}
 }
+// Recupero indipendente del solo Diario, senza adottare scorte o ordini.
+// Recupera anche una nota rimasta locale da una versione precedente, senza crearne una seconda.
+function reconcileDiary(remote){
+ const current=currentState();if(!current)return false;
+ if(!current.sectionComments&&!remote.sectionComments)return false;
+ const remoteDiary=mergeSectionComments(remote.sectionComments);
+ const combined=mergeSectionComments(remoteDiary,current.sectionComments);
+ const needsSend=sig(combined)!==sig(remoteDiary);
+ if(needsSend){
+  const q=read(Q,[]);
+  if(!q.some(ev=>ev.field==='sectionComments')){
+   store(Q,q.concat({id:id(),ts:new Date().toISOString(),field:'sectionComments',kind:'replace',value:combined}));
+   writeLog('pending','Diario: commenti locali da sincronizzare');
+  }
+ }
+ const changed=sig(combined)!==sig(current.sectionComments||{});
+ if(changed){
+  const next={...current,sectionComments:combined};
+  try{store(KEY,next)}catch(e){store(KEY,snapshot(next))}
+  if(typeof db==='object'){db=next;if(typeof render==='function')render()}
+  void putLarge(next).catch(e=>console.warn('KING Diario, backup locale',e));
+ }
+ // Aggiorna solo il campo Diario della baseline. Le altre modifiche restano rilevabili.
+ if(last&&(changed||needsSend)){
+  const baseline={...last,sectionComments:combined};store(LAST,baseline);last=baseline;
+ }
+ return needsSend;
+}
 async function autoPull(){
  if(busy||!token())return;const viewAtStart=photoView;
  try{
@@ -345,6 +404,7 @@ async function autoPull(){
   const rp=remotePhotos(r.doc);let pendingPhotos={};
   try{await photoChain;pendingPhotos=await photoPending();await photoComplete({},rp);await adoptPhotosOnly(rp,pendingPhotos,viewAtStart)}catch(e){console.warn('KING foto',e);pendingPhotos=rp;}
   if(read(Q,[]).length||busy)return;
+  if(reconcileDiary(remote)){await push();return;}
   const current=currentState();
   // Non cancellare vendite presenti soltanto su questo dispositivo.
   const ids=new Set((remote.orders||[]).filter(o=>o&&o.id!=null).map(o=>String(o.id)));

@@ -857,6 +857,11 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
  .king-menu-secondary{gap:7px;margin-bottom:12px}
 }
 </style>
+<style id="king-home-cleanup-19-12">
+/* Ritocchi solo visivi: i componenti originali rimangono disponibili al codice. */
+#localNotice{display:none!important}
+#home > .card.note{display:none!important}
+</style>
 </head>
 <body>
 
@@ -978,7 +983,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
   <p>Un controllo al giorno, a rotazione. «Invia in attesa» sincronizza anche i link. Il monitor salva un file separato accanto al backup.</p>
  </div>
 </details>
-<div class="card"><strong>📸 Backup foto e magazzino</strong><p>Ripristina schede prodotto, quantità e fotografie dal tuo JSON originale senza Supabase.</p><a class="king-bulk-switch" href="./ripristina-magazzino.html">Apri ripristino prodotti e fotografie ↗</a></div>
+<div class="card"><strong>📸 Backup foto e magazzino</strong><p>Ripristina schede prodotto, quantità e fotografie da un backup JSON.</p><a class="king-bulk-switch" href="./ripristina-magazzino.html">Apri ripristino prodotti e fotografie ↗</a></div>
 <div class="card hero">
 <div class="eyebrow">CONTROL CENTER</div>
 <h2 style="margin-top:10px">La tua centrale operativa</h2>
@@ -997,7 +1002,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <!-- KING HOME ACCOUNT PANORAMA v1: le vendite restano nell'archivio ordini esistente -->
 <div class="card king-ebay-panel" id="kingEbayPanel">
  <div class="king-ebay-header">
-  <div><div class="eyebrow">EBAY · I TUOI CINQUE NEGOZI</div><h3 style="margin:8px 0 0">📊 Vendite per account</h3><p>Tocca la foto per aprire il profilo o gli ordini per vedere le vendite registrate.</p></div>
+  <div><div class="eyebrow">EBAY · I TUOI NEGOZI</div><h3 style="margin:8px 0 0">📊 Vendite per account</h3><p>Tocca la foto per aprire il profilo o gli ordini per vedere le vendite registrate.</p></div>
   <span class="king-ebay-total" id="kingEbayTotal">Calcolo vendite…</span>
  </div>
  <div class="actions" style="margin:0 0 12px"><a class="btn small" href="./centro-ordini-ebay.html">📦 Apri Centro vendite eBay →</a><a class="btn small" href="./centro-ordini-ebay.html#ke">Monitor account eBay</a></div>
@@ -1654,16 +1659,6 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 </div>
 </section>
 
-<div class="card" id="kingSyncOrdersCard">
-<h3>🔄 Sincronizzazione KING · Vendite</h3>
-<p>Importa le vendite nuove da un JSON del gestionale principale, anche domani o nei prossimi giorni. Gli ordini già presenti non vengono duplicati. Le scorte restano invariate finché non è verificata la data della fotografia di magazzino. Nessun collegamento automatico a Supabase.</p>
-<div class="actions">
-<button class="btn" type="button" onclick="document.getElementById('kingSyncOrdersFile').click()">🔄 Sincronizza vendite da JSON</button>
-<input id="kingSyncOrdersFile" type="file" accept=".json,application/json" class="hidden">
-</div>
-<p id="kingSyncOrdersResult" role="status" aria-live="polite"></p>
-</div>
-
 <div class="card" id="backupCard">
 <h3>💾 Backup locale</h3>
 <p>
@@ -1679,6 +1674,15 @@ onclick="document.getElementById('backupFile').click()">
 </button>
 <input id="backupFile" type="file" accept=".json" class="hidden">
 </div>
+<details id="kingSyncOrdersCard" style="margin-top:12px">
+<summary style="cursor:pointer;font-weight:700;color:#285d7a">Importa solo vendite da JSON</summary>
+<p>Importa nuovi ordini da un backup JSON. Gli ordini già presenti non vengono duplicati. Le scorte restano invariate finché non viene verificata la data del backup di magazzino.</p>
+<div class="actions">
+<button class="btn" type="button" onclick="document.getElementById('kingSyncOrdersFile').click()">🔄 Sincronizza vendite da JSON</button>
+<input id="kingSyncOrdersFile" type="file" accept=".json,application/json" class="hidden">
+</div>
+<p id="kingSyncOrdersResult" role="status" aria-live="polite"></p>
+</details>
 </div>
 
 <footer>♛ KING EURO BACKUP · GitHub · Cloudflare Pages</footer>
@@ -3920,7 +3924,7 @@ window.addEventListener('pageshow',async()=>{const P=window.KingEbayProfiles;if(
 function kingEbaySummaryRender(){
  const root=$('kingEbayPanel'),cards=$('kingEbayCards'),totalEl=$('kingEbayTotal'),details=$('kingEbayDetails'),unassigned=$('kingEbayUnassigned');
  if(!root||!cards||!totalEl||!details||!unassigned)return;
- const groups=kingEbayAggregate(),names=['Giancarla','Vania','Serghei','Monene',...(groups.Tonio.orders?['Tonio']:[])];
+ const groups=kingEbayAggregate(),names=['Giancarla','Vania','Serghei','Monene'];
  const count=Object.values(groups).reduce((s,g)=>s+g.orders,0);
  const totalPieces=Object.values(groups).reduce((s,g)=>s+g.units,0);
  const max=Math.max(1,...names.map(n=>groups[n].orders));
@@ -3930,14 +3934,20 @@ function kingEbaySummaryRender(){
   return keHome(n,g,active);
  }).join('');
  if(groups['Non assegnato'].orders){
-  unassigned.textContent=`⚠️ ${groups['Non assegnato'].orders} ordini eBay senza account riconoscibile (${groups['Non assegnato'].units} pezzi): restano nel totale, ma non sono attribuiti a Giancarla, Vania, Serghei, Tonio o Tony King.`;
+  unassigned.textContent=`⚠️ ${groups['Non assegnato'].orders} ordini eBay senza account riconoscibile (${groups['Non assegnato'].units} pezzi): restano nel totale, ma non sono attribuiti a un account riconosciuto.`;
  }else unassigned.textContent='I contatori del profilo e gli ordini registrati hanno fonti diverse. Non sommarli.';
- if(!kingEbaySelected||!groups[kingEbaySelected]){details.hidden=true;details.innerHTML='';return;}
+ if(groups.Tonio.orders){
+  const legacy=document.createElement('a');
+  legacy.href='./centro-ordini-ebay.html?account=Tonio';
+  legacy.textContent=`Archivio precedente · ${groups.Tonio.orders} ${groups.Tonio.orders===1?'ordine':'ordini'} · ${groups.Tonio.units} pz →`;
+  legacy.style.display='block';legacy.style.marginTop='5px';unassigned.appendChild(legacy);
+ }
+ if(!kingEbaySelected||!names.includes(kingEbaySelected)){details.hidden=true;details.innerHTML='';return;}
  const g=groups[kingEbaySelected];details.hidden=false;
  const top=[...g.items.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'it')).slice(0,6);
  const recent=g.recent.slice(0,5);
  const latest=g.recent.length?g.recent[0].date:'—';
- details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected==='Monene'?'Tony King':kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul class="king-ebay-products">${top.length?top.map((x,i)=>kingEbayProductRowMarkup(x,i)).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul class="king-ebay-order-list">${recent.length?recent.map(kingEbayRecentOrderMarkup).join(''):'<li class="king-ebay-order">Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small primary" href="./centro-ordini-ebay.html?account=${encodeURIComponent(kingEbaySelected)}">📦 Tutti gli ordini · ${esc(kingEbaySelected==='Monene'?'Tony King':kingEbaySelected)} →</a><a class="btn small" href="./ordine-rapido.html#historySection">📋 Archivio ordini →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite dei tre account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
+ details.innerHTML=`<h4>🛍️ Account eBay · ${esc(kingEbaySelected==='Monene'?'Tony King':kingEbaySelected)}</h4><div class="king-ebay-stats"><div><strong>${g.orders}</strong><small>Ordini</small></div><div><strong>${g.units}</strong><small>Pezzi</small></div><div><strong>${g.items.size}</strong><small>Prodotti diversi</small></div></div><p class="king-ebay-detail-note">Ultima registrazione: ${esc(latest)}${g.unquantified?' · '+g.unquantified+' righe senza quantità verificabile':''}</p><div class="king-ebay-two"><div><h5>🏆 Prodotti più venduti</h5><ul class="king-ebay-products">${top.length?top.map((x,i)=>kingEbayProductRowMarkup(x,i)).join(''):'<li>Nessun prodotto ancora registrato</li>'}</ul></div><div><h5>📦 Ultimi ordini</h5><ul class="king-ebay-order-list">${recent.length?recent.map(kingEbayRecentOrderMarkup).join(''):'<li class="king-ebay-order">Nessun ordine registrato</li>'}</ul></div></div><div class="actions"><a class="btn small primary" href="./centro-ordini-ebay.html?account=${encodeURIComponent(kingEbaySelected)}">📦 Tutti gli ordini · ${esc(kingEbaySelected==='Monene'?'Tony King':kingEbaySelected)} →</a><a class="btn small" href="./ordine-rapido.html#historySection">📋 Archivio ordini →</a><button type="button" class="btn small" onclick="kingEbaySelect('${kingEbaySelected}')">Chiudi dettagli</button></div><p class="king-ebay-detail-note">Le vendite degli account vengono contate separatamente; un ordine multiprodotto vale un ordine e tutti i suoi pezzi. Nessuna scorta viene modificata.</p>`;
 }
 
 
@@ -5860,7 +5870,7 @@ void cloudBoot();
  }
 })();
 </script>
-<script src="./king-github-sync-bridge.js?v=20261031-auto-pull-2"></script>
+<script src="./king-github-sync-bridge.js?v=20261219-diario-sync-1"></script>
 
 <dialog id="ke7dialog" aria-label="Permessi KING Europe" style="border:0;padding:0;width:min(100%,560px);max-width:100%;height:100%;height:100dvh;max-height:100dvh;margin:auto;background:#eef4f7;overflow:hidden">
 <iframe id="ke7frame" title="Permessi e dispositivi KING" allow="camera 'self'; microphone 'self'; geolocation 'self'; bluetooth 'self'; fullscreen 'self'" style="display:block;width:100%;height:100%;border:0"></iframe>
@@ -6072,6 +6082,9 @@ void cloudBoot();
  };
  if(new URLSearchParams(location.search).get('avvisi')==='1')window.kingAlertsOpen()
 })();
+</script>
+<script>
+(()=>{const openImport=()=>{if(location.hash==='#kingSyncOrdersCard'){const el=document.getElementById('kingSyncOrdersCard');if(el){el.open=true;el.scrollIntoView({block:'start'});}}};window.addEventListener('hashchange',openImport);window.addEventListener('load',openImport,{once:true});})();
 </script>
 </body>
 </html>
