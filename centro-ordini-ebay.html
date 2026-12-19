@@ -71,7 +71,19 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 .king-sync-line a.king-backup-mark{flex:0 0 44px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:#f4fafc;border:1px solid #bdd5e3;border-radius:12px;color:#527085;font-size:25px;line-height:1;text-decoration:none}
 .king-sync-line a[data-state=ok]{color:#267750}.king-sync-line a[data-state=warn]{color:#b16b17}
 </style>
-</head>
+<style>.kLift{box-sizing:border-box;display:block;width:auto;min-height:44px;padding:6px 12px;border:1px solid #b5cfdc;border-radius:12px;background:#f2f8fb;color:#225e80;font:700 14px system-ui;cursor:pointer;justify-self:start;margin:0 auto 0 0}.kUp{margin:12px 0 8px auto}
+.king-shell-header{padding:9px 5px}
+.king-shell-header-inner{display:grid;grid-template-columns:auto auto;gap:6px 9px;justify-content:center;justify-items:center}
+.king-shell-header-inner>:not(.king-shell-tools,.king-shell-brands){grid-column:1/-1}
+.king-shell-header .king-logo-link{padding:5px 10px;font-size:14px}
+.king-shell-header .king-logo-square{height:30px;flex-basis:30px}
+.king-shell-header .king-shell-title{font-size:18px}
+.king-shell-header .king-shell-subtitle{display:none}
+.king-shell-tools,.king-shell-brands{gap:6px}
+.king-shell-header .king-shell-search{padding:5px 9px}
+main.layout{padding-top:8px}
+.king-sync-line{margin:0 0 8px!important}
+</style></head>
 <body>
 <header class="king-shell-header" aria-label="Intestazione KING EUROPE">
  <div class="king-shell-header-inner">
@@ -83,7 +95,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
  </div>
 </header>
 <main class="layout">
-<div class="king-sync-line"><span>🛡️ KING EURO BACKUP · Questo dispositivo</span><a class="king-backup-mark" id="king-backup-mark" href="./index.html?page=home&amp;sync=1#king-sync-controls" aria-label="Controlla backup">↻</a></div>
+<div class="king-sync-line"><button type="button" class="kLift" aria-label="Vai in fondo alla pagina" onclick="window.scrollTo({top:document.documentElement.scrollHeight,behavior:&quot;instant&quot;})">🛗 ↓ Fondo</button><a class="king-backup-mark" id="king-backup-mark" href="./index.html?page=home&amp;sync=1#king-sync-controls" aria-label="Controlla backup">↻</a></div>
 <style>
 #ke{color:#14374c;background:white;border-radius:20px;padding:12px;margin:14px 0;border:1px solid #c8dce4;min-width:0;overflow-wrap:anywhere}
 #ke summary{cursor:pointer;font-weight:800;padding:10px}
@@ -134,8 +146,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 #ke textarea{width:100%;font:inherit;border:1px solid #b1cdda;border-radius:12px;padding:10px}
 @media(max-width:600px){#ke #kePicker{grid-template-columns:repeat(2,minmax(0,1fr))!important}#ke #kePicker .ke-pick span:not(.ke-avatar){font-size:14px;display:block}}
 </style>
-<details id="ke" open><summary>Monitor account eBay<small>Venduti aggiornati dagli ordini KING · altri dati manuali</small></summary>
-<div class="ke-hero"><div class="ke-actions"><button class="primary" id="keRead" type="button">↻ Leggi profili salvati</button><a href="./index.html?page=home&amp;sync=1#king-sync-controls">Apri SYNC</a></div><div id="keMsg" role="status">Lettura archivio profili…</div><details><summary style="color:white;font-size:14px;padding:6px">Dettagli sincronizzazione</summary><div id="keInfo" style="white-space:pre-line;font-size:14px"></div><a id="keWorkflow" style="color:white;display:block;padding:10px 0" target="_blank" rel="noopener">Vedi esecuzioni GitHub ↗</a></details></div>
+<details id="ke" open><summary>Monitor account eBay</summary>
 <style>
 #ke #keOverview{grid-template-columns:repeat(2,minmax(0,1fr))}
 #ke #keOverview .ke-kpi{grid-column:auto;padding:12px 4px}
@@ -182,15 +193,35 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.layo
 #ke .ke-actions>*{font-size:13px}
 #ke #keMsg{font-size:13px}
 }
+
+#ke{margin-top:0;padding:8px}
+#ke>summary{padding:10px 12px;font-size:17px;border-radius:12px}
+#ke #keOverview{margin:8px 0;gap:5px}
+#ke #keOverview .ke-kpi{padding:6px 2px;min-height:0;border-radius:11px}
+#ke #keOverview .ke-kpi strong{font-size:21px;line-height:1.15}
+#ke #keOverview .ke-kpi span{font-size:11px;line-height:1.25}
+#ke #keSelectTitle{font-size:15px;margin:8px 3px 4px}
+#ke #kePicker{margin:0;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#ke #kePicker .ke-pick{margin:0;min-width:0;justify-content:flex-start}
+#ke .kMenus{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+#ke .kMenus>details{flex:1 1 0;background:#e6f4f2;color:#10584e;border-radius:10px;min-width:0}
+#ke .kMenus>details[open]{flex-basis:100%}
+#ke .kMenus>details>summary{font-size:13px;padding:11px 6px}
+#ke .kMenus .ke-hero{background:linear-gradient(120deg,#12324b,#10675f);border-radius:11px;color:white;padding:10px}
+#ke #keAlerts a{display:block;font-size:13px;margin:2px;padding:8px}
+#ke #keAlerts:empty:after{content:"Nessun aggiornamento";display:block;padding:10px}
+@media(max-width:359px){#ke #kePicker{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style><div id="keOverview"   class="ke-overview" aria-label="Riepilogo dei profili"></div>
 
-<div id="keAlerts" class="ke-alerts" aria-live="polite"></div><h2 class="ke-title" id="keSelectTitle">Progresso per account</h2><div id="kePicker" class="ke-picker" role="group" aria-labelledby="keSelectTitle"></div>
+<h2 class="ke-title" id="keSelectTitle">Progresso per account</h2><div id="kePicker" class="ke-picker" role="group" aria-labelledby="keSelectTitle"></div>
+<div class="kMenus"><details><summary>Aggiornamenti <span id="kCount"></span></summary><div id="keAlerts" class="ke-alerts" aria-live="polite"></div></details><details><summary>Sincronizzazione</summary><div class="ke-hero"><div class="ke-actions"><button class="primary" id="keRead" type="button">↻ Leggi profili salvati</button><a href="./index.html?page=home&amp;sync=1#king-sync-controls">Apri SYNC</a></div><div id="keMsg" role="status">Lettura archivio profili…</div><details><summary style="color:white;font-size:14px;padding:6px">Dettagli sincronizzazione</summary><div id="keInfo" style="white-space:pre-line;font-size:14px"></div><a id="keWorkflow" style="color:white;display:block;padding:10px 0" target="_blank" rel="noopener">Vedi esecuzioni GitHub ↗</a></details></div>
 <div class="ke-hint"><strong>Vista generale</strong>Tocca la foto o il nome per aprire i dettagli, lo storico e gli ordini di un solo account. Venduti eBay: totale storico salvato, più i nuovi ordini KING non ancora compresi. I numeri sotto distinguono il totale eBay dagli ordini documentati in KING. Inserzioni e follower restano manuali.</div>
-<button type="button" id="keBack" hidden>↑ Torna alla vista generale</button><details class="ke-extra"><summary>Aggiorna da un profilo eBay</summary>
+<details class="ke-extra"><summary>Configurazione e informazioni</summary><p>Lettura automatica eBay in pausa. Il totale venduti stimato si aggiorna dagli ordini KING univoci successivi al totale eBay confermato. Puoi sempre aggiornare i dati a mano; follower e inserzioni attive non sono dedotti dagli ordini.</p><p>Follower, inserzioni attive, venduti e feedback mostrati provengono dai profili salvati. I totali includono solo i valori noti. Nessun dato mancante è contato come zero.</p><details><summary>Importa i dati iniziali</summary><label>Seleziona profili-iniziali.json dal pacchetto<input id="keImport" type="file" accept=".json"></label><small>Compila solo profili mancanti e aggiunge la foto iniziale di Vania solo se assente. I dati esistenti non vengono sovrascritti.</small></details></details></details>
+</div><button type="button" id="keBack" hidden>↑ Torna alla vista generale</button><details class="ke-extra"><summary>Aggiorna da un profilo eBay</summary>
 <p>Apri il profilo e copia l’intestazione con il nome utente. Su iPhone puoi selezionare il testo anche dalla foto dello schermo. Incolla qui solo i contatori di un account per volta.</p>
 <textarea id="paste12" maxlength="1600" rows="4" placeholder="Nome utente, follower, venduti, in vendita, feedback" aria-label="Testo da eBay"></textarea>
 <button type="button" id="read12">Riconosci account e compila</button><p id="note12" role="status"></p></details><div id="keGrid"></div>
-<details class="ke-extra"><summary>Configurazione e informazioni</summary><p>Lettura automatica eBay in pausa. Il totale venduti stimato si aggiorna dagli ordini KING univoci successivi al totale eBay confermato. Puoi sempre aggiornare i dati a mano; follower e inserzioni attive non sono dedotti dagli ordini.</p><p>Follower, inserzioni attive, venduti e feedback mostrati provengono dai profili salvati. I totali includono solo i valori noti. Nessun dato mancante è contato come zero.</p><details><summary>Importa i dati iniziali</summary><label>Seleziona profili-iniziali.json dal pacchetto<input id="keImport" type="file" accept=".json"></label><small>Compila solo profili mancanti e aggiunge la foto iniziale di Vania solo se assente. I dati esistenti non vengono sovrascritti.</small></details></details></details>
+</details>
 <script src="./king-ebay-profili-v4.js?v=124"></script>
 <script>
 (()=>{
@@ -262,7 +293,7 @@ function draw(){
  (formPic?'<img style="width:80px;height:80px;border-radius:50%;object-fit:cover" src="'+esc(formPic)+'" alt="Profilo iniziale"><button type="button" data-del="'+n+'">Rimuovi foto</button>':'')+
  '<button class="primary">Salva profilo su GitHub</button>'+(draft?'<button type="button" data-discard="'+n+'">Scarta bozza</button>':'')+'<small role="status"></small></form></details></article>'
  }).join('');
- drawOverview();el('keAlerts').innerHTML=names.flatMap(n=>(doc.accounts[n]?.publicAlerts||[]).filter(t=>alertText(t)).map(t=>'<a href="#ke-profile-'+n+'" data-alert="'+n+'">'+esc(displayName(n)+' · '+alertText(t))+'</a>')).join('');showProfile(selectedProfile);
+ drawOverview();el('keAlerts').innerHTML=names.flatMap(n=>(doc.accounts[n]?.publicAlerts||[]).filter(t=>alertText(t)).map(t=>'<a href="#ke-profile-'+n+'" data-alert="'+n+'">'+esc(displayName(n)+' · '+alertText(t))+'</a>')).join('');el('kCount').textContent='('+el('keAlerts').childElementCount+')';showProfile(selectedProfile);
 }
 async function run(action,success,redraw=true){
  if(busy){msg('Operazione in corso. Riprova.');return false}busy=true;
@@ -374,7 +405,7 @@ if(location.hash==='#ke')el('ke').open=true;
 <section class="card"><div class="eyebrow">SELEZIONA UN ACCOUNT</div><p class="king-account-note">Il totale venduti eBay è lo stesso del monitor sopra. Gli ordini e i pezzi KING sono solo quelli presenti nel gestionale, non vendite da sommare al totale eBay.</p><div class="tabs" id="accountTabs" role="group" aria-label="Filtra per account eBay"></div><div class="king-archive-heading">Archivio KING · <span id="archiveAccount">Tutti</span></div><div class="summary" aria-live="polite"><div><strong id="metricOrders">—</strong><small>Ordini KING</small></div><div><strong id="metricUnits">—</strong><small>Pezzi KING</small></div><div><strong id="metricItems">—</strong><small>Prodotti diversi</small></div></div><details style="margin-top:14px" open><summary id="topName11">Prodotti più venduti in KING</summary><label>Periodo della classifica <select id="period11"><option value="0">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><small>Solo ordini registrati in KING che corrispondono alla ricerca.</small><p id="duplicateViewNote" class="notice" hidden></p><div id="top11"></div></details><p id="status" class="notice" role="status">Lettura archivio in corso…</p></section>
 <section class="card"><h2 id="listTitle">📋 Ordini registrati</h2><div class="tools"><div class="search"><label for="search">Cerca cliente, prodotto, data o riferimento</label><input id="search" type="search" autocomplete="off" placeholder="Es. multivitamin, Gianni…"></div><div class="filter"><label for="sort">Ordina per</label><select id="sort"><option value="recent">Più recenti</option><option value="oldest">Più vecchi</option><option value="pieces">Più pezzi</option></select></div><button class="btn" id="refresh" type="button">↻ Leggi ordini GitHub</button></div><p id="count" class="count" role="status"></p><div id="orders"></div><button id="more" class="loadmore" type="button" hidden>Mostra altri ordini ↓</button><p class="private">🔒 All’apertura vedi gli ordini locali. Leggi ordini GitHub aggiorna solo questa vista dal backup privato. Non registra nuovi ordini, non modifica scorte e non pubblica dati dei clienti su GitHub.</p></section>
 <footer>KING EUROPE · Collegamenti rapidi tra ordini, clienti e prodotti</footer>
-</main>
+<button type="button" class="kLift kUp" onclick="window.scrollTo({top:0,behavior:&quot;instant&quot;})">🛗 ↑ Inizio</button></main>
 <script>
 (()=>{'use strict';
 const KEY='king_europe_manager_EMERGENZA_2026_v1';

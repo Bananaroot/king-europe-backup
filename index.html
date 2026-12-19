@@ -864,7 +864,21 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 #localNotice{display:none!important}
 #home > .card.note{display:none!important}
 </style>
-</head>
+<style>.kLift{box-sizing:border-box;display:block;width:auto;min-height:44px;padding:6px 12px;border:1px solid #b5cfdc;border-radius:12px;background:#f2f8fb;color:#225e80;font:700 14px system-ui;cursor:pointer;justify-self:start;margin:0 auto 0 0}.kUp{margin:12px 0 8px auto}
+#king-menu-meta:not(.withLift)>.kLift{display:none}
+#king-menu-meta.withLift{margin:4px 0 8px}
+#king-menu-meta.withLift>.kLift{grid-column:1;grid-row:1}
+#centro>.hero:first-child,#strategiche>.hero:first-child,#magazzino>.hero:first-child>:is(.eyebrow,h2,p){display:none}
+#magazzino>.hero:first-child .stats{margin-top:0}
+#bestseller .king-sales-dashboard{padding:12px;margin-top:0}
+#bestseller .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#bestseller .actions label{display:grid;gap:3px;min-width:0;font:700 12px system-ui;color:#426881}
+#bestseller .actions select{box-sizing:border-box;width:100%;min-width:0;height:40px;padding:4px;border:1px solid #bfd4e1;border-radius:10px;background:#f5fafc;color:#203e53;font:600 clamp(12px,3.55vw,15px) system-ui}
+#kingSalesLeaderboard .king-sales-visual-note{display:none}
+#kingSalesLeaderboard h4{margin:12px 0 3px!important;font-size:16px}
+#kingSalesLeaderboard .king-sales-name{line-height:1.28}
+#kingSalesSummary{margin:16px 0 8px}
+</style></head>
 <body>
 
 <div id="cloudGate" role="dialog" aria-modal="true" aria-label="Accesso KING EUROPE MANAGER">
@@ -923,7 +937,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 
 <main class="wrap">
 
-<div id="king-menu-meta"><div id="cloudIdentity"><span id="cloudUserLabel">☁️ Collegato al team</span><button class="btn small" type="button" onclick="cloudLogout()">Esci</button></div></div>
+<div id="king-menu-meta"><button type="button" class="kLift" aria-label="Vai in fondo alla pagina" onclick="window.scrollTo({top:document.documentElement.scrollHeight,behavior:&quot;instant&quot;})">🛗 ↓ Fondo</button><div id="cloudIdentity"><span id="cloudUserLabel">☁️ Collegato al team</span><button class="btn small" type="button" onclick="cloudLogout()">Esci</button></div></div>
 <nav class="menu" id="menu">
 <a href="?page=home" onclick="return kingGoHome(event)" data-nav="home"><span class="symbol">⌂</span>Home</a>
 <a href="./ordine-rapido.html"><span class="symbol">🧮</span>Convenienza</a>
@@ -973,7 +987,18 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <small style="display:block;margin-top:5px">Accesso riservato agli utenti autorizzati. Le note degli account sono condivise con il team.</small>
 </div>
 
-<section id="home" class="page">
+<section id="home" class="page"><div data-king-tail class="card"><strong>📸 Backup foto e magazzino</strong><p>Ripristina schede prodotto, quantità e fotografie da un backup JSON.</p><a class="king-bulk-switch" href="./ripristina-magazzino.html">Apri ripristino prodotti e fotografie ↗</a></div>
+<div data-king-tail class="card hero">
+<div class="eyebrow">CONTROL CENTER</div>
+<h2 style="margin-top:10px">La tua centrale operativa</h2>
+<p>eBay · Etsy · OstroVit · Bulk · Magazzino internazionale</p>
+<div class="stats">
+<div class="stat"><b id="totalAccounts">3</b><small>Account</small></div>
+<div class="stat"><b id="totalAlerts">0</b><small>Avvisi scorte</small></div>
+<div class="stat"><b id="totalOrders">0</b><small>Ordini</small></div>
+</div>
+</div>
+
 <details class="king-stock-monitor-home" id="kingStockMonitorHome">
  <summary aria-label="Apri stato monitor prodotti" title="Monitor disponibilità prodotti · GitHub">📡</summary>
  <div class="king-stock-monitor-content">
@@ -984,17 +1009,6 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
   <p>Un controllo al giorno, a rotazione. «Invia in attesa» sincronizza anche i link. Il monitor salva un file separato accanto al backup.</p>
  </div>
 </details>
-<div class="card"><strong>📸 Backup foto e magazzino</strong><p>Ripristina schede prodotto, quantità e fotografie da un backup JSON.</p><a class="king-bulk-switch" href="./ripristina-magazzino.html">Apri ripristino prodotti e fotografie ↗</a></div>
-<div class="card hero">
-<div class="eyebrow">CONTROL CENTER</div>
-<h2 style="margin-top:10px">La tua centrale operativa</h2>
-<p>eBay · Etsy · OstroVit · Bulk · Magazzino internazionale</p>
-<div class="stats">
-<div class="stat"><b id="totalAccounts">3</b><small>Account</small></div>
-<div class="stat"><b id="totalAlerts">0</b><small>Avvisi scorte</small></div>
-<div class="stat"><b id="totalOrders">0</b><small>Ordini</small></div>
-</div>
-</div>
 <!-- KING: accesso unico Riordino e Scorte Strategiche, stessa lista dati già condivisa -->
 <a class="king-bestseller-tile" href="?page=strategiche" aria-label="Apri Riordino e Scorte Strategiche"><span class="king-bestseller-trophy">🛡️</span><span class="king-bestseller-copy"><strong>RIORDINO E SCORTE STRATEGICHE</strong><small id="kingHomeReorderCounts">Controlla scorte esaurite, ultimi pezzi e prodotti strategici</small></span><span class="king-bestseller-arrow">❯</span></a>
 
@@ -1096,13 +1110,10 @@ aria-live="polite"></div>
 </div>
 </section>
 
-<section id="bestseller" class="page">
-<div class="card"><div class="eyebrow">ANALISI AUTOMATICA</div><h2>🏆 Statistiche dei tuoi prodotti</h2><p>La classifica viene calcolata dagli ordini registrati nel gestionale.</p></div>
+<section id="bestseller" class="page" data-kclean>
 <div class="card king-sales-dashboard">
-<div class="eyebrow">KING SALES INTELLIGENCE</div><h3>🏆 Bestseller · Vendite e margini</h3>
-<p>Classifica dai tuoi ordini eBay / Etsy. I margini sono stime basate sui prezzi registrati, senza commissioni, spedizione o imposte.</p>
 <div class="actions"><label for="kingSalesPeriod" style="margin:0">Periodo <select id="kingSalesPeriod" onchange="kingRenderSalesDashboard()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><label for="kingSalesSort" style="margin:0">Classifica <select id="kingSalesSort" onchange="kingRenderSalesDashboard()"><option value="qty">Pezzi venduti</option><option value="profit">Margine stimato</option></select></label></div>
-<div class="stats" id="kingSalesSummary"></div><div id="kingSalesLeaderboard"></div>
+<div id="kingSalesLeaderboard"></div><div class="stats" id="kingSalesSummary"></div>
 <small>Gli ordini precedenti senza data compaiono solo in «Tutto lo storico». Un margine viene calcolato solo quando sono disponibili prezzo di vendita e costo d'acquisto.</small>
 </div>
 </section>
@@ -1250,7 +1261,7 @@ Conferma sempre magazzini locali, spedizioni e dogane.
 </section>
 
 <!-- MAGAZZINO AGGIORNATO -->
-<section id="magazzino" class="page">
+<section id="magazzino" class="page" data-kclean>
 
 <div class="card hero">
 <div class="eyebrow">HOME WAREHOUSE</div>
@@ -1368,7 +1379,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 </section>
 
 
-<section id="centro" class="page">
+<section id="centro" class="page" data-kclean>
 <div class="card hero"><div class="eyebrow">KING SMART OPERATIONS · TEST</div><h2>✈️ Centro ordini intelligente</h2><p>Valuta scorte, costi reali e tariffe. Le liste sono proposte operative: nessun acquisto viene effettuato automaticamente.</p></div>
 <div class="card"><h3>🏭 Fornitori di acquisto collegati</h3><p>Elenco sincronizzato con Account fornitori e Paesi. I negozi eBay/Etsy sono canali di vendita e si gestiscono nella sezione Marketing e negozi.</p><div id="kingLabSuppliers" class="king-lab-grid"></div></div>
 <div class="card"><h3>🚚 Tariffe spedizione per destinazione</h3><p>Tariffe iniziali per l'Italia: 5 € dal tuo magazzino e 4,50 € dal fornitore. Le altre nazioni vanno compilate. Sono valori modificabili, non preventivi dei corrieri.</p><div class="half"><div><label>Paese</label><select id="kingShipCountry"></select></div><div><label>Fornitore</label><select id="kingShipSupplier"><option>OstroVit</option><option>Bulk</option><option>Altro</option></select></div></div><div class="half"><div><label>Spedizione dal magazzino (€)</label><input id="kingShipOwn" type="number" min="0" step=".01" placeholder="Da verificare"></div><div><label>Spedizione dal fornitore al cliente (€)</label><input id="kingShipDirect" type="number" min="0" step=".01" placeholder="Da verificare"></div></div><div class="actions"><button class="btn primary" onclick="kingSaveShipping()">💾 Salva tariffe</button></div><small id="kingShipMessage"></small></div>
@@ -1379,7 +1390,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 <div class="card"><h3>🖼️ Miniature leggere dei prodotti</h3><p>Seleziona un prodotto e incolla un link HTTPS a una sua immagine. Il sito mostra una miniatura 52 × 52 px con caricamento ritardato. Per immagini caricate dal telefono, usa il convertitore WebP: genera un file piccolo senza inserirlo nel codice HTML.</p><label>Prodotto</label><select id="kingImageProduct"></select><label>URL HTTPS immagine già online</label><input id="kingImageUrl" type="url" placeholder="https://.../foto.webp"><div class="actions"><button class="btn primary" onclick="kingSaveImageUrl()">💾 Associa immagine</button></div><hr class="section-separator"><label>Comprimi una fotografia dal telefono (WebP, massimo 240 px)</label><input id="kingImageFile" type="file" accept="image/*"><div class="actions"><button class="btn" onclick="kingCompressImage()">🖼️ Crea miniatura WebP</button></div><div id="kingImageMessage" class="note-status">La miniatura scaricata andrà caricata su uno spazio web prima di poter essere condivisa tra tutti i dispositivi.</div></div>
 </section>
 
-<section id="strategiche" class="page">
+<section id="strategiche" class="page" data-kclean>
 <div class="card hero"><div class="eyebrow">KING EUROPE · OSTROVIT</div><h2>🛡️ Riordino e Scorte Strategiche</h2><p>Un unico reparto: riordino intelligente dalle scorte del magazzino e lista strategica dei prodotti difficili da riordinare. Cerca nel catalogo, aggiungi foto e link, controlla la disponibilità e prepara gli acquisti. Nessun acquisto automatico.</p></div>
 <div class="card" id="kingStrategicReorderCard">
   <h3>🛒 Riordino intelligente · Magazzino</h3>
@@ -1978,7 +1989,9 @@ $("screenTitle").textContent=pageNames[id];
 document.title="KING EUROPE | "+pageNames[id];
 
 $("menu").classList.toggle("hidden",id!=="home");
-$("backbar").classList.toggle("hidden",id==="home");
+const compact=['centro','magazzino','strategiche','bestseller'].includes(id);
+$("king-menu-meta").classList.toggle("withLift",compact);
+$("backbar").classList.toggle("hidden",compact||id==="home");
 $("localNotice").classList.toggle("hidden",id!=="home");
 
 document.querySelectorAll("[data-nav]").forEach(a=>{
@@ -3631,7 +3644,7 @@ function kingSectionComments(){
 /* Ascensore discreto: pulsanti in cima e in fondo alle sole sezioni lunghe.
    Nessun pulsante flottante, nessuno scroll animato. */
 function kingSectionElevatorsInit(){
- for(const id of ['magazzino','prodotti']){
+ for(const id of ['prodotti']){
   const section=document.getElementById(id);
   if(!section||section.querySelector('[data-king-elevator]'))continue;
   const top=document.createElement('div');top.setAttribute('data-king-elevator','top');
@@ -3652,6 +3665,8 @@ function kingCommentPanelsInit(){
   const panel=document.createElement('div');panel.className='card';panel.setAttribute('data-king-comments-panel',section.id);
   panel.innerHTML=`<h3 style="margin-top:0">📝 Diario e commenti</h3><p style="margin:6px 0 12px;color:#698193">Appunti di questa sezione, con data e storico salvati nell'archivio condiviso.</p><div data-king-comments-list></div><label for="king-comment-${esc(section.id)}">Nuovo commento</label><textarea id="king-comment-${esc(section.id)}" data-king-comment-input rows="3" maxlength="3000" placeholder="Scrivi un appunto, una cosa da ricordare o un'idea..."></textarea><div class="actions"><button type="button" class="btn small" data-king-comment-save="${esc(section.id)}">📝 Salva commento</button></div>`;
   section.appendChild(panel);
+  if(section.hasAttribute('data-kclean'))section.insertAdjacentHTML('beforeend','<button type="button" class="kLift kUp" onclick="window.scrollTo({top:0,behavior:&quot;instant&quot;})">🛗 ↑ Inizio</button>');
+  if(section.id==='home')section.append(...section.querySelectorAll(':scope > [data-king-tail]'));
  });
 }
 function kingCommentsRender(){
@@ -3760,7 +3775,7 @@ function kingRenderSalesDashboard(){
  target.innerHTML=`<h4 style="margin:14px 0 9px">${sort==='profit'?'💰 Prodotti per margine':'🏆 Top prodotti venduti'}</h4>`+list.slice(0,10).map((x,i)=>{
   const width=Math.max(0,Math.min(100,100*(sort==='profit'?Math.max(0,x.profit):x.qty)/max));
   const winner=i===0;
-  const badge=winner?' 👑 THE BEST SELLER':'';
+  const badge='';
   // Sfrutta esclusivamente le foto già salvate nel catalogo o nel magazzino KING.
   const product=products.find(p=>normal(p.name)===normal(x.name))||null;
   const stock=stocks.find(s=>normal(s.name)===normal(x.name))||null;
@@ -3776,7 +3791,7 @@ function kingRenderSalesDashboard(){
   const pictureContent=`<span class="king-sales-photo-frame">${photo?`<img src="${esc(photo)}" alt="Foto di ${esc(x.name)}" loading="lazy" decoding="async" onerror="this.nextElementSibling.style.display='grid';this.remove()"><span class="king-sales-photo-placeholder" style="display:none" aria-hidden="true">📦</span>`:`<span class="king-sales-photo-placeholder" aria-hidden="true">📦</span>`}</span>${winner?'<span class="king-sales-photo-crown" aria-hidden="true">👑</span>':''}`;
   const picture=openUrl?`<a class="king-sales-picture-link${winner?' king-sales-winner-photo':''}" href="${esc(openUrl)}" aria-label="Apri la scheda prodotto: ${esc(x.name)}">${pictureContent}</a>`:`<span class="king-sales-picture-static${winner?' king-sales-winner-photo':''}" title="Scheda da collegare">${pictureContent}</span>`;
   return `<div style="padding:11px 0;border-bottom:1px solid #dce8f0"><div class="king-sales-product-head">${picture}<div class="king-sales-content"><div class="king-sales-topline"><strong class="king-sales-name">${i+1}. ${productTitle}${badge}</strong><b class="king-sales-quantity">${sort==='profit'&&x.pricedQty?kingSalesEuro(x.profit):x.qty+' pz'}</b></div>${openUrl?'<span class="king-sales-visual-note">Tocca la foto o il nome per aprire il prodotto</span>':''}</div></div><div style="height:9px;background:#e3edf5;border-radius:9px;overflow:hidden;margin-top:8px"><div style="height:100%;width:${width}%;background:${winner?'#27799e':'#85b5d0'};border-radius:9px"></div></div><small>${x.orders} righe vendute · ${x.qty} pezzi${x.pricedQty?' · margine stimato '+kingSalesEuro(x.profit)+' su '+x.pricedQty+' pezzi':' · margine non calcolabile'}</small></div>`;
- }).join('')+`<small style="display:block;margin-top:9px">*Margine calcolato su ${pricedUnits} pezzi con entrambi i prezzi noti, su ${units} venduti.${period==='all'&&undated?' '+undated+' ordini senza data inclusi.':''}${unmatched?' '+unmatched+' righe senza nome prodotto da verificare.':''} Le commissioni e le spese non sono sottratte.</small>`;
+ }).join('')+`<small style="display:block;margin-top:9px">*Margine calcolato su ${pricedUnits} pezzi con entrambi i prezzi noti, su ${units} venduti.${period==='all'&&undated?' '+undated+' ordini senza data inclusi.':''}${unmatched?' '+unmatched+' righe senza nome prodotto da verificare.':''} Sono escluse commissioni, spedizioni e imposte.</small>`;
 }
 
 /* KING HOME ACCOUNT PANORAMA v1 — LEGGI SOLO db.orders, non modificare ordini o scorte. */
@@ -5856,7 +5871,12 @@ void cloudBoot();
   function updateIcon(){
    const msg=String(status.textContent||'').toLocaleLowerCase('it-IT');
    const warn=/⚠|errore|mancante|non inizializzato|in attesa|non inviate|sospes|fallit/.test(msg);
-   const ok=!warn&&/✅|già aggiornato|sincronizzat|aggiornat|completat/.test(msg);
+   let ok=false;
+   try{
+    const log=JSON.parse(localStorage.getItem('king_sync_last_confirmed_v2')||'null');
+    const queue=JSON.parse(localStorage.getItem('king_sync_queue_v1')||'[]');
+    ok=!warn&&queue.length===0&&['sent','read'].includes(log?.kind)&&Number.isFinite(Date.parse(log.at))&&/github/.test(msg)&&/confermat|già aggiornato|recuperato automaticamente|pubblicat/.test(msg);
+   }catch{}
    dot.textContent=warn?'!':ok?'✓':'↻';dot.dataset.state=warn?'warn':ok?'ok':'working';
    dot.setAttribute('aria-label',warn?'Controlla il backup: attenzione':ok?'Backup: stato aggiornato. Tocca per vedere':'Controlla lo stato del backup');
   }
