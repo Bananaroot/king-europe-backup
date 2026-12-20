@@ -878,7 +878,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 #kingSalesLeaderboard h4{margin:12px 0 3px!important;font-size:16px}
 #kingSalesLeaderboard .king-sales-name{line-height:1.28}
 #kingSalesSummary{margin:16px 0 8px}
-</style></head>
+</style><style>body > header .king-header-tools,.king-shell-header-inner .king-shell-tools{grid-column:1/-1;justify-self:center;justify-content:center}#bkBox section{display:block;max-height:48vh;overflow:auto}#bkBox label{display:grid;grid-template-columns:24px 1fr 70px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #d5e4ed;font-size:14px;overflow-wrap:anywhere}#bkBox input[type=checkbox]{width:21px;height:21px;margin:0}#bkBox input[type=number]{font-size:16px;width:100%;padding:6px}#bkBox,#odBox{padding:12px 14px;margin:8px 0}</style></head>
 <body>
 
 <div id="cloudGate" role="dialog" aria-modal="true" aria-label="Accesso KING EUROPE MANAGER">
@@ -928,7 +928,7 @@ a.king-ebay-product-row:focus-visible{outline:3px solid #2b81aa;outline-offset:2
 <div class="brandline king-brandline-new">
 <a class="brand" href="?page=home" onclick="return kingGoHome(event)" aria-label="Torna alla Home"><span class="crown">♛</span><span>KING EUROPE MANAGER</span></a>
 <div class="king-header-tools"><button class="king-search-button" type="button" onclick="kingOpenSearch()" aria-label="Ricerca rapida nel gestionale">🔎 Cerca</button><button class="mini-edit" type="button" onclick="kingOpenSearch('links')" aria-label="Cerca link prodotti online" title="Cerca link">⭐</button></div>
-<div class="king-brand-switch" aria-label="Seleziona reparto"><a class="king-brand-choice is-active" href="?page=home" onclick="return kingGoHome(event)" aria-current="page" aria-label="Apri reparto OstroVit" title="OstroVit"><span class="king-brand-letter">O</span></a><a class="king-brand-choice " href="./index-bulk.html" aria-label="Apri reparto BULK" title="BULK"><span class="king-brand-letter">B</span></a></div>
+
 </div>
 <h1 id="screenTitle">La tua centrale operativa</h1>
 <div class="subtitle">INTERNATIONAL BUSINESS MANAGER</div>
@@ -1281,7 +1281,31 @@ Puoi aggiungere scatole senza limiti prestabiliti.
 
 
 
-<div class="card">
+<details class="card" id="odBox">
+ <summary style="cursor:pointer;font-weight:750;color:#215e80">📥 Acquisti · 3 ordini e Bulk</summary>
+ <p>Seleziona Acquisti_KING.csv anche per caricare i costi in «Copia prodotti Bulk». Apri il CSV privato dopo aver verificato il backup. Il confronto usa le scorte di questo dispositivo. Le fatture non indicano quanti pezzi restano oggi.</p>
+ <input id="odFile" type="file" accept=".csv,text/csv" aria-label="File acquisti" style="max-width:100%">
+ <div id="odText" role="status" style="margin:10px 0;font-weight:700"></div>
+ <div id="odTools" hidden>
+ <p>Sono preselezionate le schede nuove e le righe di acquisto mancanti. I costi già inseriti restano invariati. Per i costi mancanti uso l’ultimo acquisto disponibile.</p>
+ <button type="button" class="btn small" id="odClear">Deseleziona tutto</button>
+ <button type="button" class="btn small" id="odAll">Seleziona schede e storico</button>
+ <p>Solo per schede del tutto nuove con un acquisto sotto 9 pezzi e senza vendite rilevate trovi una proposta già spuntata. Correggila se necessario. Senza conferma si crea solo la scheda prodotto. Controlla prima i pezzi rimasti. Una foto o l’assenza di vendite non dimostrano la disponibilità.</p>
+ <select id="odFilter" aria-label="Filtra confronto" style="width:100%;font-size:16px"><option value="all">Tutti</option><option value="new">Nuove schede</option><option value="empty">Scorta zero o assente</option><option value="diff">Giacenza diversa dagli acquisti</option><option value="edit">Quantità da salvare</option><option value="check">Da verificare</option></select>
+ <input type="search" id="odSearch" placeholder="Nome, SKU o EAN" style="width:100%;font-size:16px">
+ </div>
+ <div id="odRows"></div>
+ <button type="button" class="btn" id="odApply" style="display:none;position:sticky;bottom:8px;z-index:3;width:100%;white-space:normal">Riepilogo</button>
+</details>
+<style>
+#odBox [hidden]{display:none!important}
+#odRows{max-height:54vh;overflow:auto;overflow-wrap:anywhere}
+#odRows article{border-top:1px solid #cadfe8;padding:12px 3px;line-height:1.45;font-size:14px}
+#odRows small{display:block;color:#365b70;white-space:pre-line;font-size:13px}
+#odRows label{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:14px}
+#odRows input[type=checkbox]{width:21px;height:21px;flex:none;margin:0}
+#odRows input[type=number]{width:105px;font-size:16px}
+</style><details class="card" id="bkBox"><summary style="font-weight:750;color:#215e80;cursor:pointer">📦 Copia prodotti Bulk</summary><p role="status"></p><section></section><button class="btn" type="button" disabled>Copia in Magazzino e Prodotti</button></details><div class="card">
 <h3>🔎 Cerca un prodotto</h3>
 <p>
 Scrivi il nome o lo SKU per vedere disponibilità, prezzi, vendite e posizione.
@@ -1553,6 +1577,7 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 </section>
 
 <section id="prodotti" class="page">
+
 
 <div class="card" id="kingCatalogImportCard"><h3>📦 Catalogo inventario — 169 prodotti</h3><div id="kingCatalogValueInline" class="stats" style="margin:12px 0" aria-live="polite"></div><p>Anteprima delle rimanenze dopo le vendite. Nessuna modifica ai dati condivisi finché non confermi l'importazione. I prodotti a zero rimangono con avviso <strong>DA ORDINARE URGENTE</strong>.</p><div class="actions"><button class="btn" type="button" onclick="kingCatalogPreview()">👁️ Mostra anteprima</button><button class="btn primary" type="button" onclick="kingCatalogImport()">📥 Importa nel catalogo e magazzino</button></div><div id="kingCatalogImportStatus" role="status" style="margin-top:12px"></div></div>
 <div class="card">
@@ -4175,6 +4200,7 @@ $("productList").innerHTML=db.products.length
    <div class="king-prod-head-actions"><button class="mini-edit" data-edit-product-full="${esc(x.id)}" title="Modifica prodotto">✏️ Modifica</button>${delButton("products",x)}</div>
   </div>
   <div class="king-prod-meta"><span>🏷️ SKU ${esc(sku||'—')}</span><span>📦 ${q} ${q===1?'confezione disponibile':'confezioni disponibili'}</span>${hasPrice?`<span>💶 € ${fmt(x.catalogPrice)}</span>`:''}</div>
+  ${x.kingPurchaseLines?.length?`<details><summary>Acquisti · EAN ${esc(x.ean||'')}</summary>${x.kingPurchaseLines.map(l=>`<p>${esc(l.date||"Data n.d.")} · #${esc(l.order)} · ${Number(l.qty)} × ${fmt(l.cost)} € = ${fmt(l.total)} €</p>`).join('')}</details>`:''}
   ${kingUnifiedSalesHtml(x,kingSalesByProduct)}
   ${!group.stock.length||q<=0?'<div class="king-prod-status"><span class="tag bad">SCORTE ESAURITE</span></div>':''}
   ${kingProductActions(x)}
@@ -6087,6 +6113,217 @@ void cloudBoot();
 <script>
 (()=>{const openImport=()=>{if(location.hash==='#kingSyncOrdersCard'){const el=document.getElementById('kingSyncOrdersCard');if(el){el.open=true;el.scrollIntoView({block:'start'});}}};window.addEventListener('hashchange',openImport);window.addEventListener('load',openImport,{once:true});})();
 </script>
-</body>
+<script>(()=>{
+ const el=id=>document.getElementById(id), msg=el('odText'), panel=el('odRows'), btn=el('odApply');
+ const clean=x=>String(x??'').trim(),norm=x=>kingSearchNormalize(x).replace(/[^a-z0-9]/g,'');
+ const money=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+ let records=[],before='',plans=[],raw='',seq=0;
+ function reset(){btn.style.display='none';panel.replaceChildren();plans=[];el('odTools').hidden=true}
+ const snap=()=>JSON.stringify([db.products,db.stock,db.orders]);
+ function compare(r,sales){
+  const sku=r.sku,code=x=>clean(x.catalogSku||x.sku),ean=x=>clean(x.ean||x.barcode||x.EAN);
+  const hits=x=>[code(x),clean(x.sku)].includes(sku)||ean(x)===r.ean;
+  const found=db.products.filter(hits),stock=db.stock.filter(hits),p=found[0];
+  const names=[p?.name,r.name,KING_CATALOG_DATA.find(t=>t.sku===sku)?.nome].filter(Boolean);
+  const alias={'25176':/triptofan|tryptophan/,'26878':/trifogli|redclover/,'27362':/shaker/,'27414':/moringa/}[sku];
+  const uncertain=x=>!hits(x)&&((!code(x)&&names.some(n=>norm(n)===norm(x.name)))||
+    (alias&&alias.test(norm(x.name))&&!code(x)&&!(/200g/.test(norm(x.name))&&sku==='25176'))||
+    x.links?.some?.(l=>clean(l.sku)===sku));
+  const conflict=x=>[x.sku,x.catalogSku].some(c=>clean(c)&&clean(c)!==sku)||(ean(x)&&ean(x)!==r.ean);
+  const bad=found.length>1||found.some(conflict)||stock.some(conflict)||db.products.some(uncertain)||db.stock.some(uncertain)||
+   stock.some(x=>!Number.isSafeInteger(Number(x.qty))||Number(x.qty)<0||x.qty==null||x.qty==='')||
+   (p?.kingPurchaseLines||[]).some(a=>r.lines.some(l=>l.order===a.order&&l.sku===a.sku&&(a.qty!==l.qty||a.cost!==l.cost)));
+  const total=r.lines.reduce((a,l)=>a+l.qty,0),now=stock.reduce((a,x)=>a+Number(x.qty),0);
+  const sold=names.some(n=>sales.has('name:'+kingSearchNormalize(n)))||sales.has('sku:'+sku);
+  const done=r.lines.every(l=>p?.kingPurchaseLines?.some(a=>a.order===l.order&&a.sku===sku));
+  const missing=!p?.purchaseOffers?.length&&!(Number(p?.catalogPrice)>0)&&!stock.some(x=>Number(x.catalogPrice)>0||x.purchaseOffers?.length);
+  const locked=bad||sku==='13972'||stock.length>1||!!p?.kingCountChecks?.includes(r.key);
+  return {r,p,stock,total,now,sold,bad,locked,missing,needs:!bad&&(!done||!ean(p||{})||missing),rank:bad?4:!p?0:!now?1:now!==total?2:3};
+ }
+ function node(parent,tag,value){const a=document.createElement(tag);a.textContent=value;parent.append(a);return a}
+ function check(row,text,value){
+  const l=node(row,'label',text),c=document.createElement('input');c.type='checkbox';c.checked=value;l.prepend(c);c.onchange=update;return c;
+ }
+ function update(){
+  const n=plans.filter(t=>t.box?.checked).length,q=plans.filter(t=>t.change?.checked).length;
+  btn.textContent='Riepilogo · '+n+' schede · '+q+' giacenze';btn.disabled=!(n+q);
+ }
+ function filter(){
+  const f=el('odFilter').value,s=norm(el('odSearch').value);
+  for(const t of plans)t.row.hidden=!(norm(t.r.name+' '+t.r.sku+' '+t.r.ean+' '+(t.p?.name||'')).includes(s)&&
+   ({all:true,new:t.rank===0,empty:!t.now,diff:t.now!==t.total,edit:t.change?.checked,check:t.bad||t.stock.length>1})[f]);
+  panel.scrollTop=0;
+ }
+ el('odFilter').onchange=el('odSearch').oninput=filter;
+ el('odClear').onclick=()=>{for(const t of plans){if(t.box)t.box.checked=false;if(t.change){t.change.checked=false;t.field.hidden=true}}update()};
+ el('odAll').onclick=()=>{for(const t of plans)if(t.box)t.box.checked=true;update()};
+ function preview(note=''){
+  reset();
+  if(!db?.products?.length||!Array.isArray(db.stock)){msg.textContent='Carica prima il catalogo KING.';return}
+  for(const arr of [db.products,db.stock])if(new Set(arr.map(x=>String(x.id))).size!==arr.length||arr.some(x=>!x.id)){msg.textContent='Archivio con identificativi mancanti o duplicati. Nessuna modifica.';return}
+  before=snap();raw=localStorage.getItem(KEY);
+  const sales=kingUnifiedSales();
+  plans=records.map(r=>compare(r,sales)).sort((a,b)=>a.rank-b.rank);
+  const n=fn=>plans.filter(fn).length;
+  msg.textContent=note+db.products.length+' schede locali · '+plans.length+' codici confrontati · '+n(t=>t.rank===0)+' nuovi · '+n(t=>!t.now&&!t.bad)+' senza scorta · '+n(t=>t.bad)+' dubbi.';
+  el('odTools').hidden=false;el('odFilter').value='all';el('odSearch').value='';
+  for(const t of plans){
+   const {r,p,stock,total,now,sold,bad}=t;
+   const row=t.row=node(panel,'article','');row.dataset.sku=r.sku;
+   node(row,'strong',r.name);
+   node(row,'small','SKU '+r.sku+' · EAN '+r.ean+'\n'+r.lines.map(l=>(l.date||'Data n.d.')+' #'+l.order+' · '+l.qty+' × '+money(l.cost)).join('\n'));
+   if(bad){node(row,'b','Codici o dati ambigui · nessuna modifica');continue}
+   node(row,'div','Acquistati '+total+' · In KING '+(stock.length?now:'nessuna riga')+(sold?' · Vendite registrate':''));
+   node(row,'small',(p?'In catalogo':'Scheda nuova')+(t.missing?' · costo '+money(r.lines.at(-1).cost):' · costo conservato'));
+   if(t.needs)t.box=check(row,p?'Completa scheda e storico':'Crea scheda con storico',true);
+   if(t.locked){node(row,'small',stock.length>1?'Più posizioni · quantità protette':'Giacenza protetta');continue}
+   const simple=!sold&&now===0&&r.lines.length===1&&r.sku!=='25806'&&r.sku!=='25222'&&r.sku!=='25223';
+   t.change=check(row,simple?'Confermo '+total+' pezzi rimasti (modificabile)':'Correggi il totale rimasto',false);
+   const field=t.field=node(row,'label','Totale finale');field.hidden=true;
+   const input=t.input=node(field,'input','');input.type='number';input.inputMode='numeric';input.min=0;input.max=99999;input.step=1;
+   if(simple)input.value=total;
+   if(simple&&!p&&!stock.length&&total<9){t.change.checked=true;field.hidden=false}
+   t.change.onchange=()=>{field.hidden=!t.change.checked;if(t.change.checked&&t.box)t.box.checked=true;update()};
+   if(!p&&t.box)t.box.onchange=()=>{if(!t.box.checked){t.change.checked=false;field.hidden=true}update()};
+  }
+  btn.style.display='inline-block';update();panel.scrollTop=0;
+ }
+ document.addEventListener('king-recheck',()=>{if(records.length)preview('Confronto aggiornato dopo la copia Bulk. ')});
+ el('odFile').onchange=async e=>{
+  const token=++seq;reset();records=[];const f=e.target.files[0];if(!f)return;
+  msg.textContent='Controllo del file…';
+  try{
+   if(f.size>15000)throw Error();
+   const bytes=await f.arrayBuffer();
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   if(token!==seq)return;if(hash!=='59624e834ced4360506c4b068ffacc7a36c58aa06eda86641a67e49b067b1bbe')throw Error();
+   const m=new Map(),lots=[];
+   for(const line of new TextDecoder().decode(bytes).trim().split(/\r?\n/).slice(1)){
+    const [date,order,sku,ean,name,q,c,v]=line.split(';');
+    if(sku.startsWith('BULK-')){lots.push({sku,name,qty:+q,total:v?+v.replace(',','.'):null});continue}
+    if(!m.has(sku))m.set(sku,{sku,ean,name,lines:[]});
+    m.get(sku).lines.push({order,date,sku,qty:+q,cost:+c.replace(',','.'),total:+v.replace(',','.')});
+   }
+   document.dispatchEvent(new CustomEvent("king-lots",{detail:lots}));records=[...m.values()];for(const r of records)r.key=r.lines.map(l=>l.order).join('-');preview();
+  }catch{msg.textContent='Seleziona Acquisti_KING.csv originale su KING tramite HTTPS.'}
+ };
+ btn.onclick=()=>{
+  const selected=plans.filter(t=>t.box?.checked||t.change?.checked);
+  if(!selected.length)return;
+  const changes=[],products=db.products.slice(),stock=db.stock.slice();
+  if(before!==snap()||raw!==localStorage.getItem(KEY))return alert('Dati cambiati. Riapri KING e ripeti il confronto.');
+  for(const t of selected){
+   const {r,p}=t;
+   const x=p?{...p}:{id:uid(),name:r.name,sku:r.sku,catalogSku:r.sku,supplier:r.name.startsWith('Ethic')?r.name.split(' Collagene')[0].split(' Glucosamina')[0]:'OstroVit',url:'',links:[]};
+   if(t.box?.checked){
+    if(!x.ean)x.ean=r.ean;
+    const price=r.lines.at(-1).cost;
+    if(t.missing){x.catalogPrice=price;x.purchaseOffers=[{kind:'normal',qty:1,price}]}
+    x.kingPurchaseLines=[...(x.kingPurchaseLines||[])];
+    for(const l of r.lines)if(!x.kingPurchaseLines.some(a=>a.order===l.order&&a.sku===l.sku))x.kingPurchaseLines.push(l);
+   }
+   if(t.change?.checked&&!t.locked){
+    const qty=t.input.valueAsNumber;
+    if(!Number.isSafeInteger(qty)||qty<0||qty>99999){
+     el('odFilter').value='edit';el('odSearch').value='';filter();t.input.focus();return alert('Indica il totale rimasto per '+r.name);
+    }
+    const st=t.stock[0];
+    if(st)stock[stock.indexOf(st)]={...st,qty};
+    else stock.push({id:uid(),name:x.name,qty,min:0,boxId:'',sku:r.sku,catalogSku:r.sku,imageUrl:x.imageUrl||''});
+    changes.push(r.name+' · '+t.now+' → '+qty);
+    x.kingCountChecks=[...(x.kingCountChecks||[]),r.key];
+   }
+   if(p)products[products.indexOf(p)]=x;else products.push(x);
+  }
+  const n=selected.filter(t=>t.box?.checked).length;
+  if(!confirm('Salvare '+n+' schede e righe storiche, di cui '+(products.length-db.products.length)+' nuove schede?\nGiacenze confermate: '+changes.length+'\n'+changes.join('\n')+'\nLe altre quantità restano invariate.'))return;
+  try{
+   if(before!==snap()||!raw||localStorage.getItem(KEY)!==raw||JSON.stringify([JSON.parse(raw).products,JSON.parse(raw).stock])!==JSON.stringify([db.products,db.stock]))return alert('Archivio cambiato. Riapri KING e ripeti il confronto.');
+   localStorage.setItem(KEY,JSON.stringify({...db,products,stock}));
+  }catch{return alert('Salvataggio locale non riuscito. Verifica lo spazio disponibile.')}
+  db.products=products;db.stock=stock;reset();msg.textContent='Salvato sul dispositivo. Verifica la sincronizzazione dalla spunta.';
+  window.KING_SYNC_AFTER_SAVE?.();render();preview('Salvate '+n+' schede e '+changes.length+' giacenze in locale. Verifica il backup dalla spunta. ');
+  document.querySelector('#bkBox').open=false;
+  el('odBox').scrollIntoView({block:'start'});
+ };
+})();
+</script><script>(()=>{
+const key='king_europe_bulk_EMERGENZA_2026_v1',seed=[{"id": "BULK-001", "name": "Compresse di Biotina 10.000 mcg · 60 Compresse", "qty": 75, "min": 0, "boxId": "box-1", "sku": "BULK-001", "catalogSku": "BULK-001"}, {"id": "BULK-002", "name": "Compresse di Biotina 10.000 mcg · 180 Compresse", "qty": 3, "min": 0, "boxId": "box-1", "sku": "BULK-002", "catalogSku": "BULK-002"}, {"id": "BULK-003", "name": "Proteine Isolate di Piselli · 1 kg · Vaniglia", "qty": 4, "min": 0, "boxId": "box-1", "sku": "BULK-003", "catalogSku": "BULK-003"}, {"id": "BULK-004", "name": "Proteine Isolate di Piselli · 500 g · Vaniglia", "qty": 4, "min": 0, "boxId": "box-1", "sku": "BULK-004", "catalogSku": "BULK-004"}, {"id": "BULK-005", "name": "Capsule di Collagene Marino e Vitamina C · 60 Capsule", "qty": 6, "min": 0, "boxId": "box-1", "sku": "BULK-005", "catalogSku": "BULK-005"}, {"id": "BULK-006", "name": "Capsule Zinco e Magnesio · 60 Capsule", "qty": 4, "min": 0, "boxId": "box-1", "sku": "BULK-006", "catalogSku": "BULK-006"}, {"id": "BULK-007", "name": "Compresse di Vitamina D3 4000 UI · 90 Compresse", "qty": 3, "min": 0, "boxId": "box-1", "sku": "BULK-007", "catalogSku": "BULK-007"}, {"id": "BULK-008", "name": "Vitamina B12 1000 mcg · 180 Compresse", "qty": 3, "min": 0, "boxId": "box-1", "sku": "BULK-008", "catalogSku": "BULK-008"}, {"id": "BULK-009", "name": "Vitamina B12 1000 mcg · 60 Compresse", "qty": 3, "min": 0, "boxId": "box-1", "sku": "BULK-009", "catalogSku": "BULK-009"}, {"id": "BULK-010", "name": "Omega 3-6-9 Capsule Molli · 90 Capsule molli", "qty": 3, "min": 0, "boxId": "box-1", "sku": "BULK-010", "catalogSku": "BULK-010"}, {"id": "BULK-011", "name": "Aminoacidi a Catena Ramificata (BCAA) 1000 mg · 250 Compresse", "qty": 2, "min": 0, "boxId": "box-1", "sku": "BULK-011", "catalogSku": "BULK-011"}, {"id": "BULK-012", "name": "Estratto di Aglio Compresse · 270 Compresse", "qty": 2, "min": 0, "boxId": "box-1", "sku": "BULK-012", "catalogSku": "BULK-012"}, {"id": "BULK-013", "name": "Chocolate Mass Gainer · 1 kg · Cioccolato", "qty": 2, "min": 0, "boxId": "box-1", "sku": "BULK-013", "catalogSku": "BULK-013"}, {"id": "BULK-014", "name": "Calcio + Vitamina D3 + Vitamina K1 · 90 Capsule", "qty": 2, "min": 0, "boxId": "box-1", "sku": "BULK-014", "catalogSku": "BULK-014"}, {"id": "BULK-015", "name": "OptiZinc(R) Compresse · 90 Compresse", "qty": 2, "min": 0, "boxId": "box-1", "sku": "BULK-015", "catalogSku": "BULK-015"}, {"id": "BULK-016", "name": "Avena Istantanea · 1 kg · Cioccolato", "qty": 2, "min": 0, "boxId": "box-1", "sku": "BULK-016", "catalogSku": "BULK-016"}, {"id": "BULK-017", "name": "Crema di Riso · 1 kg · Cioccolato", "qty": 1, "min": 0, "boxId": "box-1", "sku": "BULK-017", "catalogSku": "BULK-017"}, {"id": "BULK-018", "name": "Riso Dietetico · 6 x 200 g", "qty": 1, "min": 0, "boxId": "box-1", "sku": "BULK-018", "catalogSku": "BULK-018"}, {"id": "BULK-019", "name": "Sciroppo Zero Calorie · Standard · Caramello salato", "qty": 1, "min": 0, "boxId": "box-1", "sku": "BULK-019", "catalogSku": "BULK-019"}];
+const box=document.querySelector('#bkBox'),items=box.querySelector('section'),info=box.querySelector('p'),btn=box.querySelector('button');
+const code=x=>String(x.catalogSku||x.sku||'').trim().toUpperCase(),name=x=>kingSearchNormalize(x.name).replace(/^bulk /,'').replace(/ /g,'');
+const snapshot=()=>JSON.stringify([db.products,db.stock]);
+let original,source,base,plans,lots=[];
+document.addEventListener('king-lots',e=>{lots=e.detail;if(box.open)show()});
+function show(){
+ items.replaceChildren();plans=[];btn.disabled=true;
+ try{
+ original=localStorage.getItem(KEY);base=snapshot();source=localStorage.getItem(key);
+ const local=source!==null;
+ const data=local?JSON.parse(source):{stock:seed,products:[]};
+ if(!Array.isArray(data.stock)||!Array.isArray(data.products)||!db.products.length||!original)throw Error();
+ const all=[...data.products,...data.stock],dest=[...db.products,...db.stock];
+ const inu={sku:'BULK-INU500',name:'Inulina in polvere · 500 g',qty:1};
+ const matchInu=a=>/inulin/.test(name(a))&&/500g/.test(name(a))&&!/ostrovit/.test(name(a));
+ for(const a of [...seed,inu]){
+  if(a!==inu&&!lots.some(l=>l.sku===a.sku))continue;
+  if([...all,...dest].some(v=>code(v)===a.sku||name(v)===name(a)||(a===inu&&matchInu(v))))continue;
+  const rec={...a,qty:lots.filter(l=>l.sku===a.sku).reduce((sum,l)=>sum+l.qty,0)||a.qty};
+  all.push(rec);data.stock.push(rec);
+ }
+ const codes=new Set(all.map(code));let skipped=0;
+ for(const sku of codes){
+  const pp=data.products.filter(x=>code(x)===sku),ss=data.stock.filter(x=>code(x)===sku);
+  const x=pp[0]||ss[0],s=ss[0],label=document.createElement('label');
+  items.append(label);
+  const title=(sku||'Senza SKU')+' · '+x.name;
+  const ean=a=>String(a.ean||a.EAN||a.barcode||'').trim();
+  if(!sku||!name(x)||pp.length>1||ss.length>1||[...pp,...ss].some(v=>v.catalogSku&&v.sku&&code(v)!==code({sku:v.sku}))||
+     (s&&(!Number.isSafeInteger(+s.qty)||+s.qty<0||s.qty==null||s.qty===''))||
+     all.some(a=>code(a)!==sku&&name(a)===name(x))||
+     dest.some(a=>code(a)===sku||code({sku:a.sku})===sku||name(a)===name(x)||(ean(x)&&ean(a)===ean(x))||a.links?.some?.(l=>code(l)===sku))){
+    label.textContent=title+' · già presente o da verificare, escluso';skipped++;continue
+  }
+  const check=document.createElement('input'),qty=document.createElement('input');
+  check.type='checkbox';check.checked=true;qty.type='number';qty.min=0;qty.max=99999;qty.inputMode='numeric';qty.value=s?+s.qty:0;
+  qty.setAttribute('aria-label','Pezzi rimasti per '+title);
+  const span=document.createElement('span');span.textContent=title+(s?'':' · senza giacenza');
+  const reference=[...seed,inu].find(r=>r.sku===sku);
+  const receipts=reference&&[x,s].some(a=>a&&name(a)===name(reference))?lots.filter(l=>l.sku===sku):[];
+  const known=receipts.filter(l=>l.total!==null),units=known.reduce((n,l)=>n+l.qty,0);
+  const price=units?Math.round(known.reduce((n,l)=>n+l.total,0)*100/units)/100:0;
+  const fill=price&&!pp[0]?.purchaseOffers?.length&&!s?.purchaseOffers?.length&&![pp[0],s].some(a=>a?.catalogPrice!=null&&a.catalogPrice!=='');
+  if(receipts.length){
+   const note=document.createElement('small');note.style.display='block';
+   note.textContent='Acquistati '+receipts.reduce((n,l)=>n+l.qty,0)+(fill?' · media '+price.toFixed(2).replace('.',',')+' €':'')+(known.length<receipts.length?' · costi parziali':'');
+   span.append(note);
+  }
+  label.append(check,span,qty);plans.push({check,qty,sku,p:pp[0],s,x,price,fill,receipts});
+ }
+ info.textContent=(lots.length?'Costi medi dalle righe leggibili. ':'Per i costi seleziona prima il CSV in Acquisti. ')+(local?'Archivio Bulk del dispositivo. ':'Archivio locale Bulk assente. Quantità iniziali di partenza, verifica i pezzi rimasti. ')+plans.length+' da copiare · '+skipped+' esclusi. Controlla i totali prima di salvare. I nuovi articoli saranno senza scatola assegnata.';
+ btn.disabled=!plans.length;
+ }catch{info.textContent='Verifica gli archivi locali di KING e Bulk. Copia sospesa.'}
+}
+box.ontoggle=()=>{if(box.open)show()};
+btn.onclick=()=>{
+ const rows=plans.filter(t=>t.check.checked);if(!rows.length)return alert('Seleziona almeno una scheda.');
+ const products=db.products.slice(),stock=db.stock.slice();let total=0;
+ for(const {qty,sku,p,s,x,price,fill,receipts} of rows){
+  const q=qty.valueAsNumber;if(!Number.isSafeInteger(q)||q<0||q>99999){qty.focus();return alert('Verifica i pezzi per '+sku)}
+  const common={name:/^bulk\b/i.test(x.name)?x.name:'Bulk '+x.name,sku,catalogSku:sku,imageUrl:p?.imageUrl||s?.imageUrl||''};
+  if(fill){common.catalogPrice=price;common.purchaseOffers=[{kind:'normal',qty:1,price}]}
+  products.push({bulkReceipts:receipts,links:[],url:'',...p,...common,supplier:'Bulk',id:uid()});
+  stock.push({min:0,...s,...common,qty:q,boxId:'',id:uid()});total+=q;
+ }
+ if(!confirm('Confermi le quantità rimaste? '+rows.length+' nuovi prodotti Bulk e '+total+' pezzi. Nessuna somma sulle scorte esistenti.'))return;
+ try{
+ const saved=JSON.parse(original);
+ if(source!==localStorage.getItem(key)||original!==localStorage.getItem(KEY)||snapshot()!==base||JSON.stringify([saved.products,saved.stock])!==base)return alert('Dati cambiati. Riapri KING e ripeti il confronto.');
+ localStorage.setItem(KEY,JSON.stringify({...db,products,stock}));
+ }catch{return alert('Copia non salvata. Controlla lo spazio disponibile.')}
+ db.products=products;db.stock=stock;document.dispatchEvent(new Event('king-recheck'));btn.disabled=true;items.replaceChildren();info.textContent='Copiati '+rows.length+' articoli · '+total+' pezzi. Verifica il backup dalla spunta.';
+ window.KING_SYNC_AFTER_SAVE?.();render();
+};
+})();
+</script></body>
 </html>
 
