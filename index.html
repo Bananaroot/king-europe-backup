@@ -1271,7 +1271,7 @@ Gestisci scatole, stanze, mobili, posizioni e quantità.
 Puoi aggiungere scatole senza limiti prestabiliti.
 </p>
 <div class="stats">
-<div class="stat"><b id="boxCount">5</b><small>Scatole</small></div>
+<div class="stat"><b id="boxCount">4</b><small>Vani armadio</small></div>
 <div class="stat"><b id="stockKinds">0</b><small>Articoli</small></div>
 <div class="stat"><b id="stockUnits">0</b><small>Pezzi totali</small></div>
 <div class="stat"><b id="kingStockValue">€ 0,00</b><small>Valore acquisto stimato</small></div>
@@ -1317,8 +1317,49 @@ Scrivi il nome o lo SKU per vedere disponibilità, prezzi, vendite e posizione.
 <div id="stockSearchResults"></div>
 </div>
 
-<div class="card">
-<h3>📦 Le mie scatole</h3>
+<style>
+#cab,#cd{font-size:14px;color:#213b4f}
+#cab{padding:14px;scroll-margin-top:12px}
+#cab h3,#cd h3{margin:0;font-size:18px}
+.cBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#cab button,#cd button{cursor:pointer;background:#e6f1f8;color:#185777;font-family:inherit;font-weight:700;font-size:13px;border:0;border-radius:10px;padding:9px;min-height:40px}
+#cab small,#cd small{display:block;color:#526b7a;font-size:12px;margin:5px 0;line-height:1.4}
+#cMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px;background:linear-gradient(115deg,#c7b49d,#e6d9ca,#bca58b);border-radius:12px;box-shadow:0 3px 0 #9c8973;margin:10px 0 15px}
+.cBay{--tone:#145f99;display:flex;flex-direction:column;background:#fff9f1;border-radius:6px;overflow:hidden}
+.cBay:nth-child(even){--tone:#147454}
+.cBay>strong{background:var(--tone);color:white;text-align:center;padding:7px 1px;font-size:12px}
+#cMap button{flex:1;display:flex;align-items:center;justify-content:space-between;border-radius:0;gap:3px;padding:6px;min-height:48px;background:linear-gradient(#e9dfd1,#fffaf4 85%);border-bottom:3px solid #c6b59e;color:#344656;font-size:12px}
+#cMap button.soft{border-bottom:3px dashed #aa8869}
+#cMap button.hit{background:#ffdf88;box-shadow:inset 0 0 0 2px #c2800b}
+#cMap b{background:var(--tone);color:white;border-radius:6px;padding:6px;font-size:15px}
+#cMap em{display:block;font-size:10px;font-style:normal}
+#cd{width:min(94vw,520px);border:0;border-radius:18px;padding:14px;max-height:88vh;max-height:88dvh;margin:auto;box-sizing:border-box}
+#cd[open]{display:flex;flex-direction:column;gap:10px}
+#cd::backdrop{background:#102e43a8}
+#cBody{overflow:auto;overscroll-behavior:contain;min-height:0}
+#cd label{display:flex;align-items:center;gap:10px;padding:9px 4px;min-height:44px;border-bottom:1px solid #d5e4ed;color:inherit;font-size:14px;margin:0;overflow-wrap:anywhere}
+#cd label:has(:checked){background:#e2f5ec}
+#cd input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:#147454}
+#cd select,#cd input[type=search]{font-size:16px;max-width:100%;margin:2px 0}
+#cd #cOk,#cab #cHint{background:#236e95;color:white}
+#cd [hidden],#cab [hidden]{display:none!important}
+#cab img,#cd img{display:block;max-width:100%;border-radius:10px;margin:6px auto;max-height:52vh}
+#cPics{display:flex;gap:5px;flex-wrap:wrap}
+#cPics img{height:64px;width:55px;object-fit:cover}
+#cPics button{padding:3px;font-size:11px}
+</style>
+<div id="cab" class="card">
+<div class="cBar"><h3>Il mio armadio</h3><button id="cConfig">⚙ Ripiani</button></div>
+<small id="cStat"></small>
+<div id="cMap"></div>
+<div class="cBar"><button id="cHint">Posizioni dalle foto</button><button id="cUpload">＋ Foto</button></div>
+<div id="cPics"></div>
+<small>Foto solo su questo dispositivo. Puoi scegliere una foto o il file Foto_Armadio.json.</small>
+<input id="cFile" hidden type="file" accept="image/*,.json,application/json">
+</div>
+<dialog id="cd" aria-labelledby="cTitle"><div class="cBar"><h3 id="cTitle"></h3><button id="cClose">Chiudi</button></div><div id="cTools"></div><div id="cBody"></div><div class="cBar"><small id="cCount"></small><button id="cOk">Salva</button></div></dialog>
+<details class="card"><summary style="font-weight:750;color:#215e80">📦 Scatole e posizioni precedenti</summary>
+<div class="card"><h3>📦 Le mie scatole</h3>
 <p>
 Seleziona una scatola per visualizzare cosa contiene
 e modificare dove si trova.
@@ -1363,7 +1404,7 @@ Elimina scatola
 <div id="selectedBoxProducts"></div>
 </div>
 
-<div class="card" id="stockEditor">
+</details><div class="card" id="stockEditor">
 <h3 id="stockFormTitle">➕ Aggiungi prodotto</h3>
 
 <label for="sName">Nome prodotto</label>
@@ -1380,7 +1421,9 @@ Elimina scatola
 </div>
 </div>
 
-<label for="sBox">In quale scatola?</label>
+<label>Posizione in armadio</label><button type="button" class="btn" id="cPosition">Scegli ripiani</button>
+<label for="sPhoto">Foto prodotto · facoltativa</label><input id="sPhoto" type="file" accept="image/*"><small>Lascia vuoto per mantenere la foto attuale.</small>
+<label for="sBox">Scatola facoltativa</label>
 <select id="sBox"></select>
 
 <div class="actions">
@@ -1898,6 +1941,143 @@ let openCountryPaesi=null;
 /* STATO DEL MAGAZZINO */
 let selectedBox=db.boxes[0]?.id||"";
 let editingStock=null;
+
+const cabinet=(()=>{
+const bays=['Alto a sinistra','Alto a destra','Basso a sinistra','Basso a destra'];
+const levels=[['A1','A2','A3'],['B1','B2'],['A4','A5','A6'],['B3','B4']];
+const all=levels.flat(),soft=k=>k==='A2'||k==='A5';
+const desc=k=>k+' · '+bays[levels.findIndex(a=>a.includes(k))]+' · '+k[1]+'° dall’alto'+(soft(k)?' (aggiunto)':'');
+const keys=x=>all.filter(k=>x?.kingShelves?.includes(k));
+const loc=x=>{const box=getBox(x.boxId);return [...keys(x).map(desc),...(box?[box.name+' · '+boxLocation(box)]:[])].join(' / ')||'Posizione da assegnare'};
+const dialog=$('cd'),body=$('cBody'),tools=$('cTools'),ok=$('cOk'),count=$('cCount');
+document.body.append(dialog);
+$('cClose').onclick=()=>dialog.close();
+let snapshot, draft=[];
+function open(title,fn){
+ snapshot=localStorage.getItem(KEY);
+ $('cTitle').textContent=title;tools.innerHTML=body.innerHTML=count.textContent='';ok.hidden=!fn;ok.textContent='Salva';ok.onclick=fn||null;dialog.showModal();body.scrollTop=0;
+}
+function apply(changes){
+ if(snapshot!==localStorage.getItem(KEY))return alert('Archivio aggiornato nel frattempo. Chiudi e riapri la mappa dopo aver ricaricato la pagina.');
+ const stock=db.stock.map((x,i)=>changes.has(i)?{...x,kingShelves:changes.get(i)}:x);
+ try{localStorage.setItem(KEY,JSON.stringify({...db,stock}))}catch{alert('Spazio insufficiente. Posizioni non salvate.');return}
+ db.stock=stock;dialog.close();window.KING_SYNC_AFTER_SAVE?.();render();
+ if(editingStock!=null)setDraft(db.stock.find(x=>x.id===editingStock));
+}
+function setDraft(x){draft=keys(x);$('cPosition').textContent=draft.join(' + ')||'Scegli ripiani'}
+function draw(){
+ const n=db.stock.filter(x=>keys(x).length).length;
+ $('cStat').textContent=n+' di '+db.stock.length+' articoli posizionati · Tocca un ripiano';
+ $('cMap').innerHTML=levels.map((a,i)=>'<div class="cBay"><strong>'+bays[i]+'</strong>'+a.map(k=>{
+ const total=db.stock.filter(x=>keys(x).includes(k)).length;
+ return '<button type="button" class="'+(soft(k)?'soft':'')+'" data-shelf="'+k+'"><b>'+k+'</b><span>'+(total?total+(total===1?' articolo':' articoli'):'Libero')+(soft(k)?'<em>aggiunto</em>':'')+'</span></button>'
+ }).join('')+'</div>').join('');
+}
+function mark(rows){const s=new Set(rows.flatMap(keys));$('cMap').querySelectorAll('button').forEach(b=>b.classList.toggle('hit',s.has(b.dataset.shelf)))}
+function row(v,name,sub,yes){return '<label><input type="checkbox" value="'+v+'" '+(yes?'checked':'')+'><span>'+esc(name)+'<small>'+esc(sub)+'</small></span></label>'}
+const checked=()=>Array.from(body.querySelectorAll('input:checked'),e=>e.value);
+function choose(x){
+ const prev=x?keys(x):draft;
+ open(x?.name||'Posizione in armadio',()=>{
+ if(x)apply(new Map([[db.stock.indexOf(x),checked()]]));else{setDraft({kingShelves:checked()});dialog.close()}
+ });
+ tools.textContent='Scegli anche più ripiani. Le quantità restano invariate.';
+ body.innerHTML=all.map(k=>row(k,desc(k),soft(k)?'Ripiano aggiunto':'Ripiano rigido',prev.includes(k))).join('');
+ if(!x)ok.textContent='Usa nel modulo';
+}
+$('cPosition').onclick=()=>choose();
+$('cConfig').textContent='Legenda';
+$('cConfig').onclick=()=>{open('Come leggere l’armadio');body.innerHTML='<p>A a sinistra, B a destra. Conta dall’alto senza ricominciare al cambio di anta. A2 e A5 sono i due ripiani aggiunti. I vani di destra restano ampi per Bulk.</p><p>Tocca un piano per spuntare più prodotti. Per spostare un articolo, cercalo e apri Posizione. Il totale dei pezzi è unico anche con più posizioni.</p>'};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-cpos],[data-cshow]');if(!b)return;
+ const x=db.stock.find(x=>String(x.id)===(b.dataset.cpos??b.dataset.cshow));if(!x)return;
+ if(b.hasAttribute('data-cpos'))choose(x);else{mark([x]);$('cab').scrollIntoView({block:'center'})}
+});
+$('cMap').onclick=e=>{
+ const k=e.target.closest('[data-shelf]')?.dataset.shelf;if(!k)return;
+ const items=db.stock.map((x,i)=>({x,i,sku:kingStockRecord(x).sku,on:keys(x).includes(k)})).sort((a,b)=>b.on-a.on||String(a.x.name).localeCompare(b.x.name,'it'));
+ open(desc(k),()=>{
+ const changes=new Map(),s=new Set(checked());
+ for(const {x,i,on} of items)if(on!==s.has(String(i)))changes.set(i,on?keys(x).filter(t=>t!==k):[...keys(x),k]);
+ apply(changes);
+ });
+ tools.innerHTML='<input type="search" placeholder="Nome o SKU" aria-label="Filtra prodotti"><select aria-label="Mostra"><option>Tutti</option><option>Su questo ripiano</option><option>Senza ripiano</option></select>';
+ body.innerHTML=items.map(({x,i,sku,on})=>row(i,x.name,[sku,x.qty+' pz totali',keys(x).join(' + ')].filter(Boolean).join(' · '),on)).join('')||'Nessun articolo in magazzino';
+ const filter=()=>{
+ const q=tools.firstChild.value.trim(),m=tools.lastChild.selectedIndex;
+ body.querySelectorAll('label').forEach((l,j)=>{const a=items[j];l.hidden=!!((q&&!kingSearchMatch(a.x.name+' '+a.sku,q))||(m===1&&!l.firstChild.checked)||(m===2&&keys(a.x).length))});
+ count.textContent=checked().length+' selezionati';};
+ tools.oninput=filter;body.onchange=filter;filter();
+};
+dialog.onclose=()=>{tools.oninput=body.onchange=null;snapshot=null};
+const suggestions=[
+ ['27170','Collagene Ethic', 'A1'],['27372','Treonina','A1'],['27174','Glucosamina EthicSport','A1'],['20645','Aglio','A1'],['19895','ALA 90','A1'],['27429','ALA 60','A1'],['26651','N.O. Booster Extreme','A1'],['24302','Fieno greco','A1'],
+ ['16706','Guaranà','A3'],['26051','Reishi','A3'],
+ ['25039','Biotin Plus','A4'],['20690','D3 2000','A4'],['25492','K2 MK-7','A4'],['16704','D3 + K2','A4'],['13972','D3 + K2 + Calcio','A4'],['25038','Kelp','A4'],['25037','ADEK','A4'],['26839','Inulina OstroVit','A6']];
+$('cHint').onclick=()=>{
+ const changes=new Map();
+ open('Posizioni dalle foto',()=>{for(const i of checked())changes.set(+i,[body.querySelector('select[data-i="'+i+'"]').value]);apply(changes)});
+ tools.innerHTML='<small>Ipotesi prima dei due ripiani aggiunti. Controlla formato e piano. Le posizioni già salvate sono escluse. Omega 3-6-9 ha più formati, assegnalo a mano.</small>';
+ let n=0;
+ body.innerHTML=suggestions.map(([sku,name,k])=>{
+ const matches=db.stock.map((x,i)=>({x,i})).filter(({x})=>kingStockRecord(x).sku===sku);
+ if(matches.length!==1)return '<small>'+esc(name)+' · '+sku+' · '+(matches.length?'più righe':'SKU non trovato')+'</small>';
+ const {x,i}=matches[0];if(keys(x).length||getBox(x.boxId))return '<small>'+esc(x.name)+' · già posizionato</small>';
+ n++;return row(i,x.name,'SKU '+sku+' · '+name,true)+'<select data-i="'+i+'" aria-label="Ripiano '+sku+'">'+all.map(t=>'<option value="'+t+'" '+(t===k?'selected':'')+'>'+desc(t)+'</option>').join('')+'</select>';
+ }).join('');
+ const refresh=()=>{count.textContent=checked().length+' proposte selezionate';ok.disabled=!checked().length};
+ ok.hidden=!n;ok.textContent='Conferma';body.onchange=refresh;refresh();
+};
+dialog.addEventListener('close',()=>ok.disabled=false);
+const photos=new Map();
+function storePhotos(entries){
+ return new Promise((resolve,reject)=>{
+ const req=indexedDB.open('KING-Casa-'+location.pathname.replace(/index\.html$/,''),1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('foto');
+ req.onerror=()=>reject(req.error);
+ req.onsuccess=()=>{
+ const d=req.result,tx=d.transaction('foto',entries?'readwrite':'readonly'),s=tx.objectStore('foto');
+ if(entries)for(const [k,v] of entries)v?s.put(v,k):s.delete(k);
+ const r=s.openCursor(),next=new Map();
+ r.onsuccess=()=>{const c=r.result;if(c){next.set(c.key,c.value);c.continue()}};
+ tx.onabort=()=>reject(tx.error);tx.oncomplete=()=>{d.close();photos.clear();next.forEach((v,k)=>photos.set(k,v));gallery();resolve()};
+ };
+ })
+}
+function showPhotos(){
+ document.querySelectorAll('[data-cpic]').forEach(b=>{
+ const k=b.dataset.cpic,src=photos.get(k)||photos.get(k[0]==='B'?'Interno':Number(k[1])<=3?'Alto SX':'Basso SX');
+ b.hidden=!src;
+ if(src){b.firstElementChild.src=src;b.onclick=()=>{open(desc(k));body.append(b.firstElementChild.cloneNode());body.firstChild.removeAttribute('style');count.textContent=photos.has(k)?'Foto del ripiano':'Foto del vano prima dei ripiani aggiunti'}}
+ });
+}
+function gallery(){
+ showPhotos();
+ $('cPics').replaceChildren();
+ for(const [k,v] of photos){
+ const b=document.createElement('button'),img=new Image();img.src=v;b.append(img,k);$('cPics').append(b);
+ b.onclick=()=>{open(k,async()=>{if(confirm('Rimuovere questa foto locale?'))try{await storePhotos([[k,null]]);dialog.close()}catch{alert('Rimozione non riuscita')}});ok.textContent='Rimuovi';body.append(img.cloneNode())}
+ }
+}
+$('cUpload').onclick=()=>$('cFile').click();
+$('cFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+ if(/\.json$/i.test(f.name)){
+ const data=JSON.parse(await f.text());
+ if(data.kind!=='KING-foto-1'||data.photos?.length!==4||!data.photos.every(s=>/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(s)))throw Error();
+ await storePhotos(data.photos.map((v,i)=>[['Armadio','Interno','Alto SX','Basso SX'][i],v]));
+ }else{
+ const v=await kingSmallPhoto(f,true);
+ open('Foto del magazzino',async()=>{try{await storePhotos([[tools.firstChild.value,v]]);dialog.close()}catch{alert('Foto non salvata. Verifica lo spazio disponibile.')}});
+ tools.innerHTML='<select aria-label="Posizione foto">'+['Armadio','Interno','Alto SX','Basso SX',...all].map(k=>'<option value="'+k+'">'+k+(photos.has(k)?' · sostituisci':'')+'</option>').join('')+'</select>';
+ const img=new Image();img.src=v;body.append(img);
+ }
+ }catch{alert('Controlla il formato del file e lo spazio disponibile.')}
+};
+storePhotos().catch(()=>{});
+return {draw,mark,loc,keys,setDraft,showPhotos,selection:()=>draft.slice()};
+})();
 
 function getBox(id){
 return db.boxes.find(x=>String(x.id)===String(id));
@@ -2426,7 +2606,7 @@ function kingUnifiedPricesHtml(p){
 }
 function kingUnifiedLocationsHtml(g,controls){
  if(!g.stock.length)return '<small>Nessuna posizione in magazzino registrata.</small>';
- return g.stock.map(st=>{const box=getBox(st.boxId);return `<div class="king-unified-location"><small>📦 ${esc(box?.name||'Senza scatola')} · 📍 ${esc(boxLocation(box))}</small>${controls?kingInlineQty(st):''}</div>`}).join('');
+ return g.stock.map(st=>{const box=getBox(st.boxId);return `<div class="king-unified-location"><small>📍 ${esc(cabinet.loc(st))}</small>${controls?kingInlineQty(st):''}</div>`}).join('');
 }
 
 function kingSearchResults(){
@@ -3072,7 +3252,7 @@ save();
 }
 
 function renderBoxes(){
-$("boxCount").textContent=db.boxes.length;
+$("boxCount").textContent=4;cabinet.draw();
 $("stockKinds").textContent=db.stock.length;
 
 $("stockUnits").textContent=db.stock.reduce(
@@ -3157,7 +3337,14 @@ function kingRecoverStockCatalog(){
  alert(count?"Recuperate "+count+" schede dal magazzino. Ora puoi aggiungere le foto in Prodotti.":"Tutti gli articoli del magazzino hanno già una scheda in Prodotti.");
 }
 
-function addStock(){
+async function addStock(){
+ const f=$('sPhoto').files[0],originalId=editingStock;let img;
+ if(f){
+ $('stockSubmit').disabled=true;
+ try{img=await kingSmallPhoto(f)}catch(err){alert(err.message);return}finally{$('stockSubmit').disabled=false}
+ if(originalId!==editingStock||$('sPhoto').files[0]!==f)return;
+ }
+
 const productName=$("sName").value.trim();
 if(!productName)return alert("Inserisci il prodotto.");
 
@@ -3190,7 +3377,9 @@ qty,min,boxId
 // Anche gli articoli inseriti dal Magazzino diventano modificabili in Prodotti.
 // Non modifica quantità, posizione, foto o schede già esistenti.
 const savedStock=editingStock?db.stock.find(x=>String(x.id)===String(editingStock)):db.stock[db.stock.length-1];
+savedStock.kingShelves=cabinet.selection();
 kingEnsureCatalogForStock(savedStock);
+if(img){savedStock.imageUrl=img;const linked=kingCatalogMatchStock(savedStock);if(linked&&(!kingSkuOf(savedStock)||kingSkuOf(linked)===kingSkuOf(savedStock)))linked.imageUrl=img;}
 cancelStockEdit();
 save();
 }
@@ -3201,7 +3390,7 @@ String(x.id)===String(id)
 );
 if(!item)return;
 
-editingStock=item.id;
+editingStock=item.id;cabinet.setDraft(item);$('sPhoto').value='';
 
 $("sName").value=item.name;
 $("sQty").value=item.qty;
@@ -3217,7 +3406,7 @@ behavior:"smooth",block:"start"
 });
 }
 
-function cancelStockEdit(){
+function cancelStockEdit(){cabinet.setDraft();$('sPhoto').value='';
 editingStock=null;
 
 $("stockFormTitle").textContent="➕ Aggiungi prodotto";
@@ -3287,7 +3476,7 @@ function kingRenderStockAlerts(found,query){
   const box=getBox(x.boxId),qty=Number(x.qty)||0,low=qty<=Number(x.min??x.minimum??0),sku=kingStockRecord(x).sku;
   return `<div class="king-stock-list-row${query?' king-stock-matched':''}">
    <div class="king-stock-head">${kingStockThumb(x)}<strong>${esc(x.name)}</strong></div>
-   <div class="king-stock-list-meta">${sku?`<span>SKU ${esc(sku)}</span>`:''}<span class="tag ${qty===0?'bad':low?'warn':'ok'}">${qty===0?'Esaurito':low?'Da riordinare':'Disponibile'}</span><span>📦 ${esc(box?.name||'Senza scatola')}</span><span>📍 ${esc(boxLocation(box))}</span></div>
+   <div class="king-stock-list-meta">${sku?`<span>SKU ${esc(sku)}</span>`:''}<span class="tag ${qty===0?'bad':low?'warn':'ok'}">${qty===0?'Esaurito':low?'Da riordinare':'Disponibile'}</span><span>📍 ${esc(cabinet.loc(x))}</span></div>
    <div class="king-stock-list-actions">${kingInlineQty(x)}<div class="king-stock-list-buttons"><button type="button" class="btn small" data-edit-stock="${esc(x.id)}" aria-label="Modifica prodotto">✏️</button>${delButton('stock',x)}</div></div>
    ${query?'':`<details class="king-stock-list-links"><summary>Collegamenti prodotto</summary>${kingSkuTools(x)}${kingLinksForStock(x)}</details>`}
   </div>`;
@@ -3299,7 +3488,7 @@ function renderStockSearch(){
  if(alertSearch&&alertSearch.value!==value)alertSearch.value=value;
  const query=value.trim().toLocaleLowerCase("it-IT"),found=kingStockSearchMatches(query);
  // Una sola ricerca condivisa: la lista inferiore mostra subito le corrispondenze.
- kingRenderStockAlerts(found,query);
+ cabinet.mark(query?found:[]);kingRenderStockAlerts(found,query);
  if(!query){$("stockSearchResults").innerHTML='<small>Cerca un prodotto per visualizzare la sua scheda completa.</small>';return;}
  const groups=kingUnifiedGroups(),sales=kingUnifiedSales();
  $("stockSearchResults").innerHTML=found.length?found.map(x=>{
@@ -3308,12 +3497,13 @@ function renderStockSearch(){
   const links=g?kingUnifiedLinksHtml(g):kingLinksForStock(x);
   return `<div class="stock-result king-stock-focus">
    <div class="king-stock-head">${kingStockThumb(x)}<div style="min-width:0"><strong>${esc(x.name)}</strong>${sku?`<small class="king-focus-sku">SKU ${esc(sku)}</small>`:''}</div></div>
-   <div class="king-focus-availability"><div class="king-focus-label"><strong>${qty===0?'Esaurito':low?'Da riordinare':'Disponibili in magazzino'}</strong><small>📦 ${esc(box?.name||'Senza scatola')}</small><small>📍 ${esc(boxLocation(box))}</small></div>${kingInlineQty(x)}</div>
+   <div class="king-focus-availability"><div class="king-focus-label"><strong>${qty===0?'Esaurito':low?'Da riordinare':'Disponibili in magazzino'}</strong><small>📍 ${esc(cabinet.loc(x))}</small></div>${kingInlineQty(x)}</div>
    ${kingUnifiedPricesHtml(p)}${kingUnifiedSalesHtml(p||x,sales)}
-   <div class="king-focus-actions"><button type="button" class="btn small" data-edit-stock="${esc(x.id)}">✏️ Modifica</button>${p?`<a class="btn small" href="?page=prodotti&find=${encodeURIComponent(kingSkuOf(p)||p.name)}">🔗 Scheda prodotto</a>`:''}</div>
+   <div class="cBar">${cabinet.keys(x).map(k=>'<button hidden type="button" class="btn small" data-cpic="'+k+'"><img style="width:44px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle" alt="Vano"> Foto '+k+'</button>').join('')}</div><div class="king-focus-actions"><button type="button" class="btn small" data-cpos="${esc(x.id)}">📍 Posizione</button>${cabinet.keys(x).length?'<button class="btn small" data-cshow="'+esc(x.id)+'">Mappa</button>':''}<button type="button" class="btn small" data-edit-stock="${esc(x.id)}">✏️ Modifica</button>${p?`<a class="btn small" href="?page=prodotti&find=${encodeURIComponent(kingSkuOf(p)||p.name)}">🔗 Scheda prodotto</a>`:''}</div>
    ${sku||links?`<details class="king-focus-links"><summary>🔗 Fornitori e collegamenti${g&&kingUnifiedLinks(g).length?' ('+kingUnifiedLinks(g).length+')':''}</summary>${kingSkuTools(x)}${links}</details>`:''}
   </div>`;
  }).join(''):'<p>Nessun prodotto trovato.</p>';
+ cabinet.showPhotos();
 }
 
 function kingClearStockSearch(){
@@ -3409,7 +3599,7 @@ function kingPreviewEditPhoto(){
  preview.innerHTML=src?`<img src="${esc(src)}" alt="Anteprima prodotto" style="width:90px;height:90px;object-fit:contain;border:1px solid #d5e1e9;border-radius:12px">`:'<small>📦 Nessuna immagine</small>';
  $("kingEditPhotoStatus").textContent=file?"La foto verrà compressa e sincronizzata quando premi Salva modifiche.":"La stessa fotografia apparirà in Prodotti e Magazzino.";
 }
-async function kingSmallPhoto(file){
+async function kingSmallPhoto(file,large=false){
  if(!file || !file.type.startsWith("image/"))throw Error("Seleziona una fotografia valida.");
  if(file.size>12*1024*1024)throw Error("File troppo grande (massimo 12 MB).");
  // iPhone/WebKit: usa un elemento Image, compatibile anche dove createImageBitmap non e disponibile.
@@ -3424,7 +3614,7 @@ async function kingSmallPhoto(file){
   });
   const width=photo.naturalWidth,height=photo.naturalHeight;
   if(!width||!height)throw Error("La fotografia non ha dimensioni valide.");
-  const max=128,ratio=Math.min(1,max/Math.max(width,height));
+  const max=large?1280:128,ratio=Math.min(1,max/Math.max(width,height));
   const canvas=document.createElement("canvas");
   canvas.width=Math.max(1,Math.round(width*ratio));
   canvas.height=Math.max(1,Math.round(height*ratio));
@@ -3442,7 +3632,7 @@ async function kingSmallPhoto(file){
   if(!result.startsWith("data:image/jpeg;base64,")&&!result.startsWith("data:image/webp;base64,")){
    throw Error("Il browser non riesce a convertire questa immagine.");
   }
-  if(result.length>18000){
+  if(large)return result;if(result.length>18000){
    // Riduci ulteriormente per non appesantire il database condiviso.
    const smaller=document.createElement("canvas");
    const scale=Math.min(1,88/Math.max(canvas.width,canvas.height));
@@ -4124,8 +4314,7 @@ return `
 <div class="row">
 <div class="row-main">
 <div class="king-stock-head">${kingStockThumb(x)}<strong>${esc(x.name)}</strong></div>
-<small>📦 ${esc(box?.name||"Senza scatola")}</small>
-<small>${esc(boxLocation(box))}</small>
+<small>📍 ${esc(cabinet.loc(x))}</small>
 </div>
 <span class="tag ${Number(x.qty)===0?"bad":"warn"}">
 ${Number(x.qty)===0?"ESAURITO":x.qty+" rimasti"}
@@ -5369,7 +5558,7 @@ function omGo(i,mode){
  }else if(mode==='magazzino'){
  $('stockSearch').value=q;renderStockSearch();
  note.textContent=x.stockRows?.length?'Scorta totale · '+x.qty+' pz':'Nessuna giacenza collegata a questo prodotto.';
- if(x.stockRows?.length){for(const row of x.stockRows){const box=getBox(row.boxId),p=document.createElement('p');p.textContent=(box?.name||'Senza scatola')+' · '+boxLocation(box)+' · '+row.qty+' pz';panel.append(p)}}
+ if(x.stockRows?.length){for(const row of x.stockRows){const box=getBox(row.boxId),p=document.createElement('p');p.textContent=cabinet.loc(row)+' · '+row.qty+' pz';panel.append(p)}}
  }else{
  const entries=(x.orders||[]).filter(e=>mode==='orders'||mode===e.period).sort((a,b)=>b.t-a.t);
  note.textContent=({orders:'Storico eBay',recent:'eBay · Ultimi 30 giorni',past:'eBay · 30 giorni precedenti'})[mode]+(entries.length?'':' · Nessuna vendita collegata');
