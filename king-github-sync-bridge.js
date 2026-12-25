@@ -260,13 +260,33 @@ async function initPhotos(){
  photosReady=true;await photoCapture(currentState(),true);
 }
 let openingSync=false,lastOpenAttempt=0;
+if(typeof kepSync==='function'){
+ window.kepTransport=async()=>{
+  if(!token())throw Error('Apri SYNC per collegarti.');
+  const scope=api();
+  for(let i=0;i<4;i++){
+   await checkPrivatePhotoRepo();
+   const r=await remoteRead();
+   if(!r.doc||api()!==scope)throw Error('Controlla archivio e configurazione.');
+   const remote=r.doc.kingListingsV1||{};
+   const next=kepUnion(remote,kepSnapshot());
+   if(sig(next)!==sig(remote)){
+    try{await remoteWrite(r.sha,{...r.doc,kingListingsV1:next})}
+    catch(e){if(/HTTP (409|422)/.test(e.message))continue;throw Error('Invio non confermato. Riprova.')}
+   }
+   kepRestore(next);
+   return
+  }
+  throw Error('Archivio in aggiornamento. Riprova.')
+ };
+}
 async function syncOnOpen(){
  if(openingSync||!token())return;openingSync=true;lastOpenAttempt=Date.now();
  try{
   await initPhotos();await photoChain;if(read(Q,[]).length||Object.keys(await photoPending()).length)await push();
   if(token()&&!read(Q,[]).length)await autoPull();
  }catch(e){st('⚠️ Foto locali: '+e.message,true);}
- finally{openingSync=false;}
+ finally{openingSync=false;if(window.kepTransport)void kepSync()}
 }
 
 function diff(old,now){old=snapshot(old);now=snapshot(now);const items=[];const ts=new Date().toISOString();const make=(field,kind,x,extra={})=>items.push({id:id(),ts,field,kind,...x,...extra});

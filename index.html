@@ -1176,13 +1176,14 @@ dialog.kepBook::backdrop{background:#102d45a6}
 </style>
 <details id="kpCheck" ontoggle="if(this.open)kingProfileList()">
 <summary>Controlla inserzioni eBay</summary>
-<small>Tocca la foto per aprire il prodotto o il profilo per andare su eBay. Attiva da storico indica almeno una vendita registrata. Le correzioni manuali hanno priorità e si salvano in questo browser.</small>
+<small>Tocca la foto per aprire il prodotto o il profilo per andare su eBay. Lo storico suggerisce la presenza, senza verificarla oggi. Le scelte manuali hanno priorità.</small>
+<button type="button" onclick="kepSync()">↻ Sincronizza schede</button><small class="kepSync" aria-live="polite">Salvataggio locale · verifica SYNC</small>
 <div class="kpGrid">
 <label>Profilo<select id="kpWho" onchange="this.closest('details').kpEditing?.clear();kingProfileList()"><option value="">Tutti</option><option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option></select></label>
 <label>Inserzioni<select id="kpView" onchange="this.closest('details').kpEditing?.clear();kingProfileList()"><option value="todo">Da completare</option><option value="unknown">Da verificare</option><option value="no">Mancanti</option><option value="yes">Attive</option><option value="all" selected>Tutte</option></select></label>
 </div>
 <div id="kpInfo" aria-live="polite"></div>
-<button type="button" onclick="kingProfileList(null,true)">Mostra tutti i prodotti e i profili della Top</button><button type="button" style="margin-top:5px" onclick="kepLibrary()">Inserzioni locali ↗</button>
+<button type="button" onclick="kingProfileList(null,true)">Mostra tutti i prodotti e i profili della Top</button><button type="button" style="margin-top:5px" onclick="kepLibrary()">Schede inserzioni ↗</button>
 <div id="kpRows"></div>
 </details>
 
@@ -2334,7 +2335,9 @@ window.addEventListener("popstate",()=>{
  if(cloudReady)kingOpenRequestedTarget();
 });
 
-if(currentPage==='prodotti')setTimeout(()=>{const sku=new URLSearchParams(location.search).get('sku')||new URLSearchParams(location.search).get('find');if(sku&&$('kingCatalogFind')){$('kingCatalogFind').value=sku;kingCatalogFilter();$('kingCatalogFind').scrollIntoView({block:'center'});}},500);
+if(currentPage==='prodotti')setTimeout(()=>{const sku=new URLSearchParams(location.search).get('sku')||new URLSearchParams(location.search).get('find');if(sku&&$('kingCatalogFind')){const pin=new URLSearchParams(location.search).get('kepProduct');
+if(pin){$('kingCatalogFind').dataset.kepExact=pin;$('kingCatalogFind').dataset.kepQuery=sku.trim().toLocaleLowerCase('it-IT')}
+$('kingCatalogFind').value=sku;kingCatalogFilter();$('kingCatalogFind').scrollIntoView({block:'center'});}},500);
 if(currentPage==='ordini')setTimeout(()=>{const product=new URLSearchParams(location.search).get('product');if(product&&$('oProduct'))$('oProduct').value=product;},600);
 
 /* SCHEDA RAPIDA SULLA MAPPA */
@@ -2569,7 +2572,9 @@ function kingPurchasePriceRemove(id,i){
  if(!cloudReady||!cloudUser)return alert('Attendi la connessione prima di salvare.');
  p.purchaseOffers.splice(i,1);save();
 }
-function kingCatalogFilter(){const inp=$('kingCatalogFind');if(!inp)return;const q=inp.value.trim().toLocaleLowerCase('it-IT');let shown=0;document.querySelectorAll('#productList [data-king-catalog-row]').forEach(el=>{const yes=kingSearchMatch(el.dataset.search,q);el.classList.toggle('hidden',!yes);if(yes)shown++;});$('kingCatalogCount').textContent=shown+' prodotti trovati';}
+function kingCatalogFilter(){const inp=$('kingCatalogFind');if(!inp)return;const q=inp.value.trim().toLocaleLowerCase('it-IT');let shown=0;document.querySelectorAll('#productList [data-king-catalog-row]').forEach(el=>{const pin=inp.dataset.kepExact;
+ if(pin&&inp.dataset.kepQuery!==q)delete inp.dataset.kepExact;
+ const yes=inp.dataset.kepExact?el.querySelector('[data-edit-product-full]')?.dataset.editProductFull===pin:kingSearchMatch(el.dataset.search,q);el.classList.toggle('hidden',!yes);if(yes)shown++;});$('kingCatalogCount').textContent=shown+' prodotti trovati';}
 function kingPrepareOrder(sku){const x=(db.products||[]).find(p=>kingSkuOf(p)===sku);const stock=(db.stock||[]).find(p=>kingSkuOf(p)===sku||p.name===x?.name);if(!stock){alert('Prodotto non presente nel magazzino. Puoi usare il collegamento OstroVit per cercarlo.');return;}kingInternalNavigate('?page=ordini&product='+encodeURIComponent(stock.id));}
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-king-order]');if(btn){e.preventDefault();kingPrepareOrder(btn.dataset.kingOrder);}});
 /* KING 16-12: vista unificata, in sola lettura. Non altera gli archivi. */
@@ -3507,7 +3512,7 @@ function kingSkuTools(x){
  return `<div class="king-sku-tools"><small>SKU ${esc(sku)}</small><a href="${url}" target="_blank" rel="noopener noreferrer">🔎 Cerca SKU su OstroVit ↗</a></div>`;
 }
 function kingLinksForStock(x){
- const extra=kepUrls({kepEbay:x.kepEbay}).map(url=>'<a target="_blank" rel="noopener noreferrer" href="https://www.ebay.it/itm/'+kepId(url)+'">eBay '+kepId(url)+' ↗</a> ').join('');
+ const extra=kepUrls({kepEbay:x.kepEbay}).map(url=>'<a target="_blank" rel="noopener noreferrer" href="'+kepHref(url)+'">eBay '+(kepId(url)||'link breve')+' ↗</a> ').join('');
 
  const r=kingStockRecord(x);
  const product=(db.products||[]).find(p=>r.sku&&kingSkuOf(p)===r.sku)||(db.products||[]).find(p=>p.name===x.name);
@@ -4036,7 +4041,25 @@ function kingRenderSalesDashboard(){
    if(!full)unmatched++;
    if(!items.has(key))items.set(key,{name:name||('Prodotto da identificare · '+String(stockId??productId??o.ref??'')),qty:0,orders:0,profit:0,pricedQty:0});
    if(full){const row=items.get(key);
-    row.kpKey=key;
+    row.kpKey=key;row.kpProduct=p;row.kpStock=st;
+    row.kpOffers??=[];
+    for(const entry of new Set(lines.length===1?[line,o]:[line])){
+     for(const [k,v] of Object.entries(entry)){
+      if(!/^(?:ebay(?:item|listing)?(?:id|number|url|link)|(?:item|listing)(?:url|link)|(?:url|link)ebay|linkInserzione|url|link)$/i.test(k.replace(/_/g,'')))continue;
+      if(typeof v!=='string'&&typeof v!=='number')continue;
+      if(/^\d+$/.test(v)&&!/^ebay_?(item|listing)/i.test(k))continue;
+      if(kepRef(v))row.kpOffers.push({url:v,label:'Vendita · '+seller})
+     }
+    }
+    const stable=getSku(p)||getSku(st)||sku;
+    if(stable){
+     const alias='kep.check.v1/@sku/'+stable;
+     try{
+      const prior=JSON.parse(localStorage.getItem(alias)||'null');
+      if(prior?.productKey?.startsWith('name:')&&!localStorage.getItem('kep.listing.1/'+key))row.kpKey=prior.productKey;
+      row.kpAlias=alias
+     }catch{}
+    }
     row.kpPast=kpPast.get(key);
     row.kpSales??={};row.kpSales[seller]=(row.kpSales[seller]||0)+qty;
    }
@@ -4061,9 +4084,9 @@ function kingRenderSalesDashboard(){
   const winner=i===0;
   const badge='';
   // Sfrutta esclusivamente le foto già salvate nel catalogo o nel magazzino KING.
-  const product=products.find(p=>normal(p.name)===normal(x.name))||null;
+  const product=x.kpProduct||products.find(p=>normal(p.name)===normal(x.name))||null;
   const stock=stocks.find(s=>normal(s.name)===normal(x.name))||null;
-  const openUrl=product?'?page=prodotti&find='+encodeURIComponent(x.name):stock?'?page=magazzino&find='+encodeURIComponent(x.name):null;
+  const openUrl=product?kepProductUrl(product):stock?'?page=magazzino&find='+encodeURIComponent(x.name):null;
   let photo='';
   for(const record of [product,stock]){
    if(!record)continue;
@@ -4078,19 +4101,154 @@ function kingRenderSalesDashboard(){
  }).join('')+`<small style="display:block;margin-top:9px">*Margine calcolato su ${pricedUnits} pezzi con entrambi i prezzi noti, su ${units} venduti.${period==='all'&&undated?' '+undated+' ordini senza data inclusi.':''}${unmatched?' '+unmatched+' righe senza nome prodotto da verificare.':''} Sono escluse commissioni, spedizioni e imposte.</small>`;
 }
 
+// Inserzioni e verifiche condivise. Ogni campo conserva la data della sua ultima modifica.
+function kepKeys(k){return /^kep\.(listing\.1|check\.v1)\//.test(k)}
+function kepSnapshot(){
+ const out={};
+ for(const k of Object.keys(localStorage).filter(kepKeys)){
+  const r=JSON.parse(localStorage.getItem(k));
+  if(r&&typeof r==='object')out[k]=r
+ }
+ return out
+}
+function kepWrite(key,next,base){
+ const old=JSON.parse(localStorage.getItem(key)||'{}');
+ const at=Math.max(Date.now(),(+old.at||0)+1), clocks={...old._times};
+ const out={...old,at};
+ for(const [k,v] of Object.entries(next)){
+  if(['at','_times','__proto__','constructor','prototype'].includes(k))continue;
+  if(base&&v===(base[k]??''))continue;
+  if(!v&&old[k]===undefined)continue;
+  if(v!==old[k])clocks[k]=at;
+  out[k]=v
+ }
+ out._times=clocks;
+ localStorage.setItem(key,JSON.stringify(out));kepQueue()
+}
+function kepUnion(a={},b={}){
+ const result={...a};
+ for(const [key,r] of Object.entries(b)){
+  if(!kepKeys(key)||!r||typeof r!=='object')continue;
+  const l=result[key]||{},o={at:Math.max(+r.at||0,+l.at||0),_times:{}};
+  const time=(x,k)=>x._times?.[k]??(x[k]?+x.at||1:0);
+  for(const k of [...new Set([...Object.keys(l),...Object.keys(r)])].sort()){
+   if(['at','_times','__proto__','constructor','prototype'].includes(k))continue;
+   const lt=time(l,k),rt=time(r,k);
+   o[k]=lt>rt||lt===rt&&String(l[k]??'')>String(r[k]??'')?l[k]:r[k];
+   o._times[k]=Math.max(lt,rt)
+  }
+  result[key]=o
+ }
+ return result
+}
+function kepRestore(map){
+ const merged=kepUnion(kepSnapshot(),map);
+ for(const [k,v] of Object.entries(merged))localStorage.setItem(k,JSON.stringify(v));
+ kingProfileList()
+}
+let kepTimer,kepBusy=false,kepAgain=false;
+function kepNotice(s){for(const x of document.querySelectorAll('.kepSync'))x.textContent=s}
+function kepQueue(){
+ kepNotice('Salvato qui · invio in attesa');
+ clearTimeout(kepTimer);kepTimer=setTimeout(kepSync,600)
+}
+async function kepSync(){
+ if(kepBusy){kepAgain=true;return}
+ kepBusy=true;
+ try{
+  if(!window.kepTransport)return kepNotice('Solo locale · verifica il file di sincronizzazione');
+  kepNotice('Controllo schede…');
+  await window.kepTransport();
+  kepNotice('✓ Schede e verifiche sincronizzate · '+new Date().toLocaleTimeString('it-IT'))
+ }catch(e){kepNotice('Locale · sincronizzazione in attesa. '+e.message)}
+ finally{kepBusy=false;if(kepAgain){kepAgain=false;kepQueue()}}
+}
+
+function kepProductUrl(p){return '?page=prodotti&find='+encodeURIComponent(p.name)+'&kepProduct='+encodeURIComponent(p.id??'')}
+function kepClean(v,depth=0){
+ let s=String(v??'').trim().replace(/&amp;/gi,'&');
+ if(/^\d{9,14}$/.test(s))return s;
+ try{
+  const u=new URL(/^https?:\/\//i.test(s)?s:'https://'+s);
+  if(u.username||u.password||u.port||!/(^|\.)ebay\.(it|com|de|es|fr|co\.uk|io|us|be|nl|at|com\.au|ca)$/i.test(u.hostname))return '';
+  if(depth<2&&/^(?:rover|click|redirect)\./i.test(u.hostname)){
+   for(const key of ['mpre','url','u']){
+    const nested=u.searchParams.get(key);
+    if(nested&&/^https?:\/\//i.test(nested))return kepClean(nested,depth+1)
+   }
+  }
+  u.protocol='https:';return u.href
+ }catch{return ''}
+}
 function kepId(v){
- const s=String(v||'').trim();
- return /^\d{9,14}$/.test(s)?s:s.match(/^https:\/\/(?:[a-z0-9-]+\.)*ebay\.(?:it|com|de|es|fr|co\.uk)\/itm\/(?:[^/?#]+\/)?(\d{9,14})(?:[/?#]|$)/i)?.[1]||''
+ const s=kepClean(v);
+ if(/^\d{9,14}$/.test(s))return s;
+ if(!s)return '';
+ const u=new URL(s);
+ const direct=u.pathname.match(/^\/(?:ulk\/)?itm\/(?:[^/]+\/)?(\d{9,14})(?:\/|$)/i);
+ if(direct)return direct[1];
+ if(/^\/(?:itm|ws\/eBayISAPI\.dll|p\/[^/]+)\/?$/i.test(u.pathname)){
+  for(const [key,val] of u.searchParams)if(/^(?:item|itemid|itm)$/i.test(key)&&/^\d{9,14}$/.test(val))return val
+ }
+ return ''
 }
-function kepUrls(p){
- return [p?.url,...[p?.links,p?.kepEbay].flatMap(a=>Array.isArray(a)?a.map(l=>l?.url||l):[])].filter(x=>kepId(x))
+function kepRef(v){
+ const s=kepClean(v),id=kepId(s);
+ if(id)return id;
+ const m=s.match(/^https:\/\/(?:www\.)?(ebay\.io|ebay\.us)\/(m\/)?([a-z0-9_-]{3,80})\/?(?:[?#].*)?$/i);
+ return m&&(m[2]||m[1]==='ebay.us')?'https://'+m[1]+'/'+(m[2]||'')+m[3]:''
 }
+function kepHref(v){const ref=kepRef(v);return !ref?'':kepId(ref)?'https://www.ebay.it/itm/'+ref:ref}
+function kepSources(records,other=[]){
+ const out=new Map();
+ function visit(x,label='',depth=0){
+  if(!x||depth>5)return;
+  if(Array.isArray(x)){x.forEach(v=>visit(v,label,depth+1));return}
+  if(typeof x==='object'){
+   const name=depth?(x.title||x.label||x.supplier||x.nome||x.name||label):'';
+   for(const [k,v] of Object.entries(x)){
+    const field=/url|link|href|ebay|offert|extra|inserzion|listing|^itemId$|^x[23]$|fornitor|suppliers|marketplace/i.test(k);
+    if(v&&typeof v==='object'){
+     if(field||depth)visit(v,name||k,depth+1);
+     continue
+    }
+    if(/^\d{9,14}$/.test(String(v).trim())&&!/^(?:itemId|listingId|ebay(?:Item|Listing)?(?:Id|Number)?|url|link|href)$/i.test(k.replace(/_/g,'')))continue;
+    if(field||typeof v==='string'&&v.length<4096&&/ebay\./i.test(v)&&!/[\s<>]/.test(v.trim()))visit(v,name||k,depth+1)
+   }
+   return
+  }
+  const url=kepClean(x);
+  if(!url)return;
+  const ref=kepRef(url);
+  if(!ref){if(!other.some(i=>i.url===url))other.push({label,url});return}
+  if(!out.has(ref)||/x\s*[23]|offerta|serghei|giancarla|vania|tony/i.test(label))out.set(ref,{ref,url,label:String(label)})
+ }
+ records.forEach(x=>visit(x));return [...out.values()]
+}
+function kepOptions(row,lookup,sheet){
+ const candidates=new Map(),other=[];
+ function collect(records,where){
+  for(const x of kepSources(records,other)){
+   if(!candidates.has(x.ref))candidates.set(x.ref,{...x,where});
+   else if(/offert|[x×]\s*[23]|tripla|doppia/i.test(x.label))candidates.get(x.ref).label=x.label
+  }
+ }
+ collect([{links:row.kpOffers||[]}],'Vendite');
+ for(const p of lookup.matches)collect([p],(typeof db!=='undefined'&&db.stock?.includes(p))?'Magazzino':'Prodotti');
+ collect([{links:['Serghei','Giancarla','Vania','Tony King'].map((label,i)=>({label,url:sheet?.['url'+i]}))}],'Profilo');
+ collect([{links:[{label:'Fonte salvata',url:sheet?.source}]}],'Scheda');
+ const list=[...candidates.values()];
+ const primary=candidates.get(kepRef(sheet?.source))||list[0];
+ return {list,other,url:primary?.url||(lookup.vit?'https://www.ebay.it/itm/318908597127':'')}
+}
+function kepUrls(p){return kepSources([p]).map(x=>x.url)}
 function kepAttach(p,id){
  const stock=(db.stock||[]).includes(p);
  if(!stock&&!(db.products||[]).includes(p))throw Error();
- if(kepUrls(p).some(x=>kepId(x)===id))return false;
+ id=kepRef(id);if(!id)throw Error();
+ if(kepUrls(p).some(x=>kepRef(x)===id))return false;
  const prop=stock?'kepEbay':'links',prev=p[prop];
- const url='https://www.ebay.it/itm/'+id;
+ const url=kepId(arguments[1])?kepHref(id):kepClean(arguments[1]);
  p[prop]=stock?[...(prev||[]),url]:[...kingProductLinks(p),{url,id:uid(),title:'eBay · '+id,supplier:'eBay',country:'',sku:''}];
  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(prev===undefined)delete p[prop];else p[prop]=prev;throw e}
  window.KING_SYNC_AFTER_SAVE?.();return true
@@ -4100,6 +4258,12 @@ function kepExtract(root){
  const title=pick('.x-item-title__mainTitle, h1')||root.querySelector('meta[property="og:title"]')?.content;
  const pairs=[...root.querySelectorAll('.ux-layout-section-evo__item--table-view dl, .ux-labels-values')].map(x=>[x.querySelector('dt'),x.querySelector('dd')]).filter(([a,b])=>a&&b).map(([a,b])=>a.textContent.trim()+': '+b.textContent.trim());
  const desc=root.querySelector('#ds_div, .d-item-description, [itemprop="description"]:not(meta)');
+ const price=root.querySelector('meta[itemprop="price"],meta[property="product:price:amount"]')?.content;
+ const image=root.querySelector('meta[property="og:image"]')?.content;
+ const category=pick('.seo-breadcrumb-text:last-child, .breadcrumbs li:last-child');
+ if(price)pairs.push('Prezzo: '+price);
+ if(image&&/^https:\/\//i.test(image))pairs.push('Foto eBay: '+image);
+ if(category)pairs.push('Categoria: '+category);
  const body=desc?.innerText||desc?.textContent||'';
  return [title?'Titolo: '+title:'',pairs.length?'Specifiche dell’oggetto\n'+[...new Set(pairs)].join('\n'):'',body?'Descrizione:\n'+body:''].filter(Boolean).join('\n')
 }
@@ -4110,12 +4274,11 @@ function kepLookup(row,rec,archive){
  const same=p=>p&&norm(p.name||p.nome)===norm(row.name);
  const code=p=>String(p?.catalogSku||p?.sku||p?.productSku||'').trim();
  const ean=p=>String(p?.ean||p?.catalogEan||p?.barcode||'').trim();
- const ids=p=>[p?.url,...(Array.isArray(p?.links)?p.links.map(l=>l?.url||l):[])].map(u=>String(u).match(/^https:\/\/(?:[\w-]+\.)*ebay\.(?:it|com|de|fr|es|co\.uk)\/itm\/(?:[^/]+\/)?(\d{9,14})(?:[/?#]|$)/i)?.[1]).filter(Boolean);
- const known=ids(rec);
- const related=p=>same(p)||ids(p).some(x=>known.includes(x))||(ean(rec)&&ean(p)===ean(rec))||(rec?.id!=null&&String(p?.catalogProductId)===String(rec.id));
- const matches=[...stock.filter(related),rec,...products.filter(related),...cat.filter(same)].filter(Boolean);
+ const anchor=code(rec)||code(row.kpProduct)||code(row.kpStock);
+ const related=p=>!(anchor&&code(p)&&anchor.toLowerCase()!==code(p).toLowerCase())&&(same(p)||(anchor&&code(p).toLowerCase()===anchor.toLowerCase())||(ean(rec)&&ean(p)===ean(rec))||(rec?.id!=null&&String(p?.catalogProductId)===String(rec.id)));
+ const matches=[...new Set([rec,...products.filter(related),...stock.filter(related),...cat.filter(related)].filter(Boolean))];
  const codes=[...new Set(matches.map(code).filter(Boolean))];
- const id=norm(row.name),vit=known.includes('318908597127')||id==='ostrovit vitamina d3 k2 calcio 90 compresse'||codes.includes('13972')||matches.some(p=>ean(p)==='5902232618624');
+ const vit=norm(row.name)==='ostrovit vitamina d3 k2 calcio 90 compresse'&&(!anchor||anchor==='13972');
  if(!codes.length&&vit)codes.push('13972');
  const used=new Set([...stock,...products,...cat,...archive.filter(x=>x.key!==row.kpKey)].map(p=>code(p).toUpperCase()));
  let h=0;
@@ -4144,7 +4307,7 @@ function kepImprove(raw){
 
  const parts=text.split(/^descrizione dell.oggetto (?:fatta )?dal venditore\s*$/im);
  const lines=parts[0].split('\n').map(l=>l.trim()).filter(Boolean);
- const spec=[],map={'marca':'brand','brand':'brand','categoria':'category','formato':'format','formato / lotto':'format','ean':'ean','sku':'sku','prezzo':'price','prezzo di vendita':'price','peso pacco':'weight','spedizione':'ship','data di scadenza':'expiry'};
+ const spec=[],map={'foto ebay':'photo','marca':'brand','brand':'brand','categoria':'category','formato':'format','formato / lotto':'format','ean':'ean','sku':'sku','prezzo':'price','prezzo di vendita':'price','peso pacco':'weight','spedizione':'ship','data di scadenza':'expiry'};
  const detail=['condizione','formulazione','peso','tipo','ingredienti','principi attivi','numero di pillole','mpn','reparto','paese di origine','paese di fabbricazione','uso principale','volume','caratteristiche','tipo di pelle','numero di articoli nella confezione','etichetta nutrizionale'];
  let count='',form='';
  for(let i=0;i<lines.length;i++){
@@ -4189,7 +4352,7 @@ function kepParse(raw){
   if(!t||/^plaintext$/i.test(t))continue;
   if(mode==='title'){out['t'+title]=clean(original);mode='';continue}
   const pair=t.match(/^([^:]{2,45}):\s*(.+)$/);
-  const k=pair&&({'marca':'brand','brand':'brand','categoria':'category','prezzo':'price','prezzo di vendita':'price','spedizione':'ship','peso':'weight','peso pacco':'weight','formato':'format','sku':'sku','ean':'ean','data di scadenza':'expiry'})[pair[1].toLowerCase()];
+  const k=pair&&({'foto ebay':'photo','marca':'brand','brand':'brand','categoria':'category','prezzo':'price','prezzo di vendita':'price','spedizione':'ship','peso':'weight','peso pacco':'weight','formato':'format','sku':'sku','ean':'ean','data di scadenza':'expiry'})[pair[1].toLowerCase()];
   if(typeof k==='string'){out[k]=pair[2];recognised=true}
   else if(mode==='spec'||/^(tipo|formulazione|principi attivi|volume|caratteristiche|mpn):/i.test(t)){spec.push(clean(original));recognised=true}
  }
@@ -4208,9 +4371,9 @@ function kepLibrary(row,rec,focusLink=false){
  function close(){if(!dirty||confirm('Chiudere senza salvare le modifiche?')){d.close();d.remove()}}
  d.oncancel=e=>{e.preventDefault();close()};
  const top=add(d,'div',null,'kbLine kbTop');
- add(top,'b',row?'Scheda inserzione':'Inserzioni locali');btn(top,'Chiudi',close);
+ add(top,'b',row?'Scheda inserzione':'Schede inserzioni');btn(top,'Chiudi',close);
  const main=add(d,'div',null,'kbMain');
- const info=add(main,'small','Solo su questo browser · Esporta le schede per conservarne una copia.');
+ const info=add(main,'small','Schede e stati · '+document.querySelector('.kepSync').textContent,'kepSync');
  function read(key){return JSON.parse(localStorage.getItem(prefix+key)||'null')}
  function all(){
   const data=[];
@@ -4218,7 +4381,7 @@ function kepLibrary(row,rec,focusLink=false){
   return data.sort((a,b)=>b.at-a.at)
  }
  const links=['Serghei','Giancarla','Vania','Tony King'];
- const groups=[['Titoli',[['t1','Titolo 1'],['t2','Titolo 2'],['t3','Titolo 3']]],['Descrizione',[['body','Descrizione completa',9]]],['Specifiche',[['brand','Marca'],['category','Categoria'],['format','Formato / lotto'],['sku','SKU'],['ean','EAN'],['expiry','Scadenza'],['spec','Specifiche oggetto',7]]],['Prezzo e spedizione',[['price','Prezzo di vendita (€)'],['ship','Spedizione'],['weight','Peso pacco'],['notes','Note private',4]]],['Link eBay per profilo',links.map((l,i)=>['url'+i,l])]];
+ const groups=[['Titoli',[['t1','Titolo 1'],['t2','Titolo 2'],['t3','Titolo 3']]],['Descrizione',[['body','Descrizione completa',9]]],['Specifiche',[['brand','Marca'],['category','Categoria'],['format','Formato / lotto'],['sku','SKU'],['ean','EAN'],['expiry','Scadenza'],['photo','Foto eBay (URL)'],['spec','Specifiche oggetto',7]]],['Prezzo e spedizione',[['price','Prezzo di vendita (€)'],['ship','Spedizione'],['weight','Peso pacco'],['notes','Note private',4]]],['Link eBay per profilo',links.map((l,i)=>['url'+i,l])]];
  const keys=groups.flatMap(g=>g[1].map(f=>f[0])).concat('raw','source');
  if(!row){
   const bar=add(main,'div',null,'kbLine');
@@ -4247,7 +4410,7 @@ function kepLibrary(row,rec,focusLink=false){
     const fresh=obj.items.filter(x=>!read(x.key));
     if(!fresh.length)return alert('Nessuna nuova scheda. Quelle esistenti restano invariate.');
     if(!confirm('Importare '+fresh.length+' schede nuove senza sostituire quelle esistenti?'))return;
-    for(const x of fresh){if(!read(x.key)){localStorage.setItem(prefix+x.key,JSON.stringify(x));n++}}
+    for(const x of fresh){if(!read(x.key)){kepRestore({[prefix+x.key]:x});kepQueue();n++}}
     alert('Schede importate · '+n)
    }catch{alert('Importazione interrotta. Controlla il file e lo spazio disponibile. Schede aggiunte · '+n)}
    finally{file.value='';show();kingProfileList()}
@@ -4259,8 +4422,14 @@ function kepLibrary(row,rec,focusLink=false){
  add(main,'h3',row.name);
  let archive=[];try{archive=all()}catch{}
  const lookup=kepLookup(row,rec,archive);
- const initial=saved||{brand:rec?.brand,category:rec?.category,sku:lookup.sku,ean:rec?.ean,price:rec?.saleUnitPrice,format:rec?.format,t1:row.name};
- if(!initial.sku)initial.sku=lookup.sku; if(!initial.ean)initial.ean=lookup.ean;
+ const initial=saved?{...saved}:{brand:rec?.brand,category:rec?.category,sku:lookup.sku,ean:rec?.ean,price:rec?.saleUnitPrice,format:rec?.format,t1:row.name};
+ if(!initial.sku)initial.sku=lookup.sku;
+ for(const p of lookup.matches){
+  for(const [k,v] of Object.entries({brand:p.brand||p.marca,category:p.category||p.categoria,format:p.format,body:p.ebayDescription||p.descrizioneEbay,photo:p.imageUrl?.startsWith?.('https://')?p.imageUrl:''})){
+   if(!initial[k]&&typeof v==='string'&&v.trim())initial[k]=v
+  }
+ }
+ if(!initial.ean)initial.ean=lookup.ean;
  const fields={},updates=[];
  function section(title,open=false){const box=add(main,'details');box.open=open;add(box,'summary',title);return box}
  async function copy(el,b){
@@ -4279,7 +4448,7 @@ function kepLibrary(row,rec,focusLink=false){
   if(isUrl){el.type='url';el.placeholder='https://…';hint.target='_blank';hint.rel='noopener noreferrer'}
   function update(){
    b.disabled=!el.value;
-   if(isTitle){const n=Array.from(el.value).length;hint.textContent=n+' / 80'+(n>80?' · Accorcia prima di pubblicare':'');hint.style.color=n>80?'#a34609':''}
+   if(isTitle){if(k!=='t1')el.maxLength=80;const n=Array.from(el.value).length;hint.textContent=n+' / 80'+(n>80?' · Accorcia prima di pubblicare':'');hint.style.color=n>80?'#a34609':''}
    if(isUrl){const href=ebay(el.value);hint.hidden=!href;if(href)hint.href=href;else hint.removeAttribute('href')}
   }
   updates.push(update);el.oninput=()=>{dirty=true;update()};update()
@@ -4296,94 +4465,158 @@ function kepLibrary(row,rec,focusLink=false){
   if(n)dirty=true;updates.forEach(f=>f());result.textContent=n+' campi aggiornati. Verifica prima di salvare.';skuNote.textContent=result.textContent+' SKU · '+fields.sku.value
  }
  for(const v of lookup.codes.length?lookup.codes:[lookup.sku])btn(srcBox,'Usa SKU '+v,()=>apply({sku:v}));
- const source=add(srcBox,'input');source.placeholder='Link o numero oggetto eBay';source.value=[initial.source,...[0,1,2,3].map(i=>initial['url'+i]),...lookup.matches.flatMap(kepUrls)].find(v=>kepId(v))||initial.source||(lookup.vit?'https://www.ebay.it/itm/318908597127':'');
+ const sources=kepOptions(row,lookup,read(row.kpKey.split('|eBay=')[0])||initial);
+ const choices=sources.list;
+ const source=add(srcBox,'input');source.placeholder='Link o numero oggetto eBay';source.value=row.chosen||sources.url||initial.source||'';
  fields.source=source;
+ const resolved=new Map();
+ if(saved?.canonical&&kepId(saved.canonical))resolved.set(kepRef(saved.source),kepId(saved.canonical));
+ const baseKey=row.kpKey.split('|eBay=')[0];
+ const baseSheet=read(baseKey);
+ const originalRef=kepRef(baseSheet?.source)||choices[0]?.ref;
+ const choice=()=>choices.find(x=>x.ref===kepRef(source.value));
+ const lot=()=>choice()?.label.match(/(?:[x×]\s*([23])|([23])\s*[x×]|tripla|doppia)/i)?.[0]||'';
+ const label=add(srcBox,'small');
+ function lotData(){
+  label.textContent=choice()?'Fonte · '+choice().label:'';
+  if(!lot())return;
+  const n=/3|tripla/i.test(lot())?3:2;
+  if(!initial.format||!saved)initial.format=n+' × '+(row.name.match(/\d+\s*(?:compresse|capsule|ml|g)\b/i)?.[0]||'1 confezione');
+  if(!saved){initial.price='';initial.body=''}if(!saved||!initial.t1)initial.t1=n+'x '+row.name
+ }
+ lotData();
+
  const open=add(srcBox,'a','Apri su eBay ↗'),desc=add(srcBox,'a','Leggi descrizione originale ↗');
  for(const a of [open,desc]){a.target='_blank';a.rel='noopener noreferrer'}
  function refreshSource(){
-  const v=source.value.trim(),url=/^\d{9,14}$/.test(v)?'https://www.ebay.it/itm/'+v:ebay(v);
+  const v=source.value.trim(),url=kepHref(v);
   open.hidden=!url;open.href=url||'';
-  desc.hidden=!url||!url.match(/\/itm\/(?:[^/]+\/)?318908597127(?:[/?#]|$)/);
-  desc.href='https://itm.ebaydesc.com/itmdesc/318908597127?category=180960&cspheader=1&descgauge=1&domain=ebay.com&excSoj=1&excTrk=1&ittenable=false&lang=it&lsite=101&oneClk=2&secureDesc=1&seller=beautysdelich&t=0&ver=1';
+  const item=kepId(v)||resolved.get(kepRef(v));
+  desc.hidden=!item;
+  desc.href=item?'https://itm.ebaydesc.com/itmdesc/'+item+'?lang=it&lsite=101&domain=ebay.it':'';
   return url
  }
  let revision=0;
  const promptLink=add(srcBox,'small');
  function updateLink(){
   refreshSource();
-  promptLink.textContent=kepId(source.value)?'':'Aggiungi il link eBay completo o il numero oggetto, poi premi Precompila.';
+  promptLink.textContent=kepId(source.value)?'':kepRef(source.value)?'Link breve riconosciuto. Puoi salvarlo anche senza numero oggetto.':'Aggiungi il link eBay o il numero oggetto, poi premi Precompila.';
  }
- source.oninput=()=>{dirty=true;revision++;updateLink();draw();status.textContent=''};updateLink();
+ source.oninput=()=>{label.textContent=choice()?'Fonte · '+choice().label:'';dirty=true;revision++;updateLink();draw();status.textContent=''};updateLink();
  function fillFromListing(values,auto){
-  const vals={...values};
+  const vals={...values};if(vals.t1&&fields.t1.value===vals.t1)delete vals.t1;
   if(lookup.codes.length)delete vals.sku;
   if(auto){
    for(const k of Object.keys(vals)){
-    if(fields[k]?.value&&!(k==='t1'&&!saved&&fields.t1.value===row.name))delete vals[k];
+    if(fields[k]?.value&&!(k==='t1'&&!saved&&fields.t1.value===initial.t1))delete vals[k];
    }
-   if(vals.t1&&!saved&&fields.t1.value===row.name)fields.t1.value='';
+   if(vals.t1&&!saved&&fields.t1.value===initial.t1)fields.t1.value='';
   }
   apply(vals);
  }
  function prefill(auto=false){
-  const id=kepId(source.value);
+  const id=kepRef(source.value);
   revision++;
   updateLink();
-  if(!id){srcBox.open=true;if(!auto)source.focus();return}
-  if(auto&&saved?.body?.trim()&&saved?.t1?.trim()&&kepId(saved.source)===id){
-   status.textContent='✓ Scheda salvata recuperata. Usa Precompila per aggiornarla.';return
+  if(!id){srcBox.open=true;promptLink.textContent=source.value?'Collegamento non riconosciuto come inserzione. Usa il numero oggetto.':'Aggiungi link eBay o numero oggetto, poi premi Precompila.';if(!auto)source.focus();return}
+  if(auto&&saved?.body?.trim()&&saved?.t1?.trim()&&kepRef(saved.source)===id){
+   status.textContent=saved.body.startsWith('Offerta X3 – '+row.name)?'Bozza X3 locale salvata. Verifica il prezzo del lotto.':'✓ Scheda salvata recuperata. Usa Precompila per aggiornarla.';return
   }
-  if(id==='318908597127'){
-   if(!lookup.vit&&(auto||!confirm('Confermi OstroVit D3 + K2 + Calcio 90 compresse?'))){status.textContent='Verifica il prodotto e premi Precompila.';return}
-   fillFromListing(kepExample(),auto);status.textContent='Dati della scheda inclusa · controlla e salva.';return
-  }
+  if(id==='318908597127'&&!lookup.vit&&!/calci/i.test(row.name)){status.textContent='Verifica la variante con calcio prima di usare questa fonte.';return}
+  if(auto&&Date.now()-Number(sessionStorage.getItem('kep.try/'+id)||0)<60000){fallback(id,'Lettura già tentata.');return}
+  sessionStorage.setItem('kep.try/'+id,Date.now());
   return readListing(auto)
  }
  btn(srcBox,'Precompila',()=>prefill());
- const target=rec&&((dbSafe().products||[]).includes(rec)||(dbSafe().stock||[]).includes(rec))?rec:null;
+ const target=lookup.matches.find(x=>(dbSafe().products||[]).includes(x))||lookup.matches.find(x=>(dbSafe().stock||[]).includes(x));
  function dbSafe(){return typeof db==='undefined'?{}:db}
  const status=add(srcBox,'small');
+ function fallback(id,reason){
+  paste.open=true;
+  if(id==='318908597127'&&lookup.vit){
+   const {body,notes,...values}=kepExample();fillFromListing(values,true)
+  }
+  status.textContent=reason+' Link riconosciuto. Apri eBay e usa Incolla solo descrizione per copiare il testo originale.'
+ }
+
  if(target){
   const where=dbSafe().products?.includes(target)?'Prodotti':'Magazzino';
   btn(srcBox,'+ Salva link in '+where,()=>{
-   const id=kepId(source.value);
-   if(!id)return status.textContent='Incolla il link completo /itm/ oppure il numero oggetto.';
+   const id=kepRef(source.value);
+   if(!id)return status.textContent='Inserisci un link eBay o il numero oggetto.';
    if(!confirm('Aggiungere eBay '+id+' a '+target.name+' in '+where+'?'))return;
-   try{status.textContent=kepAttach(target,id)?'✓ Link aggiunto in '+where:'Link già presente';kingProfileList()}
+   try{status.textContent=lookup.matches.some(p=>kepUrls(p).some(x=>kepRef(x)===id))?'Link già presente':kepAttach(target,source.value)?'Link salvato qui · '+where+' · controlla SYNC per l’invio':'Link già presente';kingProfileList()}
    catch{status.textContent='Verifica il salvataggio e lo spazio disponibile.'}
   })
  }else add(srcBox,'small','Nessun prodotto collegato. Salva il link nella scheda locale.');
- for(const url of new Set(lookup.matches.flatMap(kepUrls)))btn(srcBox,'Usa eBay '+kepId(url),()=>{source.value=url;source.oninput()});
+ for(const x of sources.other){
+  const a=add(srcBox,'a',x.label+' ↗ · Verifica il link eBay e copia il numero oggetto');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer'
+ }
+ if(choices.length>1)add(srcBox,'small','Scegli l’inserzione da copiare. Ogni offerta ha una scheda separata.');
+ for(const x of choices){
+  btn(srcBox,x.where+' · '+x.label+' · '+(kepId(x.url)||x.ref.split('/').pop()),()=>{
+   if(kepRef(source.value)===x.ref)return prefill();
+   if(dirty&&!confirm('Cambiare fonte senza salvare le modifiche?'))return;
+   dirty=false;close();kepLibrary({...row,kpKey:x.ref===originalRef?baseKey:baseKey+'|eBay='+x.ref,baseKey:row.baseKey||row.kpKey,chosen:x.url},rec)
+  })
+ }
  btn(srcBox,'Leggi da eBay',()=>readListing(false));
  async function readListing(auto){
   const run=++revision;
-  const id=kepId(source.value);
-  if(!id)return status.textContent='Serve un link /itm/ o il numero oggetto.';
+  const id=kepRef(source.value);
+  if(!id)return status.textContent='Inserisci un link eBay o il numero oggetto.';
   status.textContent='Lettura in corso…';
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
   try{
-   const r=await fetch('https://www.ebay.it/itm/'+id,{credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
-   if(!r.ok||kepId(r.url)!==id)throw Error();
+   const r=await fetch(kepHref(resolved.get(id)||id),{credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
+   const number=kepId(r.url);
+   if(!r.ok||!number||(kepId(id)&&number!==id))throw Error();
    const t=document.createElement('template');t.innerHTML=await r.text();
    let data=kepExtract(t.content);
    if(!data||/captcha|security measure|pardon our interruption/i.test(data))throw Error();
    const frame=t.content.querySelector('iframe#desc_ifr')?.getAttribute('src');
    if(frame)try{
     const u=new URL(frame,r.url);
-    if(u.origin==='https://itm.ebaydesc.com'&&u.pathname==='/itmdesc/'+id){
+    if(u.origin==='https://itm.ebaydesc.com'&&u.pathname==='/itmdesc/'+number){
      const f=await fetch(u,{credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
      if(f.ok){const a=document.createElement('template');a.innerHTML=await f.text();const b=kepExtract(a.content);if(b.includes('Descrizione:'))data+='\n'+b.slice(b.indexOf('Descrizione:'))}
     }
    }catch{}
-   if(!d.open||run!==revision||kepId(source.value)!==id)return;
+   if(!d.open||run!==revision||kepRef(source.value)!==id)return;
    const values=kepImprove(data);
-   fillFromListing(values,auto);status.textContent=values.body?'Verifica il testo e salva la scheda.':'Lettura parziale. Incolla anche la descrizione del venditore.'
+   values.t1=data.match(/^Titolo: (.+)/)?.[1]||values.t1;
+   delete values.body;
+   const full=data.split('Descrizione:\n').slice(1).join('Descrizione:\n').trim();
+   if(data.includes('Descrizione:\n')&&full)values.body=full;
+   if(!kepId(id)){resolved.set(id,number);refreshSource();draw()}
+   fillFromListing(values,auto);
+   if(values.body)status.textContent='Testo letto da eBay. Controlla e salva la scheda.';
+   else fallback(id,'Lettura parziale.');
   }catch{
-   if(!d.open||run!==revision||kepId(source.value)!==id)return;
-   paste.open=true;status.textContent='Lettura diretta non disponibile. Apri eBay, copia il testo e usa Riconosci campi. Per 318908597127 puoi usare Precompila.'
+   if(!d.open||run!==revision||kepRef(source.value)!==id)return;
+   fallback(id,'Lettura diretta non disponibile.');
   }finally{clearTimeout(timer)}
  }
- btn(srcBox,'Incolla solo descrizione',()=>{paste.open=true;fields.raw.focus();result.textContent='Incolla la descrizione nel testo originale, poi premi Usa testo integrale.'});
+ btn(srcBox,'Incolla solo descrizione',()=>{
+  revision++;status.textContent='Incolla il testo nel campo Descrizione completa e premi Salva scheda.';
+  fields.body.closest('details').open=true;fields.body.focus();fields.body.select()
+ });
+ const htmlFile=add(srcBox,'input');htmlFile.type='file';htmlFile.accept='.html,.htm,text/html';htmlFile.hidden=true;
+ btn(srcBox,'Importa pagina eBay salvata',()=>htmlFile.click());
+ htmlFile.onchange=async()=>{
+  revision++;
+  const t=document.createElement('template');t.innerHTML=await htmlFile.files[0].text();
+  const link=t.content.querySelector('link[rel=canonical]')?.getAttribute('href'),num=kepId(link);
+  if(num&&kepId(source.value)&&num!==kepId(source.value))return status.textContent='Numero oggetto diverso. Controlla la fonte.';
+  const data=kepExtract(t.content);
+  if(!data)return status.textContent='Nessun dato leggibile. Incolla il testo originale.';
+  if(!confirm('Importare questa pagina? '+data.slice(0,120)))return;
+  if(num){if(!kepRef(source.value))source.value=link;resolved.set(kepRef(source.value),num);updateLink();draw()}
+  const values=kepImprove(data);
+  values.body=data.split('Descrizione:\n')[1]||'';
+  fillFromListing(values,false);
+  status.textContent=values.body?'Descrizione importata. Verifica e salva.':'Dati parziali · incolla la descrizione del venditore.'
+ };
  const paste=section('Incolla testo da eBay, Gemini o ChatGPT',!saved);
  field(paste,['raw','Testo originale',6]);
  const result=add(paste,'small');
@@ -4393,7 +4626,11 @@ function kepLibrary(row,rec,focusLink=false){
   const marker=fields.raw.value.match(/^Oggetto eBay (\d{9,14})\n/);
   if(marker){
    if(kepId(source.value)&&kepId(source.value)!==marker[1])return alert('Il numero oggetto è diverso dal link scelto.');
-   source.value='https://www.ebay.it/itm/'+marker[1];source.oninput();
+   if(kepRef(source.value)&&!kepId(source.value)){
+    if(!confirm('Associare il link breve all’oggetto '+marker[1]+'?'))return;
+    resolved.set(kepRef(source.value),marker[1])
+   }else source.value='https://www.ebay.it/itm/'+marker[1];
+   source.oninput();
    const body=fields.raw.value.split('\nDescrizione:\n');
    if(body.length>1)parsed.body=body.slice(1).join('\nDescrizione:\n');
   }
@@ -4404,8 +4641,7 @@ function kepLibrary(row,rec,focusLink=false){
   const box=section(title,i===0);
   for(const item of items)field(box,item);
   if(i===4){
-   const urls=[rec?.url,...(Array.isArray(rec?.links)?rec.links:[]).map(l=>l?.url||l)].map(ebay).filter(Boolean);
-   for(const url of new Set(urls)){const a=add(box,'a','Link eBay dal catalogo ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+   for(const x of choices){const a=add(box,'a',x.label+' ↗');a.href=kepHref(x.url);a.target='_blank';a.rel='noopener noreferrer'}
   }
  }
  const reuse=section('Riusa inserzione e foto',false);
@@ -4440,21 +4676,21 @@ function kepLibrary(row,rec,focusLink=false){
  const newLink=add(detail,'input');newLink.placeholder='Link o numero oggetto pubblicato';
  const feedback=add(detail,'small');
  btn(detail,'Collega al profilo scelto',()=>{
-  const i=+dest.value-1,id=kepId(newLink.value);
+  const i=+dest.value-1,id=kepRef(newLink.value);
   if(i<0||!id)return feedback.textContent='Scegli il profilo e inserisci il numero oggetto o il link completo.';
-  if(id===selectedId()||links.some((l,j)=>i!==j&&kepId(fields['url'+j].value)===id))return feedback.textContent='Questo numero è già associato alla fonte o a un altro profilo.';
+  if(id===selectedRef()||links.some((l,j)=>i!==j&&kepRef(fields['url'+j].value)===id))return feedback.textContent='Questo numero è già associato alla fonte o a un altro profilo.';
   const field=fields['url'+i];
   if(field.value&&!confirm('Sostituire il link di '+links[i]+'?'))return;
-  field.value='https://www.ebay.it/itm/'+id;field.oninput();
+  field.value=kepHref(id);field.oninput();
   feedback.textContent='Link aggiunto a '+links[i]+'. Premi Salva scheda.';
  });
- function selectedId(){return kepId(+origin.value?fields['url'+(+origin.value-1)].value:source.value)}
+ function selectedRef(){return kepRef(+origin.value?fields['url'+(+origin.value-1)].value:source.value)}
  function draw(){
-  const id=selectedId(),title=titleEl().value.trim(),same=+dest.value&&(+dest.value===+origin.value||id&&kepId(fields['url'+(+dest.value-1)].value)===id);
-  active.textContent=id?'Oggetto '+id:'Manca il link completo. Inseriscilo in Dati da eBay o nei link del profilo.';
+  const ref=selectedRef(),id=kepId(ref)||resolved.get(ref),title=titleEl().value.trim(),same=+dest.value&&(+dest.value===+origin.value||id&&kepId(fields['url'+(+dest.value-1)].value)===id);
+  active.textContent=id?'Oggetto '+id:ref?'Link breve. Apri Originale e scegli Vendi un oggetto simile su eBay.':'Manca il link completo. Inseriscilo in Dati da eBay o nei link del profilo.';
   preview.textContent=title||'Titolo vuoto · scegli un’altra variante';
-  original.hidden=!id;similar.hidden=!id||!!same;search.hidden=cp.hidden=!title;go.hidden=!+origin.value||!id;
-  original.href='https://www.ebay.it/itm/'+id;
+  original.hidden=!ref;similar.hidden=!id||!!same;search.hidden=cp.hidden=!title;go.hidden=!+origin.value||!ref;
+  original.href=kepHref(ref);
   similar.href='https://www.ebay.it/sl/list?itemId='+id+'&mode=SellLikeItem&rt=nc';
   search.href='https://www.ebay.it/sch/i.html?_nkw='+encodeURIComponent('"'+title+'"');
   guide.textContent=same?'Scegli un profilo diverso dalla fonte.':('Controlla su eBay di essere entrato '+(+dest.value?'come '+links[+dest.value-1]:'nel profilo desiderato')+'. Verifica titolo, dati e foto prima di pubblicare. Se il collegamento non si apre, usa Originale e poi Vendi un oggetto simile.');
@@ -4463,6 +4699,7 @@ function kepLibrary(row,rec,focusLink=false){
  d.addEventListener('input',draw);updates.push(draw);draw();
  const pics=add(reuse,'details');add(pics,'summary','Foto del prodotto');
  add(pics,'small','Scegli le foto dal telefono. KING salva subito una copia in questo browser, fuori dal backup delle schede. Conserva gli originali.');
+ add(pics,'small','Cerca nelle foto · '+[lookup.sku,fields.brand.value,row.name,fields.format.value].filter(Boolean).join(' · '));
  const tags=add(pics,'input');tags.placeholder='Album, colore, parole chiave…';
  const pick=add(pics,'input');pick.type='file';pick.accept='image/*';pick.multiple=true;pick.hidden=true;
  const choose=btn(pics,'+ Scegli foto',()=>pick.click());
@@ -4528,20 +4765,22 @@ function kepLibrary(row,rec,focusLink=false){
  const foot=add(d,'div',null,'kbLine kbFoot');
  add(foot,'small',saved?'Salvata il '+new Date(saved.at).toLocaleDateString('it-IT'):'Nuova scheda');
  btn(foot,'✓ Salva scheda',()=>{
-  const obj={name:row.name,key:row.kpKey,at:Date.now()};
+  const obj={name:row.name,key:row.kpKey,at:Date.now(),canonical:kepHref(kepId(source.value)||resolved.get(kepRef(source.value)))};
   for(const k of keys){
    const el=fields[k];obj[k]=el.value;
-   if(k==='source'&&el.value.trim()&&!refreshSource()){srcBox.open=true;el.focus();alert('Inserisci un link eBay HTTPS o il numero oggetto.');return}
+   if(['t2','t3'].includes(k)&&Array.from(el.value).length>80){alert('Accorcia il titolo alternativo a 80 caratteri.');return}
+   if(k==='source'&&el.value.trim()&&!kepRef(el.value)){srcBox.open=true;el.focus();alert('Inserisci un link eBay dell’oggetto, anche breve, oppure il numero.');return}
    if(k.startsWith('url')&&el.value&&!ebay(el.value)){el.closest('details').open=true;el.focus();alert('Controlla il link eBay HTTPS.');return}
   }
   try{
    if(read(row.kpKey)?.at!==saved?.at&&!confirm('La scheda è cambiata in un’altra finestra. Sovrascriverla?'))return;
-   localStorage.setItem(prefix+row.kpKey,JSON.stringify(obj))
+   kepWrite(prefix+row.kpKey,obj,saved);
+   if(row.kpAlias)kepWrite(row.kpAlias,{productKey:row.kpKey.split('|eBay=')[0]})
   }catch{alert('Salvataggio non riuscito. Controlla lo spazio nel browser.');return}
   dirty=false;close();kingProfileList()
  });
  d.showModal();
- prefill(true);if(focusLink&&!kepId(source.value))source.focus();
+ prefill(true);if(focusLink&&!kepRef(source.value))source.focus();
 }
 
 function kingProfileList(rows,reset=false){
@@ -4562,10 +4801,10 @@ function kingProfileList(rows,reset=false){
   const el=document.createElement(tag);if(cls)el.className=cls;
   if(text)el.textContent=text;parent.append(el);return el;
  }
- let blocked=false,unresolved=0;
+ let blocked=false,unresolved=0,presumed=0;
  data.forEach((row,i)=>{
   if(!row.kpKey){unresolved++;return}
-  const edit=editing.has(row.kpKey),entries=[];let active=0;
+  const edit=editing.has(row.kpKey),entries=[];let active=0,byHistory=0;
   for(const n of profiles){
    const key='kep.check.v1/'+n+'/'+row.kpKey;
    let saved=null;
@@ -4573,18 +4812,18 @@ function kingProfileList(rows,reset=false){
    const sold=row.kpPast?.has(n)||Number(row.kpSales?.[n])>0;
    const manual=['yes','no','unknown'].includes(saved?.state);
    const state=manual?saved.state:sold?'yes':'unknown';
-   if(state==='yes')active++;
-   if(!who||who===n)counts[state]++;
+   if(state==='yes'){active++;if(!manual)byHistory++}
+   if(!who||who===n){counts[state]++;if(sold&&!manual)presumed++}
    if(!edit&&who&&who!==n)continue;
    if(edit||filter==='all'||filter===state||(filter==='todo'&&state!=='yes'))entries.push({n,key,state,sold,manual,at:saved?.at});
   }
   if(!entries.length)return;
   const card=add(host,'article');
   if(edit)card.className='kpEditing';
-  const product=(db.products||[]).find(p=>p.name?.trim()===row.name),stock=(db.stock||[]).find(p=>p.name?.trim()===row.name);
+  const product=row.kpProduct||(db.products||[]).find(p=>kingSearchNormalize(p.name)===kingSearchNormalize(row.name)),stock=row.kpStock||(db.stock||[]).find(p=>kingSearchNormalize(p.name)===kingSearchNormalize(row.name));
   const rec=product||stock;
   const head=add(card,rec?'a':'div',null,'kpHead');
-  if(rec)head.href='?page='+(product?'prodotti':'magazzino')+'&find='+encodeURIComponent(product&&kingSkuOf(product)||row.name);
+  if(rec)head.href=product?kepProductUrl(product):'?page=magazzino&find='+encodeURIComponent(row.name);
   const pic=add(head,'span','📦','kpPic');
   for(const item of [product,stock]){
    if(!item)continue;
@@ -4593,7 +4832,7 @@ function kingProfileList(rows,reset=false){
   }
   add(head,'span',(i+1)+'. '+row.name+(rec?' ↗':''));
   const tools=add(card,'div',null,'kpTools');
-  add(tools,'strong',active+' su 4 attive');
+  add(tools,'strong',active+' su 4 attive');if(byHistory)add(tools,'small',byHistory+' da storico');
   const btn=add(tools,'button',edit?'Fine':'✎ Modifica');
   let hasSheet=false;
   try{hasSheet=!!localStorage.getItem('kep.listing.1/'+row.kpKey)}catch{}
@@ -4602,9 +4841,11 @@ function kingProfileList(rows,reset=false){
   book.setAttribute('aria-label',(hasSheet?'Apri':'Crea')+' scheda inserzione '+row.name);
   book.onclick=()=>kepLibrary(row,rec);
   let local={};try{local=JSON.parse(localStorage.getItem('kep.listing.1/'+row.kpKey)||'{}')}catch{}
-  const knownLink=[local?.source,...[0,1,2,3].map(i=>local?.['url'+i]),...kepUrls(product),...kepUrls(stock),kingSkuOf(rec||{})==='13972'?'318908597127':''].find(v=>kepId(v));
-  if(knownLink){const a=add(card,'a','Apri inserzione eBay ↗');a.href='https://www.ebay.it/itm/'+kepId(knownLink);a.target='_blank';a.rel='noopener noreferrer'}
-  else{const missing=add(card,'button','+ Aggiungi link eBay');missing.type='button';missing.onclick=()=>kepLibrary(row,rec,true)}
+  if(hasSheet&&(!local?.body?.trim()||!local?.t1?.trim())){book.textContent='◐ Parziale';book.dataset.saved='false'}
+  const options=kepOptions(row,kepLookup(row,rec,[]),local);
+  const knownLink=options.url;
+  if(knownLink){const a=add(card,'a','Apri inserzione eBay ↗');a.href=kepHref(knownLink);a.target='_blank';a.rel='noopener noreferrer'}
+  else{const missing=add(card,'button',options.other.length?'Verifica link eBay':' + Aggiungi link eBay');missing.type='button';missing.onclick=()=>kepLibrary(row,rec,true)}
   btn.type='button';btn.setAttribute('aria-pressed',String(edit));
   btn.onclick=()=>{if(edit)editing.delete(row.kpKey);else editing.add(row.kpKey);kingProfileList()};
   if(edit)add(card,'small','Tutti i profili · Cambia lo stato per correggerlo. Il salvataggio è immediato.');
@@ -4622,23 +4863,23 @@ function kingProfileList(rows,reset=false){
    }catch{}
    add(link,'span',label(n)+' ↗');
    const sel=add(cell,'select');sel.setAttribute('aria-label',row.name+' · '+label(n));
-   for(const [k,v] of [['unknown','Da verificare'],['yes','Attiva'],['no','Mancante']])sel.add(new Option(v,k));
-   if(sold&&manual)sel.add(new Option('Usa storico','auto'));
+   for(const [k,v] of [['unknown','Da verificare'],['yes',sold&&!manual?'Presunta':'Attiva'],['no','Mancante']])sel.add(new Option(v,k));
+   if(manual)sel.add(new Option('Usa storico','auto'));
    sel.value=state;sel.dataset.state=state;
-   if(sold&&!manual)add(cell,'small','Attiva da storico');
+   if(sold&&!manual)add(cell,'small','Presunta · da storico');
    if(sold&&manual&&state!=='yes')add(cell,'small','Modifica manuale · vendite presenti');
-   if(at)add(cell,'small','Verifica del '+new Date(at).toLocaleDateString('it-IT'));
+   if(at&&manual)add(cell,'small','Verifica del '+new Date(at).toLocaleDateString('it-IT'));
    sel.onchange=()=>{
     try{
-     if(sel.value==='auto'||(sel.value==='unknown'&&!sold))localStorage.removeItem(key);
-     else localStorage.setItem(key,JSON.stringify({state:sel.value,at:Date.now()}));
+     if(row.kpAlias)kepWrite(row.kpAlias,{productKey:row.kpKey});
+     kepWrite(key,{state:sel.value,origin:sel.value==='auto'?'storico':'manuale'});
     }catch{sel.value=state;alert('Verifica non salvata. Controlla lo spazio disponibile nel browser.');return}
     editing.add(row.kpKey);
     kingProfileList();
    };
   }
  });
- $('kpInfo').textContent=counts.yes+' attive · '+counts.no+' mancanti · '+counts.unknown+' da verificare'+(unresolved?' · '+unresolved+' prodotti senza nome esclusi':'')+(blocked?' · Verifiche locali non leggibili':'');
+ $('kpInfo').textContent=(counts.yes-presumed)+' confermate · '+presumed+' presunte · '+counts.no+' mancanti · '+counts.unknown+' da verificare'+(unresolved?' · '+unresolved+' prodotti senza nome esclusi':'')+(blocked?' · Verifiche locali non leggibili':'');
  if(!host.children.length)add(host,'small',data.length?'Nessuna inserzione con questo filtro.':'Nessuna vendita nel periodo.');
 }
 
@@ -5090,7 +5331,7 @@ if(task)toggleTask(task.dataset.task,task.checked);
 /* BACKUP */
 
 function backup(){
-const blob=new Blob([JSON.stringify(db,null,2)],{
+const blob=new Blob([JSON.stringify({...db,kingListingsV1:kepSnapshot()},null,2)],{
 type:"application/json"
 });
 
@@ -5246,6 +5487,7 @@ if(cloudRole!=="owner"){
 if(confirm(
 "ATTENZIONE: il backup sostituirà i dati LOCALI di questa copia di emergenza (non il magazzino online). Continuare?"
 )){
+if(obj.kingListingsV1){kepRestore(obj.kingListingsV1);delete obj.kingListingsV1;kepQueue()}
 db=obj;
 
 if(!Array.isArray(db.tasks))
@@ -6740,7 +6982,7 @@ void cloudBoot();
  }
 })();
 </script>
-<script src="./king-github-sync-bridge.js?v=20261219-auto-3"></script>
+<script src="./king-github-sync-bridge.js?v=20261225-kep5"></script>
 
 <dialog id="ke7dialog" aria-label="Permessi KING Europe" style="border:0;padding:0;width:min(100%,560px);max-width:100%;height:100%;height:100dvh;max-height:100dvh;margin:auto;background:#eef4f7;overflow:hidden">
 <iframe id="ke7frame" title="Permessi e dispositivi KING" allow="camera 'self'; microphone 'self'; geolocation 'self'; bluetooth 'self'; fullscreen 'self'" style="display:block;width:100%;height:100%;border:0"></iframe>
