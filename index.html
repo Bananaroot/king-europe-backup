@@ -1118,6 +1118,30 @@ aria-live="polite"></div>
 <select id="kingSalesLimit" aria-label="Numero di prodotti in classifica" onchange="kingRenderSalesDashboard()" style="box-sizing:border-box;width:auto;min-width:86px;height:40px;padding:4px;margin:0;border:1px solid #bfd4e1;border-radius:10px;background:#f5fafc;color:#203e53;font:600 13px system-ui">
 <option value="10">Top 10</option><option value="15" selected>Top 15</option><option value="20">Top 20</option><option value="30">Top 30</option><option value="all">Tutti</option>
 </select></div>
+<style>
+#kpCheck{margin:12px 0;border:1px solid #bcd4e3;background:#f4f9fc;padding:10px;border-radius:14px;color:#213948;overflow-wrap:anywhere}
+#kpCheck summary{color:#216687;font-size:15px;cursor:pointer;font-weight:750;padding:5px 0}
+#kpCheck small{display:block;color:#506c7d;font-size:13px;line-height:1.45;margin:6px 0}
+#kpCheck select{width:100%;margin:3px 0;min-width:0;font:16px system-ui;height:42px;padding:4px 6px;border:1px solid #bcd4e3;border-radius:10px;background:white;color:#1c455b}
+#kpCheck .kpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#kpCheck label{margin:0;min-width:0;font:bold 13px system-ui}
+#kpCheck article{padding:10px 0;border-top:1px solid #cfdee7;font-size:14px}
+#kpCheck select[data-state=yes]{background:#dcf4e7;color:#16593d}
+#kpCheck select[data-state=no]{background:#ffefd8;color:#89460b}
+#kpInfo{margin:10px 0;font:bold 14px/1.5 system-ui;color:#216687}
+#kpCheck a{color:#14688e;text-decoration:underline}
+</style>
+<details id="kpCheck" ontoggle="if(this.open)kingProfileList()">
+<summary>Controlla inserzioni eBay</summary>
+<small>La lista segue la classifica qui sopra. Verifica le inserzioni su eBay e segna l’esito su questo browser. Le vendite indicano solo i pezzi venduti nel periodo.</small>
+<div class="kpGrid">
+<label>Profilo<select id="kpWho" onchange="kingProfileList()"><option value="">Tutti</option><option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option></select></label>
+<label>Inserzioni<select id="kpView" onchange="kingProfileList()"><option value="todo">Da completare</option><option value="unknown">Da verificare</option><option value="no">Mancanti</option><option value="yes">Attive</option><option value="all">Tutte</option></select></label>
+</div>
+<div id="kpInfo" aria-live="polite"></div>
+<div id="kpRows"></div>
+</details>
+
 <div id="kingSalesLeaderboard"></div><div class="stats" id="kingSalesSummary"></div>
 <small>Gli ordini precedenti senza data compaiono solo in «Tutto lo storico». Un margine viene calcolato solo quando sono disponibili prezzo di vendita e costo d'acquisto.</small>
 </div>
@@ -3959,6 +3983,11 @@ function kingRenderSalesDashboard(){
    const key=full?'name:'+full:sku?'sku:'+sku:'unknown:'+String(stockId??productId??o.id??o.ref??'non_identificato');
    if(!full)unmatched++;
    if(!items.has(key))items.set(key,{name:name||('Prodotto da identificare · '+String(stockId??productId??o.ref??'')),qty:0,orders:0,profit:0,pricedQty:0});
+   if(full){const row=items.get(key);
+    row.kpKey=key;
+    const seller=kingEbayAccountOf(o)||'Altri canali';
+    row.kpSales??={};row.kpSales[seller]=(row.kpSales[seller]||0)+qty;
+   }
    const row=items.get(key);row.qty+=qty;row.orders++;units+=qty;used=true;
    const rawSale=line.saleUnitPrice??line.unitPrice??(lines.length===1?o.saleUnitPrice:null)??p?.saleUnitPrice;
    const sale=rawSale==null||rawSale===''?null:Number(rawSale),cost=kingSalesCost(p);
@@ -3972,6 +4001,7 @@ function kingRenderSalesDashboard(){
  const size=$('kingSalesLimit').value;
  const limit=size==='all'?list.length:Number(size)||15;
  $('kingSalesHeading').textContent=sort==='profit'?'💰 Prodotti per margine':'🏆 Top prodotti venduti';
+ try{kingProfileList(list.slice(0,limit))}catch(e){console.warn('Controllo inserzioni non disponibile',e)}
  if(!list.length){target.innerHTML='<p>Nessuna vendita registrata per il periodo selezionato.</p>';return;}
  const max=Math.max(1,...list.map(x=>sort==='profit'?Math.max(0,x.profit):x.qty));
  target.innerHTML=list.slice(0,limit).map((x,i)=>{
@@ -3994,6 +4024,61 @@ function kingRenderSalesDashboard(){
   const picture=openUrl?`<a class="king-sales-picture-link${winner?' king-sales-winner-photo':''}" href="${esc(openUrl)}" aria-label="Apri la scheda prodotto: ${esc(x.name)}">${pictureContent}</a>`:`<span class="king-sales-picture-static${winner?' king-sales-winner-photo':''}" title="Scheda da collegare">${pictureContent}</span>`;
   return `<div style="padding:11px 0;border-bottom:1px solid #dce8f0"><div class="king-sales-product-head">${picture}<div class="king-sales-content"><div class="king-sales-topline"><strong class="king-sales-name">${i+1}. ${productTitle}${badge}</strong><b class="king-sales-quantity">${sort==='profit'&&x.pricedQty?kingSalesEuro(x.profit):x.qty+' pz'}</b></div>${openUrl?'<span class="king-sales-visual-note">Tocca la foto o il nome per aprire il prodotto</span>':''}</div></div><div style="height:9px;background:#e3edf5;border-radius:9px;overflow:hidden;margin-top:8px"><div style="height:100%;width:${width}%;background:${winner?'#27799e':'#85b5d0'};border-radius:9px"></div></div><small>${x.orders} righe vendute · ${x.qty} pezzi${x.pricedQty?' · margine stimato '+kingSalesEuro(x.profit)+' su '+x.pricedQty+' pezzi':' · margine non calcolabile'}</small></div>`;
  }).join('')+`<small style="display:block;margin-top:9px">*Margine calcolato su ${pricedUnits} pezzi con entrambi i prezzi noti, su ${units} venduti.${period==='all'&&undated?' '+undated+' ordini senza data inclusi.':''}${unmatched?' '+unmatched+' righe senza nome prodotto da verificare.':''} Sono escluse commissioni, spedizioni e imposte.</small>`;
+}
+
+function kingProfileList(rows){
+ const panel=$('kpCheck');if(!panel)return;
+ if(rows)panel.kingRows=rows;
+ if(!panel.open)return;
+ const data=panel.kingRows||[],who=$('kpWho').value,filter=$('kpView').value;
+ const profiles=who?[who]:['Serghei','Giancarla','Vania','Monene'];
+ const label=n=>n==='Monene'?'Tony King':n==='Tonio'?'Tonio (archivio)':n;
+ const ids={Serghei:'JA0YjS',Giancarla:'fl6eCS',Vania:'9Kg7kp',Monene:'VXY8Vl'};
+ const counts={yes:0,no:0,unknown:0},host=$('kpRows');
+ host.replaceChildren();
+ function add(parent,tag,text,cls){
+  const el=document.createElement(tag);if(cls)el.className=cls;
+  if(text)el.textContent=text;parent.append(el);return el;
+ }
+ let blocked=false,unresolved=0;
+ data.forEach((row,i)=>{
+  if(!row.kpKey){unresolved++;return}
+  const entries=[];
+  for(const n of profiles){
+   const key='kep.check.v1/'+n+'/'+row.kpKey;
+   let saved=null;
+   try{saved=JSON.parse(localStorage.getItem(key))}catch{blocked=true}
+   const state=['yes','no'].includes(saved?.state)?saved.state:'unknown';
+   counts[state]++;
+   if(filter==='all'||filter===state||(filter==='todo'&&state!=='yes'))entries.push({n,key,state,at:saved?.at});
+  }
+  if(!entries.length)return;
+  const card=add(host,'article');
+  add(card,'strong',(i+1)+'. '+row.name);
+  const history=Object.entries(row.kpSales||{}).map(([n,q])=>label(n)+' '+q).join(' · ');
+  add(card,'small','Venduti in totale '+row.qty+' pz'+(history?' · '+history:''));
+  const grid=add(card,'div',null,'kpGrid');
+  for(const {n,key,state,at} of entries){
+   const cell=add(grid,'div'),link=add(cell,'a',label(n)+' ↗');
+   let user='';
+   try{user=window.KingEbayProfiles?.memory()?.accounts?.[n]?.user}catch{}
+   link.href=n==='Giancarla'&&user==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':user?'https://www.ebay.it/usr/'+encodeURIComponent(user):'https://ebay.io/m/'+ids[n];
+   link.target='_blank';link.rel='noopener noreferrer';
+   const sel=add(cell,'select');sel.setAttribute('aria-label',row.name+' · '+label(n));
+   for(const [k,v] of [['unknown','Da verificare'],['yes','Attiva'],['no','Mancante']])sel.add(new Option(v,k));
+   sel.value=state;sel.dataset.state=state;
+   if(at)add(cell,'small','Verifica del '+new Date(at).toLocaleDateString('it-IT'));
+   sel.onchange=()=>{
+    try{
+     if(sel.value==='unknown')localStorage.removeItem(key);
+     else localStorage.setItem(key,JSON.stringify({state:sel.value,at:Date.now()}));
+    }catch{sel.value=state;alert('Verifica non salvata. Controlla lo spazio disponibile nel browser.');return}
+    kingProfileList();
+   };
+  }
+ });
+ $('kpInfo').textContent=counts.yes+' attive · '+counts.no+' mancanti · '+counts.unknown+' da verificare'+(unresolved?' · '+unresolved+' prodotti senza nome esclusi':'')+(blocked?' · Verifiche locali non leggibili':'');
+ if(!host.children.length)add(host,'small',data.length?'Nessuna inserzione con questo filtro.':'Nessuna vendita nel periodo.');
 }
 
 /* KING HOME ACCOUNT PANORAMA v1 — LEGGI SOLO db.orders, non modificare ordini o scorte. */
