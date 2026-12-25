@@ -3497,10 +3497,12 @@ function kingSkuTools(x){
  return `<div class="king-sku-tools"><small>SKU ${esc(sku)}</small><a href="${url}" target="_blank" rel="noopener noreferrer">🔎 Cerca SKU su OstroVit ↗</a></div>`;
 }
 function kingLinksForStock(x){
+ const extra=kepUrls({kepEbay:x.kepEbay}).map(url=>'<a target="_blank" rel="noopener noreferrer" href="https://www.ebay.it/itm/'+kepId(url)+'">eBay '+kepId(url)+' ↗</a> ').join('');
+
  const r=kingStockRecord(x);
  const product=(db.products||[]).find(p=>r.sku&&kingSkuOf(p)===r.sku)||(db.products||[]).find(p=>p.name===x.name);
- if(!product)return "";
- return kingLinksMarkup(product,"magazzino");
+ if(!product)return extra;
+ return extra+kingLinksMarkup(product,"magazzino");
 }
 function kingLinksMarkup(product,section){
  const links=kingProductLinks(product).filter(l=>secureUrl(l.url));
@@ -4060,6 +4062,95 @@ function kingRenderSalesDashboard(){
  }).join('')+`<small style="display:block;margin-top:9px">*Margine calcolato su ${pricedUnits} pezzi con entrambi i prezzi noti, su ${units} venduti.${period==='all'&&undated?' '+undated+' ordini senza data inclusi.':''}${unmatched?' '+unmatched+' righe senza nome prodotto da verificare.':''} Sono escluse commissioni, spedizioni e imposte.</small>`;
 }
 
+function kepId(v){
+ const s=String(v||'').trim();
+ return /^\d{9,14}$/.test(s)?s:s.match(/^https:\/\/(?:[a-z0-9-]+\.)*ebay\.(?:it|com|de|es|fr|co\.uk)\/itm\/(?:[^/?#]+\/)?(\d{9,14})(?:[/?#]|$)/i)?.[1]||''
+}
+function kepUrls(p){
+ return [p?.url,...[p?.links,p?.kepEbay].flatMap(a=>Array.isArray(a)?a.map(l=>l?.url||l):[])].filter(x=>kepId(x))
+}
+function kepAttach(p,id){
+ const stock=(db.stock||[]).includes(p);
+ if(!stock&&!(db.products||[]).includes(p))throw Error();
+ if(kepUrls(p).some(x=>kepId(x)===id))return false;
+ const prop=stock?'kepEbay':'links',prev=p[prop];
+ const url='https://www.ebay.it/itm/'+id;
+ p[prop]=stock?[...(prev||[]),url]:[...kingProductLinks(p),{url,id:uid(),title:'eBay · '+id,supplier:'eBay',country:'',sku:''}];
+ try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(prev===undefined)delete p[prop];else p[prop]=prev;throw e}
+ window.KING_SYNC_AFTER_SAVE?.();return true
+}
+function kepExtract(root){
+ const pick=s=>(root.querySelector(s)?.textContent||'').trim();
+ const title=pick('.x-item-title__mainTitle, h1')||root.querySelector('meta[property="og:title"]')?.content;
+ const pairs=[...root.querySelectorAll('.ux-layout-section-evo__item--table-view dl, .ux-labels-values')].map(x=>[x.querySelector('dt'),x.querySelector('dd')]).filter(([a,b])=>a&&b).map(([a,b])=>a.textContent.trim()+': '+b.textContent.trim());
+ const desc=root.querySelector('#ds_div, .d-item-description, [itemprop="description"]:not(meta)');
+ const body=desc?.innerText||desc?.textContent||'';
+ return [title?'Titolo: '+title:'',pairs.length?'Specifiche dell’oggetto\n'+[...new Set(pairs)].join('\n'):'',body?'Descrizione:\n'+body:''].filter(Boolean).join('\n')
+}
+function kepLookup(row,rec,archive){
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const pool=typeof db==='undefined'?{}:db;
+ const stock=pool.stock||[],products=pool.products||[],cat=typeof KING_CATALOG_DATA==='undefined'?[]:KING_CATALOG_DATA;
+ const same=p=>p&&norm(p.name||p.nome)===norm(row.name);
+ const code=p=>String(p?.catalogSku||p?.sku||p?.productSku||'').trim();
+ const ean=p=>String(p?.ean||p?.catalogEan||p?.barcode||'').trim();
+ const ids=p=>[p?.url,...(Array.isArray(p?.links)?p.links.map(l=>l?.url||l):[])].map(u=>String(u).match(/^https:\/\/(?:[\w-]+\.)*ebay\.(?:it|com|de|fr|es|co\.uk)\/itm\/(?:[^/]+\/)?(\d{9,14})(?:[/?#]|$)/i)?.[1]).filter(Boolean);
+ const known=ids(rec);
+ const related=p=>same(p)||ids(p).some(x=>known.includes(x))||(ean(rec)&&ean(p)===ean(rec))||(rec?.id!=null&&String(p?.catalogProductId)===String(rec.id));
+ const matches=[...stock.filter(related),rec,...products.filter(related),...cat.filter(same)].filter(Boolean);
+ const codes=[...new Set(matches.map(code).filter(Boolean))];
+ const id=norm(row.name),vit=known.includes('318908597127')||id==='ostrovit vitamina d3 k2 calcio 90 compresse'||codes.includes('13972')||matches.some(p=>ean(p)==='5902232618624');
+ if(!codes.length&&vit)codes.push('13972');
+ const used=new Set([...stock,...products,...cat,...archive.filter(x=>x.key!==row.kpKey)].map(p=>code(p).toUpperCase()));
+ let h=0;
+ for(const ch of row.kpKey)h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;
+ const base='KING-'+h.toString(36).toUpperCase().padStart(7,'0');
+ let candidate=base,n=1;while(used.has(candidate))candidate=base+'-'+(++n);
+ const sku=codes.length>1? '':codes[0]||candidate;
+ return {sku,vit,codes,ean:matches.map(ean).find(Boolean)||(vit?'5902232618624':''),matches};
+}
+function kepExample(){
+ return {url1:'https://www.ebay.it/itm/318908597127',brand:'OstroVit',format:'90 compresse',category:'Vitamine e minerali · 180960',ean:'5902232618624',
+ t1:'OstroVit Vitamina D3 K2 Calcio 90 Caps Integratore Alimentare Ossa Denti ,Difese',
+ t2:'OstroVit D3 K2 Calcio 90 Compresse Integratore Alimentare Ossa e Denti',
+ spec:'MPN: LAB272#005\nOrigine: Polonia\nFormulazione: compresse\nNumero di unità: 90\nPeso articolo: 128 g\nDestinatari: adulti, unisex\nEtichetta nutrizionale: sì\nCondizione: nuovo',
+ body:'OstroVit Vitamin D3 + K2 Calcium | 90 compresse\n\nIntegratore alimentare con calcio, vitamina D3 e vitamina K2.\n\n🦷 Il calcio e la vitamina D contribuiscono al mantenimento di ossa e denti normali. La vitamina D contribuisce inoltre alla normale funzione muscolare e al normale funzionamento del sistema immunitario.\n\n📋 Quantità indicate per dose\n• Calcio 750 mg\n• Vitamina K2 100 µg\n• Vitamina D3 50 µg\n\nPer le modalità di assunzione e le avvertenze leggere l’etichetta del flacone.',
+ notes:'Fonte eBay 318908597127 · KingIntegratoriAlimentari · 25/12/2026. Titolo 1 originale, titolo 2 e descrizione rielaborati. Controllare etichetta e dosi. Prezzo pubblico 14,37 € inclusa protezione di 1,04 €. Verificare prezzo venditore. Spedizione visualizzata 4 € DHL Express International da Cagliari, variabile per destinazione. Reso entro 30 giorni a carico acquirente. Peso articolo diverso dal pacco.'}
+}
+function kepImprove(raw){
+ const text=raw.replace(/\r/g,'').replace(/^[ \t]*#{1,6}\s*/gm,'').replace(/\*\*/g,'').replace(/^[ \t]*[◦▪●•○-]\s*/gm,'').replace(/^[ \t]*(?:```\w*|plaintext)[ \t]*$/gim,'').trim();
+ const out=kepParse(text);
+ if(/protezione acquisti/i.test(text))delete out.price;
+ const title=text.match(/^(.{12,150})\n(?:KingIntegratoriAlimentari|Visita il negozio|Informazioni sul venditore)/im);
+ if(title&&!out.t1)out.t1=title[1].trim();
+ const pack=text.match(/\b(\d+)\s*(?:x|tubetti da|flaconi da|confezioni da)\s*(\d+(?:[.,]\d+)?)\s*(ml|g|compresse|capsule)\b/i);
+ if(pack&&!out.format)out.format=pack[1]+' × '+pack[2]+' '+pack[3];
+
+ const parts=text.split(/^descrizione dell.oggetto (?:fatta )?dal venditore\s*$/im);
+ const lines=parts[0].split('\n').map(l=>l.trim()).filter(Boolean);
+ const spec=[],map={'marca':'brand','brand':'brand','categoria':'category','formato':'format','formato / lotto':'format','ean':'ean','sku':'sku','prezzo':'price','prezzo di vendita':'price','peso pacco':'weight','spedizione':'ship','data di scadenza':'expiry'};
+ const detail=['condizione','formulazione','peso','tipo','ingredienti','principi attivi','numero di pillole','mpn','reparto','paese di origine','paese di fabbricazione','uso principale','volume','caratteristiche','tipo di pelle','numero di articoli nella confezione','etichetta nutrizionale'];
+ let count='',form='';
+ for(let i=0;i<lines.length;i++){
+  const l=lines[i];if(/^(?:\d+\.\s*)?descrizione\b/i.test(l))break;
+  const [a,...rest]=l.split(':'),k=a.toLowerCase().trim();
+  if(!Object.hasOwn(map,k)&&!detail.includes(k))continue;
+  const v=rest.join(':').trim()||lines[i+1];if(!v||v.length>400||Object.hasOwn(map,v.toLowerCase())||detail.includes(v.toLowerCase()))continue;
+  if(k==='numero di pillole')count=v;
+  if(k==='formulazione')form=v;
+  if(k==='peso'&&!/^peso pacco/im.test(text))delete out.weight;
+  if(k==='prezzo'&&/protezione acquisti/i.test(text))continue;
+  if(Object.hasOwn(map,k))out[map[k]]=v;else spec.push(a+': '+v)
+ }
+ if(spec.length)out.spec=[...new Set([...(out.spec||'').split('\n'),...spec].filter(Boolean))].join('\n');
+ if(!out.format&&count&&form)out.format=count+' '+form;
+ if(!out.format){const match=text.match(/\b\d+\s*(?:compresse|capsule|tabs|caps|ml|kg|g)\b/i);if(match)out.format=match[0]}
+ if(parts.length>1)out.body=parts[1].split(/informazioni su questo venditore/i)[0].trim();
+ else if(out.body===text&&(Object.keys(out).some(k=>k!=='body'&&k!=='format')||spec.length||/numero oggetto ebay/i.test(text)))delete out.body;
+ if(/^https?:\/\/\S+$/.test(text))delete out.body;
+ return out
+}
+
 function kepParse(raw){
  const clean=s=>s.replace(/\*\*|__|`/g,'').trim().replace(/^[•○●◦\-*]+\s*/,'').trim();
  const lines=raw.replace(/\r/g,'').split('\n'),out={},spec=[],notes=[];
@@ -4112,7 +4203,7 @@ function kepLibrary(row,rec){
  }
  const links=['Serghei','Giancarla','Vania','Tony King'];
  const groups=[['Titoli',[['t1','Titolo 1'],['t2','Titolo 2'],['t3','Titolo 3']]],['Descrizione',[['body','Descrizione completa',9]]],['Specifiche',[['brand','Marca'],['category','Categoria'],['format','Formato / lotto'],['sku','SKU'],['ean','EAN'],['expiry','Scadenza'],['spec','Specifiche oggetto',7]]],['Prezzo e spedizione',[['price','Prezzo di vendita (€)'],['ship','Spedizione'],['weight','Peso pacco'],['notes','Note private',4]]],['Link eBay per profilo',links.map((l,i)=>['url'+i,l])]];
- const keys=groups.flatMap(g=>g[1].map(f=>f[0])).concat('raw');
+ const keys=groups.flatMap(g=>g[1].map(f=>f[0])).concat('raw','source');
  if(!row){
   const bar=add(main,'div',null,'kbLine');
   btn(bar,'Esporta',()=>{try{
@@ -4150,7 +4241,10 @@ function kepLibrary(row,rec){
  let saved;
  try{saved=read(row.kpKey)}catch{d.remove();alert('Scheda non leggibile. Nessuna modifica effettuata.');return}
  add(main,'h3',row.name);
- const initial=saved||{brand:rec?.brand,category:rec?.category,sku:rec?.catalogSku||rec?.sku,ean:rec?.ean,price:rec?.saleUnitPrice,format:rec?.format,t1:row.name};
+ let archive=[];try{archive=all()}catch{}
+ const lookup=kepLookup(row,rec,archive);
+ const initial=saved||{brand:rec?.brand,category:rec?.category,sku:lookup.sku,ean:rec?.ean,price:rec?.saleUnitPrice,format:rec?.format,t1:row.name};
+ if(!initial.sku)initial.sku=lookup.sku; if(!initial.ean)initial.ean=lookup.ean;
  const fields={},updates=[];
  function section(title,open=false){const box=add(main,'details');box.open=open;add(box,'summary',title);return box}
  async function copy(el,b){
@@ -4174,16 +4268,97 @@ function kepLibrary(row,rec){
   }
   updates.push(update);el.oninput=()=>{dirty=true;update()};update()
  }
- const paste=section('Incolla testo da Gemini o ChatGPT',!saved);
+ const srcBox=section('Dati da eBay e magazzino',true);
+ const skuNote=add(srcBox,'small',lookup.codes.length>1?'Più SKU trovati · scegli quello della variante corretta':lookup.codes.length?'SKU trovato · '+lookup.sku:'SKU interno proposto · '+lookup.sku);
+ function apply(vals){
+  const entries=Object.entries(vals).filter(([k,v])=>v&&fields[k]&&fields[k].value!==v);
+  if(!entries.length){result.textContent='Nessun nuovo valore riconosciuto.';return}
+  const conflicts=entries.filter(([k])=>fields[k].value);
+  const replace=conflicts.length&&confirm('Sostituire anche i campi compilati? Con Annulla riempio solo quelli vuoti.\n'+conflicts.map(([k])=>groups.flatMap(g=>g[1]).find(x=>x[0]===k)?.[1]).join(', '));
+  let n=0;
+  for(const [k,v] of entries)if(!fields[k].value||replace){fields[k].value=v;n++}
+  if(n)dirty=true;updates.forEach(f=>f());result.textContent=n+' campi aggiornati. Verifica prima di salvare.';skuNote.textContent=result.textContent+' SKU · '+fields.sku.value
+ }
+ for(const v of lookup.codes.length?lookup.codes:[lookup.sku])btn(srcBox,'Usa SKU '+v,()=>apply({sku:v}));
+ const source=add(srcBox,'input');source.placeholder='Link o numero oggetto eBay';source.value=initial.source||lookup.matches.flatMap(kepUrls)[0]||[0,1,2,3].map(i=>initial['url'+i]).find(Boolean)||(lookup.vit?'https://www.ebay.it/itm/318908597127':'');
+ fields.source=source;
+ const open=add(srcBox,'a','Apri su eBay ↗'),desc=add(srcBox,'a','Leggi descrizione originale ↗');
+ for(const a of [open,desc]){a.target='_blank';a.rel='noopener noreferrer'}
+ function refreshSource(){
+  const v=source.value.trim(),url=/^\d{9,14}$/.test(v)?'https://www.ebay.it/itm/'+v:ebay(v);
+  open.hidden=!url;open.href=url||'';
+  desc.hidden=!url||!url.match(/\/itm\/(?:[^/]+\/)?318908597127(?:[/?#]|$)/);
+  desc.href='https://itm.ebaydesc.com/itmdesc/318908597127?category=180960&cspheader=1&descgauge=1&domain=ebay.com&excSoj=1&excTrk=1&ittenable=false&lang=it&lsite=101&oneClk=2&secureDesc=1&seller=beautysdelich&t=0&ver=1';
+  return url
+ }
+ source.oninput=()=>{dirty=true;refreshSource()};refreshSource();
+ btn(srcBox,'Precompila',()=>{
+  const url=refreshSource();
+  if(!desc.hidden){
+   if(!lookup.vit&&!confirm('Questa inserzione è OstroVit D3 + K2 + Calcio 90 compresse. È il prodotto corretto?'))return;
+   apply(kepExample());return
+  }
+  paste.open=true;fields.raw.focus();
+  skuNote.textContent=url?'Apri eBay e incolla qui sotto il testo delle specifiche o della descrizione.':'Incolla il testo e premi Riconosci campi.'
+ });
+ add(srcBox,'small','Scheda inclusa per 318908597127. Per altri annunci incolla il testo. Il link da solo non scarica i dati.');
+ const target=rec&&((dbSafe().products||[]).includes(rec)||(dbSafe().stock||[]).includes(rec))?rec:null;
+ function dbSafe(){return typeof db==='undefined'?{}:db}
+ const status=add(srcBox,'small');
+ if(target){
+  const where=dbSafe().products?.includes(target)?'Prodotti':'Magazzino';
+  btn(srcBox,'+ Salva link in '+where,()=>{
+   const id=kepId(source.value);
+   if(!id)return status.textContent='Incolla il link completo /itm/ oppure il numero oggetto.';
+   if(!confirm('Aggiungere eBay '+id+' a '+target.name+' in '+where+'?'))return;
+   try{status.textContent=kepAttach(target,id)?'✓ Link aggiunto in '+where:'Link già presente';kingProfileList()}
+   catch{status.textContent='Verifica il salvataggio e lo spazio disponibile.'}
+  })
+ }else add(srcBox,'small','Nessun prodotto collegato. Salva il link nella scheda locale.');
+ for(const url of new Set(lookup.matches.flatMap(kepUrls)))btn(srcBox,'Usa eBay '+kepId(url),()=>{source.value=url;source.oninput()});
+ btn(srcBox,'Leggi da eBay',async()=>{
+  const id=kepId(source.value);
+  if(!id)return status.textContent='Serve un link /itm/ o il numero oggetto.';
+  status.textContent='Lettura in corso…';
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
+  try{
+   const r=await fetch('https://www.ebay.it/itm/'+id,{credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
+   if(!r.ok||kepId(r.url)!==id)throw Error();
+   const t=document.createElement('template');t.innerHTML=await r.text();
+   let data=kepExtract(t.content);
+   if(!data||/captcha|security measure|pardon our interruption/i.test(data))throw Error();
+   const frame=t.content.querySelector('iframe#desc_ifr')?.getAttribute('src');
+   if(frame)try{
+    const u=new URL(frame,r.url);
+    if(u.origin==='https://itm.ebaydesc.com'&&u.pathname==='/itmdesc/'+id){
+     const f=await fetch(u,{credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
+     if(f.ok){const a=document.createElement('template');a.innerHTML=await f.text();const b=kepExtract(a.content);if(b.includes('Descrizione:'))data+='\n'+b.slice(b.indexOf('Descrizione:'))}
+    }
+   }catch{}
+   if(kepId(source.value)!==id)return;
+   const values=kepImprove(data);
+   apply(values);status.textContent=values.body?'Verifica il testo e salva la scheda.':'Lettura parziale. Incolla anche la descrizione del venditore.'
+  }catch{
+   if(kepId(source.value)!==id)return;
+   paste.open=true;status.textContent='Lettura diretta non disponibile. Apri eBay, copia il testo e usa Riconosci campi. Per 318908597127 puoi usare Precompila.'
+  }finally{clearTimeout(timer)}
+ });
+ btn(srcBox,'Incolla solo descrizione',()=>{paste.open=true;fields.raw.focus();result.textContent='Incolla la descrizione nel testo originale, poi premi Usa testo integrale.'});
+ const paste=section('Incolla testo da eBay, Gemini o ChatGPT',!saved);
  field(paste,['raw','Testo originale',6]);
  const result=add(paste,'small');
+ btn(paste,'Usa testo integrale',()=>apply({body:fields.raw.value}));
  btn(paste,'Riconosci campi',()=>{
-  const vals=Object.entries(kepParse(fields.raw.value)).filter(([k,v])=>v&&fields[k]);
-  if(!vals.length){result.textContent='Incolla prima il testo.';return}
-  const conflicts=vals.filter(([k,v])=>fields[k].value&&fields[k].value!==v);
-  if(conflicts.length&&!confirm('Sostituire i valori di '+conflicts.length+' campi già compilati? Puoi controllarli prima di salvare.'))return;
-  for(const [k,v] of vals)fields[k].value=v;
-  dirty=true;updates.forEach(f=>f());result.textContent=vals.length+' campi riconosciuti. Controlla i valori prima di salvare.'
+  const parsed=kepImprove(fields.raw.value);
+  const marker=fields.raw.value.match(/^Oggetto eBay (\d{9,14})\n/);
+  if(marker){
+   if(kepId(source.value)&&kepId(source.value)!==marker[1])return alert('Il numero oggetto è diverso dal link scelto.');
+   source.value='https://www.ebay.it/itm/'+marker[1];source.oninput();
+   const body=fields.raw.value.split('\nDescrizione:\n');
+   if(body.length>1)parsed.body=body.slice(1).join('\nDescrizione:\n');
+  }
+  if(lookup.codes.length)delete parsed.sku;
+  apply(parsed)
  });
  for(const [i,[title,items]] of groups.entries()){
   const box=section(title,i===0);
@@ -4199,6 +4374,7 @@ function kepLibrary(row,rec){
   const obj={name:row.name,key:row.kpKey,at:Date.now()};
   for(const k of keys){
    const el=fields[k];obj[k]=el.value;
+   if(k==='source'&&el.value.trim()&&!refreshSource()){srcBox.open=true;el.focus();alert('Inserisci un link eBay HTTPS o il numero oggetto.');return}
    if(k.startsWith('url')&&el.value&&!ebay(el.value)){el.closest('details').open=true;el.focus();alert('Controlla il link eBay HTTPS.');return}
   }
   try{
@@ -4265,6 +4441,10 @@ function kingProfileList(rows,reset=false){
   book.type='button';book.dataset.saved=String(hasSheet);
   book.setAttribute('aria-label',(hasSheet?'Apri':'Crea')+' scheda inserzione '+row.name);
   book.onclick=()=>kepLibrary(row,rec);
+  let local={};try{local=JSON.parse(localStorage.getItem('kep.listing.1/'+row.kpKey)||'{}')}catch{}
+  const knownLink=[...kepUrls(product),...kepUrls(stock),local?.source,...[0,1,2,3].map(i=>local?.['url'+i])].find(v=>kepId(v));
+  if(knownLink){const a=add(card,'a','Apri inserzione eBay ↗');a.href='https://www.ebay.it/itm/'+kepId(knownLink);a.target='_blank';a.rel='noopener noreferrer'}
+  else{const missing=add(card,'button','+ Aggiungi link eBay');missing.type='button';missing.onclick=book.onclick}
   btn.type='button';btn.setAttribute('aria-pressed',String(edit));
   btn.onclick=()=>{if(edit)editing.delete(row.kpKey);else editing.add(row.kpKey);kingProfileList()};
   if(edit)add(card,'small','Tutti i profili · Cambia lo stato per correggerlo. Il salvataggio è immediato.');
