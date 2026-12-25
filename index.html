@@ -1119,6 +1119,24 @@ aria-live="polite"></div>
 <option value="10">Top 10</option><option value="15" selected>Top 15</option><option value="20">Top 20</option><option value="30">Top 30</option><option value="all">Tutti</option>
 </select></div>
 <style>
+
+#kpCheck button.kepTick{color:#176847;background:#e1f4ec;padding:6px 9px}
+#kpCheck button.kepTick[data-saved=true],dialog.kepBook .kbFoot button{background:#197452;color:white}
+dialog.kepBook{width:min(94vw,540px);max-width:94vw;max-height:90vh;max-height:90dvh;box-sizing:border-box;padding:0;border:1px solid #c5dbe6;border-radius:20px;background:#f2f7fa;color:#213b4d;font:15px/1.45 system-ui;overflow:auto;overscroll-behavior:contain}
+dialog.kepBook::backdrop{background:#102d45a6}
+.kepBook .kbLine{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}
+.kepBook .kbMain{padding:10px 12px;overflow-wrap:anywhere}
+.kepBook .kbTop,.kepBook .kbFoot{position:sticky;z-index:2;background:white;padding:10px 13px;margin:0;box-shadow:0 0 12px #163c5614}
+.kepBook .kbTop{top:0}.kepBook .kbFoot{bottom:0}
+.kepBook details{background:white;border:1px solid #cadfe9;border-radius:14px;margin:10px 0;padding:10px}
+.kepBook summary{font-weight:700;color:#245f7e;cursor:pointer;padding:4px 0}
+.kepBook button{border:none;border-radius:10px;background:#dfedf5;color:#195879;padding:9px 12px;min-height:40px;font:bold 14px system-ui;width:auto}
+.kepBook button:disabled{opacity:.5}.kepBook button.kbFull{display:block;width:100%;margin-top:9px;text-align:left}
+.kepBook small{color:#516d7f;display:block;font-size:13px}
+.kepBook label{margin:0;font:600 14px system-ui}
+.kepBook input:not([hidden]),.kepBook textarea{font:16px/1.4 system-ui;width:100%;box-sizing:border-box;border:1px solid #b5cfdc;background:#f8fbfc;color:#16384a;border-radius:10px;padding:10px;margin:4px 0;scroll-margin:80px}
+.kepBook a:not([hidden]){display:block;padding:7px;color:#14678a}
+
 #kpCheck{margin:12px 0;border:1px solid #bcd4e3;background:#f4f9fc;padding:10px;border-radius:14px;color:#213948;overflow-wrap:anywhere}
 #kpCheck summary{color:#216687;font-size:15px;cursor:pointer;font-weight:750;padding:5px 0}
 #kpCheck small{display:block;color:#506c7d;font-size:13px;line-height:1.45;margin:6px 0}
@@ -1130,15 +1148,31 @@ aria-live="polite"></div>
 #kpCheck select[data-state=no]{background:#ffefd8;color:#89460b}
 #kpInfo{margin:10px 0;font:bold 14px/1.5 system-ui;color:#216687}
 #kpCheck a{color:#14688e;text-decoration:underline}
+#kpCheck{padding:10px;background:#edf5fa}
+#kpCheck article{background:#fff;border:1px solid #d5e4ed;padding:10px;margin:10px -5px 0;border-radius:16px;box-shadow:0 3px 9px #164c6810}
+#kpCheck .kpHead{display:flex;align-items:center;gap:10px;color:#175f83;text-decoration:none;font-weight:720;line-height:1.35}
+#kpCheck .kpPic{display:grid;place-items:center;flex:0 0 58px;height:68px;border:1px solid #d4e4ee;border-radius:12px;overflow:hidden;font-size:26px}
+#kpCheck .kpPic img{display:block;width:56px;height:66px;object-fit:contain}
+#kpCheck .kpAccount{background:#f4f8fb;border-radius:12px;min-width:0;padding:0 5px 5px}
+#kpCheck .kpAccount a{display:flex;align-items:center;gap:5px;min-height:44px;font-size:13px;font-weight:700;text-decoration:none;touch-action:manipulation}
+#kpCheck .kpAccount img{width:24px;height:24px;object-fit:cover;border-radius:50%}
+#kpCheck .kpAccount select{font-size:14px;padding:2px;height:44px}
+#kpCheck .kpTools{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0}
+#kpCheck button{background:#dceef8;color:#175878;font:700 13px system-ui;padding:7px 10px;border:0;border-radius:10px;min-height:42px}
+#kpCheck button[aria-pressed=true]{color:white;background:#23698c}
+#kpCheck .kpEditing{border-color:#3883aa}
+#kpCheck .kpGrid{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+@media(max-width:365px){#kpCheck .kpAccount img{display:none}}
 </style>
 <details id="kpCheck" ontoggle="if(this.open)kingProfileList()">
 <summary>Controlla inserzioni eBay</summary>
-<small>La lista segue la classifica qui sopra. Verifica le inserzioni su eBay e segna l’esito su questo browser. Le vendite indicano solo i pezzi venduti nel periodo.</small>
+<small>Tocca la foto per aprire il prodotto o il profilo per andare su eBay. Le verifiche si salvano solo in questo browser.</small>
 <div class="kpGrid">
-<label>Profilo<select id="kpWho" onchange="kingProfileList()"><option value="">Tutti</option><option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option></select></label>
-<label>Inserzioni<select id="kpView" onchange="kingProfileList()"><option value="todo">Da completare</option><option value="unknown">Da verificare</option><option value="no">Mancanti</option><option value="yes">Attive</option><option value="all">Tutte</option></select></label>
+<label>Profilo<select id="kpWho" onchange="this.closest('details').kpEditing?.clear();kingProfileList()"><option value="">Tutti</option><option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option></select></label>
+<label>Inserzioni<select id="kpView" onchange="this.closest('details').kpEditing?.clear();kingProfileList()"><option value="todo">Da completare</option><option value="unknown">Da verificare</option><option value="no">Mancanti</option><option value="yes">Attive</option><option value="all" selected>Tutte</option></select></label>
 </div>
 <div id="kpInfo" aria-live="polite"></div>
+<button type="button" onclick="kingProfileList(null,true)">Mostra tutti i prodotti e i profili della Top</button><button type="button" style="margin-top:5px" onclick="kepLibrary()">Inserzioni locali ↗</button>
 <div id="kpRows"></div>
 </details>
 
@@ -4026,14 +4060,168 @@ function kingRenderSalesDashboard(){
  }).join('')+`<small style="display:block;margin-top:9px">*Margine calcolato su ${pricedUnits} pezzi con entrambi i prezzi noti, su ${units} venduti.${period==='all'&&undated?' '+undated+' ordini senza data inclusi.':''}${unmatched?' '+unmatched+' righe senza nome prodotto da verificare.':''} Sono escluse commissioni, spedizioni e imposte.</small>`;
 }
 
-function kingProfileList(rows){
+function kepParse(raw){
+ const clean=s=>s.replace(/\*\*|__|`/g,'').trim().replace(/^[•○●◦\-*]+\s*/,'').trim();
+ const lines=raw.replace(/\r/g,'').split('\n'),out={},spec=[],notes=[];
+ let mode='',title=0,recognised=false;
+ for(const original of lines){
+  const t=clean(original).replace(/^\d+[.)]\s*/,'');
+  if(/^promemoria|^💡.*promemoria|^peso totale pacco/i.test(t)){mode='note';recognised=true}
+  if(mode==='note'){notes.push(original);continue}
+  if(mode==='desc'){(out.body??=[]).push(original);continue}
+  if(/^descrizione\b/i.test(t)){
+   recognised=true;mode='desc';out.body=[];
+   if(t.includes(':'))out.body.push(t.slice(t.indexOf(':')+1).trim());continue
+  }
+  if(/^specifiche (dell|oggetto)|^item specifics/i.test(t)){mode='spec';recognised=true;continue}
+  const m=t.match(/^(?:opzione|titolo|variante)\s*([123ABC])?\s*(?:\([^)]*\))?\s*[:–-]?\s*(.*)$/i);
+  if(m){
+   title=m[1]?('ABC'.indexOf(m[1].toUpperCase())+1||Number(m[1])):1;
+   mode='title';recognised=true;if(m[2]){out['t'+title]=m[2];mode=''}continue
+  }
+  if(!t||/^plaintext$/i.test(t))continue;
+  if(mode==='title'){out['t'+title]=clean(original);mode='';continue}
+  const pair=t.match(/^([^:]{2,45}):\s*(.+)$/);
+  const k=pair&&({'marca':'brand','brand':'brand','categoria':'category','prezzo':'price','prezzo di vendita':'price','spedizione':'ship','peso':'weight','peso pacco':'weight','formato':'format','sku':'sku','ean':'ean','data di scadenza':'expiry'})[pair[1].toLowerCase()];
+  if(typeof k==='string'){out[k]=pair[2];recognised=true}
+  else if(mode==='spec'||/^(tipo|formulazione|principi attivi|volume|caratteristiche|mpn):/i.test(t)){spec.push(clean(original));recognised=true}
+ }
+ if(spec.length)out.spec=spec.join('\n');
+ if(notes.length)out.notes=notes.join('\n');
+ if(out.body)out.body=out.body.join('\n').trim();
+ if(!recognised)out.body=raw.trim();
+ return out;
+}
+function kepLibrary(row,rec){
+ const prefix='kep.listing.1/',d=document.createElement('dialog');
+ d.className='kepBook';document.body.append(d);
+ let dirty=false;
+ function add(p,t,v,c){const x=document.createElement(t);if(c)x.className=c;if(v)x.textContent=v;p.append(x);return x}
+ function btn(p,t,f){const b=add(p,'button',t);b.type='button';b.onclick=f;return b}
+ function close(){if(!dirty||confirm('Chiudere senza salvare le modifiche?')){d.close();d.remove()}}
+ d.oncancel=e=>{e.preventDefault();close()};
+ const top=add(d,'div',null,'kbLine kbTop');
+ add(top,'b',row?'Scheda inserzione':'Inserzioni locali');btn(top,'Chiudi',close);
+ const main=add(d,'div',null,'kbMain');
+ const info=add(main,'small','Solo su questo browser · Esporta le schede per conservarne una copia.');
+ function read(key){return JSON.parse(localStorage.getItem(prefix+key)||'null')}
+ function all(){
+  const data=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(prefix))data.push(read(k.slice(prefix.length)))}
+  return data.sort((a,b)=>b.at-a.at)
+ }
+ const links=['Serghei','Giancarla','Vania','Tony King'];
+ const groups=[['Titoli',[['t1','Titolo 1'],['t2','Titolo 2'],['t3','Titolo 3']]],['Descrizione',[['body','Descrizione completa',9]]],['Specifiche',[['brand','Marca'],['category','Categoria'],['format','Formato / lotto'],['sku','SKU'],['ean','EAN'],['expiry','Scadenza'],['spec','Specifiche oggetto',7]]],['Prezzo e spedizione',[['price','Prezzo di vendita (€)'],['ship','Spedizione'],['weight','Peso pacco'],['notes','Note private',4]]],['Link eBay per profilo',links.map((l,i)=>['url'+i,l])]];
+ const keys=groups.flatMap(g=>g[1].map(f=>f[0])).concat('raw');
+ if(!row){
+  const bar=add(main,'div',null,'kbLine');
+  btn(bar,'Esporta',()=>{try{
+   const url=URL.createObjectURL(new Blob([JSON.stringify({kingSchede:1,items:all()})],{type:'application/json'}));
+   const a=add(main,'a');a.download='KING_Inserzioni.json';a.href=url;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }catch{alert('Esportazione non riuscita')}});
+  const file=add(main,'input');file.type='file';file.accept='.json';file.hidden=true;
+  btn(bar,'Importa',()=>file.click());
+  const q=add(main,'input');q.placeholder='Cerca prodotto, titolo o SKU';q.type='search';
+  const list=add(main,'div');
+  function show(){
+   list.replaceChildren();
+   try{for(const r of all()){
+    if(![r.name,r.t1,r.t2,r.t3,r.sku].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue;
+    btn(list,r.name+' ↗',()=>{close();kepLibrary({name:r.name,kpKey:r.key},(db.products||[]).find(x=>x.name===r.name))}).className='kbFull'
+   }if(!list.children.length)add(list,'small','Nessuna scheda trovata. Usa la spunta verde nel controllo profili.')}
+   catch{add(list,'small','Archivio locale non leggibile.')}
+  }
+  q.oninput=show;show();
+  file.onchange=async()=>{
+   let n=0;
+   try{
+    const obj=JSON.parse(await file.files[0].text());
+    if(obj.kingSchede!==1||!Array.isArray(obj.items)||!obj.items.every(x=>typeof x.name==='string'&&typeof x.key==='string'&&x.key.startsWith('name:')&&keys.every(k=>x[k]==null||typeof x[k]==='string')))throw Error();
+    const fresh=obj.items.filter(x=>!read(x.key));
+    if(!fresh.length)return alert('Nessuna nuova scheda. Quelle esistenti restano invariate.');
+    if(!confirm('Importare '+fresh.length+' schede nuove senza sostituire quelle esistenti?'))return;
+    for(const x of fresh){if(!read(x.key)){localStorage.setItem(prefix+x.key,JSON.stringify(x));n++}}
+    alert('Schede importate · '+n)
+   }catch{alert('Importazione interrotta. Controlla il file e lo spazio disponibile. Schede aggiunte · '+n)}
+   finally{file.value='';show();kingProfileList()}
+  };
+  d.showModal();return
+ }
+ let saved;
+ try{saved=read(row.kpKey)}catch{d.remove();alert('Scheda non leggibile. Nessuna modifica effettuata.');return}
+ add(main,'h3',row.name);
+ const initial=saved||{brand:rec?.brand,category:rec?.category,sku:rec?.catalogSku||rec?.sku,ean:rec?.ean,price:rec?.saleUnitPrice,format:rec?.format,t1:row.name};
+ const fields={},updates=[];
+ function section(title,open=false){const box=add(main,'details');box.open=open;add(box,'summary',title);return box}
+ async function copy(el,b){
+  if(!el.value)return;
+  try{await navigator.clipboard.writeText(el.value);b.textContent='Copiato';setTimeout(()=>b.textContent='Copia',1400)}
+  catch{el.focus();el.select();b.textContent='Selezionato'}
+ }
+ function ebay(v){try{const u=new URL(v);return u.protocol==='https:'&&/(^|\.)(ebay\.(it|com|de|fr|es|io|co\.uk)|ebay\.us)$/i.test(u.hostname)?u.href:''}catch{return ''}}
+ function field(p,[k,title,rows]){
+  const bar=add(p,'div',null,'kbLine'),lab=add(bar,'label',title);
+  const b=btn(bar,'Copia',()=>copy(el,b));
+  const el=fields[k]=add(p,rows?'textarea':'input');el.id='kepField_'+k;lab.htmlFor=el.id;if(rows)el.rows=rows;
+  el.value=initial[k]??'';
+  const isTitle=/^t\d$/.test(k),isUrl=k.startsWith('url');
+  const hint=isUrl?add(p,'a','Apri inserzione ↗'):isTitle?add(p,'small'):null;
+  if(isUrl){el.type='url';el.placeholder='https://…';hint.target='_blank';hint.rel='noopener noreferrer'}
+  function update(){
+   b.disabled=!el.value;
+   if(isTitle){const n=Array.from(el.value).length;hint.textContent=n+' / 80'+(n>80?' · Accorcia prima di pubblicare':'');hint.style.color=n>80?'#a34609':''}
+   if(isUrl){const href=ebay(el.value);hint.hidden=!href;if(href)hint.href=href;else hint.removeAttribute('href')}
+  }
+  updates.push(update);el.oninput=()=>{dirty=true;update()};update()
+ }
+ const paste=section('Incolla testo da Gemini o ChatGPT',!saved);
+ field(paste,['raw','Testo originale',6]);
+ const result=add(paste,'small');
+ btn(paste,'Riconosci campi',()=>{
+  const vals=Object.entries(kepParse(fields.raw.value)).filter(([k,v])=>v&&fields[k]);
+  if(!vals.length){result.textContent='Incolla prima il testo.';return}
+  const conflicts=vals.filter(([k,v])=>fields[k].value&&fields[k].value!==v);
+  if(conflicts.length&&!confirm('Sostituire i valori di '+conflicts.length+' campi già compilati? Puoi controllarli prima di salvare.'))return;
+  for(const [k,v] of vals)fields[k].value=v;
+  dirty=true;updates.forEach(f=>f());result.textContent=vals.length+' campi riconosciuti. Controlla i valori prima di salvare.'
+ });
+ for(const [i,[title,items]] of groups.entries()){
+  const box=section(title,i===0);
+  for(const item of items)field(box,item);
+  if(i===4){
+   const urls=[rec?.url,...(Array.isArray(rec?.links)?rec.links:[]).map(l=>l?.url||l)].map(ebay).filter(Boolean);
+   for(const url of new Set(urls)){const a=add(box,'a','Link eBay dal catalogo ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+  }
+ }
+ const foot=add(d,'div',null,'kbLine kbFoot');
+ add(foot,'small',saved?'Salvata il '+new Date(saved.at).toLocaleDateString('it-IT'):'Nuova scheda');
+ btn(foot,'✓ Salva scheda',()=>{
+  const obj={name:row.name,key:row.kpKey,at:Date.now()};
+  for(const k of keys){
+   const el=fields[k];obj[k]=el.value;
+   if(k.startsWith('url')&&el.value&&!ebay(el.value)){el.closest('details').open=true;el.focus();alert('Controlla il link eBay HTTPS.');return}
+  }
+  try{
+   if(read(row.kpKey)?.at!==saved?.at&&!confirm('La scheda è cambiata in un’altra finestra. Sovrascriverla?'))return;
+   localStorage.setItem(prefix+row.kpKey,JSON.stringify(obj))
+  }catch{alert('Salvataggio non riuscito. Controlla lo spazio nel browser.');return}
+  dirty=false;close();kingProfileList()
+ });
+ d.showModal();
+}
+
+function kingProfileList(rows,reset=false){
  const panel=$('kpCheck');if(!panel)return;
  if(rows)panel.kingRows=rows;
  if(!panel.open)return;
+ if(reset){$('kpWho').value='';$('kpView').value='all'}
+ const editing=panel.kpEditing??=new Set();
  const data=panel.kingRows||[],who=$('kpWho').value,filter=$('kpView').value;
- const profiles=who?[who]:['Serghei','Giancarla','Vania','Monene'];
+ const profiles=['Serghei','Giancarla','Vania','Monene'];
  const label=n=>n==='Monene'?'Tony King':n==='Tonio'?'Tonio (archivio)':n;
- const ids={Serghei:'JA0YjS',Giancarla:'fl6eCS',Vania:'9Kg7kp',Monene:'VXY8Vl'};
+ const paths={Serghei:'usr/serda6262',Giancarla:'str/kingintegratorialimentari',Vania:'usr/va_453875',Monene:'usr/tonykingintegratorialimentari'};
+ let memory={};
+ try{memory=window.KingEbayProfiles?.memory()?.accounts||{}}catch{}
  const counts={yes:0,no:0,unknown:0},host=$('kpRows');
  host.replaceChildren();
  function add(parent,tag,text,cls){
@@ -4043,27 +4231,56 @@ function kingProfileList(rows){
  let blocked=false,unresolved=0;
  data.forEach((row,i)=>{
   if(!row.kpKey){unresolved++;return}
-  const entries=[];
+  const edit=editing.has(row.kpKey),entries=[];let active=0;
   for(const n of profiles){
    const key='kep.check.v1/'+n+'/'+row.kpKey;
    let saved=null;
    try{saved=JSON.parse(localStorage.getItem(key))}catch{blocked=true}
    const state=['yes','no'].includes(saved?.state)?saved.state:'unknown';
-   counts[state]++;
-   if(filter==='all'||filter===state||(filter==='todo'&&state!=='yes'))entries.push({n,key,state,at:saved?.at});
+   if(state==='yes')active++;
+   if(!who||who===n)counts[state]++;
+   if(!edit&&who&&who!==n)continue;
+   if(edit||filter==='all'||filter===state||(filter==='todo'&&state!=='yes'))entries.push({n,key,state,at:saved?.at});
   }
   if(!entries.length)return;
   const card=add(host,'article');
-  add(card,'strong',(i+1)+'. '+row.name);
+  if(edit)card.className='kpEditing';
+  const product=(db.products||[]).find(p=>p.name?.trim()===row.name),stock=(db.stock||[]).find(p=>p.name?.trim()===row.name);
+  const rec=product||stock;
+  const head=add(card,rec?'a':'div',null,'kpHead');
+  if(rec)head.href='?page='+(product?'prodotti':'magazzino')+'&find='+encodeURIComponent(product&&kingSkuOf(product)||row.name);
+  const pic=add(head,'span','📦','kpPic');
+  for(const item of [product,stock]){
+   if(!item)continue;
+   const src=kingImageSource(item.imageUrl)||kingImageSource(kingPhotoFor(item));
+   if(src){pic.textContent='';const img=add(pic,'img');img.alt=row.name;img.loading='lazy';img.onerror=()=>pic.textContent='📦';img.src=src;break}
+  }
+  add(head,'span',(i+1)+'. '+row.name+(rec?' ↗':''));
+  const tools=add(card,'div',null,'kpTools');
+  add(tools,'strong',active+' su 4 attive');
+  const btn=add(tools,'button',edit?'Fine':'✎ Modifica');
+  let hasSheet=false;
+  try{hasSheet=!!localStorage.getItem('kep.listing.1/'+row.kpKey)}catch{}
+  const book=add(tools,'button',hasSheet?'✓ Scheda':'✓ Crea','kepTick');
+  book.type='button';book.dataset.saved=String(hasSheet);
+  book.setAttribute('aria-label',(hasSheet?'Apri':'Crea')+' scheda inserzione '+row.name);
+  book.onclick=()=>kepLibrary(row,rec);
+  btn.type='button';btn.setAttribute('aria-pressed',String(edit));
+  btn.onclick=()=>{if(edit)editing.delete(row.kpKey);else editing.add(row.kpKey);kingProfileList()};
+  if(edit)add(card,'small','Tutti i profili · Cambia lo stato per correggerlo. Il salvataggio è immediato.');
   const history=Object.entries(row.kpSales||{}).map(([n,q])=>label(n)+' '+q).join(' · ');
-  add(card,'small','Venduti in totale '+row.qty+' pz'+(history?' · '+history:''));
+  add(card,'small','Storico · '+row.qty+' pz'+(history?' · '+history:''));
   const grid=add(card,'div',null,'kpGrid');
   for(const {n,key,state,at} of entries){
-   const cell=add(grid,'div'),link=add(cell,'a',label(n)+' ↗');
-   let user='';
-   try{user=window.KingEbayProfiles?.memory()?.accounts?.[n]?.user}catch{}
-   link.href=n==='Giancarla'&&user==='kingintegratorialimentari'?'https://www.ebay.it/str/kingintegratorialimentari':user?'https://www.ebay.it/usr/'+encodeURIComponent(user):'https://ebay.io/m/'+ids[n];
+   const cell=add(grid,'div',null,'kpAccount'),link=add(cell,'a');
+   link.href='https://www.ebay.it/'+paths[n];
    link.target='_blank';link.rel='noopener noreferrer';
+   link.setAttribute('aria-label','Apri '+label(n)+' su eBay');
+   try{
+    const src=window.KingEbayProfiles?.picture(memory[n]||{},n);
+    if(src&&src.startsWith('data:image/')){const avatar=add(link,'img');avatar.alt='';avatar.onerror=()=>avatar.remove();avatar.src=src}
+   }catch{}
+   add(link,'span',label(n)+' ↗');
    const sel=add(cell,'select');sel.setAttribute('aria-label',row.name+' · '+label(n));
    for(const [k,v] of [['unknown','Da verificare'],['yes','Attiva'],['no','Mancante']])sel.add(new Option(v,k));
    sel.value=state;sel.dataset.state=state;
@@ -4073,6 +4290,7 @@ function kingProfileList(rows){
      if(sel.value==='unknown')localStorage.removeItem(key);
      else localStorage.setItem(key,JSON.stringify({state:sel.value,at:Date.now()}));
     }catch{sel.value=state;alert('Verifica non salvata. Controlla lo spazio disponibile nel browser.');return}
+    editing.add(row.kpKey);
     kingProfileList();
    };
   }
