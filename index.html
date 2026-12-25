@@ -4369,6 +4369,61 @@ function kepParse(raw){
  if(!recognised)out.body=raw.trim();
  return out;
 }
+async function kepRemoteListing(ref,auto,current,show){
+ const key='kep.remote.v1/'+ref;
+ const cfg=JSON.parse(localStorage.getItem('king_sync_cfg_v1')||'{}');
+ const token=sessionStorage.getItem('KING_SYNC_TOKEN');
+ if(!token||cfg.enabled===false)throw Error('Apri SYNC e collega l’archivio privato.');
+ const owner=cfg.owner||'Bananaroot',repo=cfg.repo||'king-sync-test',branch=cfg.branch||'main';
+ const api='https://api.github.com/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(repo);
+ const contents=api+'/contents/';
+ const suffix='?ref='+encodeURIComponent(branch);
+ async function request(url,body){
+  const res=await fetch(url,{method:body?'PUT':'GET',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'},cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(16000),body:body?JSON.stringify(body):undefined});
+  if(!res.ok)throw Error('GitHub · HTTP '+res.status);
+  return res.json()
+ }
+ const scope=api+'/'+branch;
+ let job=JSON.parse(localStorage.getItem(key)||'null');
+ if(job?.scope!==scope||!/^([a-f0-9]{32})$/.test(job?.id))job=null;
+ if(job?.values&&auto)return job.values;
+ if(!job||job.values||job.failed&&!auto||Date.now()-job.time>300000&&!auto){
+  const meta=await request(api);
+  if(!meta.private||meta.default_branch!==branch)throw Error('Serve il ramo principale dell’archivio privato SYNC.');
+  const path='.github/workflows/king-lettore.yml';
+  try{await request(contents+path+suffix)}catch(e){
+   if(e.message.endsWith('404'))throw Error('Lettore da attivare in '+owner+'/'+repo+' → '+path);
+   throw e
+  }
+  if(!current())return;
+  const id=crypto.randomUUID().replaceAll('-','');
+  await request(contents+'king-ebay-read/'+id+'.json',{message:'KING · lettura eBay',branch,content:btoa(JSON.stringify({link:kepHref(ref),state:'pending'}))});
+  job={id,time:Date.now(),scope};
+  localStorage.setItem(key,JSON.stringify(job))
+ }
+ for(let i=0;i<24&&current();i++){
+  show('GitHub · lettura in corso. Puoi riaprire la scheda più tardi.');
+  if(i||Date.now()-job.time<4000)await new Promise(r=>setTimeout(r,5000));
+  if(!current())return;
+  const result=await request(contents+'king-ebay-read/'+job.id+'.json'+suffix);
+  const doc=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(result.content),c=>c.charCodeAt(0))));
+  if(doc.link!==kepHref(ref))throw Error('Fonte diversa. Nessun campo modificato.');
+  if(doc.state==='pending'){
+   if(Date.now()-job.time>300000)break;
+   continue
+  }
+  const v=doc.values;
+  if(doc.state!=='done'||!v||!/^\d{9,14}$/.test(v.number)||kepId(ref)&&kepId(ref)!==v.number||!v.t1){
+   localStorage.setItem(key,JSON.stringify({...job,failed:true}));
+   throw Error('Lettura eBay non riuscita. Verifica l’inserzione e riprova con Precompila.')
+  }
+  if(v.body)localStorage.setItem(key,JSON.stringify({...job,values:v}));
+  else localStorage.setItem(key,JSON.stringify({...job,failed:true}));
+  return v
+ }
+ if(current())throw Error('Ancora in attesa. Controlla Actions → KING lettore eBay e riapri la scheda.')
+}
+
 function kepLibrary(row,rec,focusLink=false){
  const prefix='kep.listing.1/',d=document.createElement('dialog');
  d.className='kepBook';document.body.append(d);
@@ -4378,7 +4433,7 @@ function kepLibrary(row,rec,focusLink=false){
  function close(){if(!dirty||confirm('Chiudere senza salvare le modifiche?')){d.close();d.remove()}}
  d.oncancel=e=>{e.preventDefault();close()};
  const top=add(d,'div',null,'kbLine kbTop');
- add(top,'b',row?'Scheda inserzione':'Schede inserzioni');btn(top,'Chiudi',close);
+ add(top,'b',row?'Scheda inserzione · V4':'Schede inserzioni');btn(top,'Chiudi',close);
  const main=add(d,'div',null,'kbMain');
  const info=add(main,'small','Schede e stati · '+document.querySelector('.kepSync').textContent,'kepSync');
  function read(key){return JSON.parse(localStorage.getItem(prefix+key)||'null')}
@@ -4388,7 +4443,7 @@ function kepLibrary(row,rec,focusLink=false){
   return data.sort((a,b)=>b.at-a.at)
  }
  const links=['Serghei','Giancarla','Vania','Tony King'];
- const groups=[['Titoli',[['t1','Titolo 1'],['t2','Titolo 2'],['t3','Titolo 3']]],['Descrizione',[['body','Descrizione completa',9]]],['Specifiche',[['brand','Marca'],['category','Categoria'],['format','Formato / lotto'],['sku','SKU'],['ean','EAN'],['expiry','Scadenza'],['photo','Foto eBay (URL)'],['spec','Specifiche oggetto',7]]],['Prezzo e spedizione',[['price','Prezzo di vendita (€)'],['ship','Spedizione'],['weight','Peso pacco'],['notes','Note private',4]]],['Link eBay per profilo',links.map((l,i)=>['url'+i,l])]];
+ const groups=[['Titoli',[['t1','Titolo 1 · originale o nome del prodotto'],['t2','Titolo 2 · alternativa fino a 80 caratteri'],['t3','Titolo 3']]],['Descrizione',[['body','Descrizione completa',9]]],['Specifiche',[['brand','Marca'],['category','Categoria'],['format','Formato / lotto'],['sku','SKU'],['ean','EAN'],['expiry','Scadenza'],['photo','Foto eBay (URL)'],['spec','Specifiche oggetto',7]]],['Prezzo e spedizione',[['price','Prezzo di vendita (€)'],['ship','Spedizione'],['weight','Peso pacco'],['notes','Note private',4]]],['Link eBay per profilo',links.map((l,i)=>['url'+i,l])]];
  const keys=groups.flatMap(g=>g[1].map(f=>f[0])).concat('raw','source');
  if(!row){
   const bar=add(main,'div',null,'kbLine');
@@ -4474,6 +4529,12 @@ function kepLibrary(row,rec,focusLink=false){
  for(const v of lookup.codes.length?lookup.codes:[lookup.sku])btn(srcBox,'Usa SKU '+v,()=>apply({sku:v}));
  const sources=kepOptions(row,lookup,read(row.kpKey.split('|eBay=')[0])||initial);
  const choices=sources.list;
+ const isSerum=/^truskin\b/i.test(row.name.trim())&&!/lotto|doppio|triplo|[23]\s*x|x\s*[23]\b/i.test(row.name);
+ const sample=isSerum?'800501873450':String(lookup.sku)==='18132'?'800784061688':'';
+ if(sample&&!choices.some(x=>x.ref===sample)&&!choices.some(x=>x.ref==='https://ebay.io/m/e1CoP9'&&sample==='800784061688')){
+  choices.push({ref:sample,url:kepHref(sample),where:'Copia eBay',label:isSerum?'Serghei · TruSkin singolo 30 ml':'Serghei · Berberina 90 compresse'});
+  if(!sources.url&&!initial.source&&(!isSerum||/^truskin$/i.test(row.name.trim())))sources.url=kepHref(sample)
+ }
  const source=add(srcBox,'input');source.placeholder='Link o numero oggetto eBay';source.value=row.chosen||sources.url||initial.source||'';
  fields.source=source;
  const resolved=new Map();
@@ -4516,9 +4577,35 @@ function kepLibrary(row,rec,focusLink=false){
   promptLink.textContent=resolved.has(kepRef(source.value))?'Numero associato · '+resolved.get(kepRef(source.value)):kepId(source.value)?'':kepRef(source.value)?'Link breve riconosciuto. Puoi salvarlo anche senza numero oggetto.':'Aggiungi il link eBay o il numero oggetto, poi premi Precompila.';
  }
  source.oninput=()=>{label.textContent=choice()?'Fonte · '+choice().label:'';dirty=true;revision++;updateLink();draw();status.textContent=''};updateLink();
+ function alternate(v){
+  const clean=x=>String(x||'').trim().replace(/\s+/g,' ');
+  const words=x=>clean(x).toLowerCase().replace(/[^a-z0-9àèéìòù]+/gi,' ').trim().split(' ');
+  let title=clean(v.t1);
+  while(title.length>80)title=title.replace(/\s*\S+$/,'');
+  if(!title)return '';
+  const spec=String(v.spec||'').split('\n');
+  const get=re=>spec.find(l=>re.test(l))?.split(':').slice(1).join(':').trim();
+  const candidates=[v.brand,get(/^marca:/i),v.format,get(/^volume:/i),get(/^formulazione:/i),get(/^tipo:/i)?.split('/')[0],get(/^caratteristiche:/i)?.split(',')[0],get(/^reparto:/i)];
+  let best=title;
+  function extend(start,t,used){
+   if(t.length>best.length)best=t;
+   if(best.length===80)return;
+   for(let i=start;i<candidates.length;i++){
+    const part=clean(candidates[i]);
+    if(!part||part.length>32||t.length+1+part.length>80||words(part).every(x=>used.has(x)))continue;
+    extend(i+1,t+' '+part,new Set([...used,...words(part)]))
+   }
+  }
+  extend(0,title,new Set(words(title)));
+  return best===clean(v.t1)?'':best
+ }
  function fillFromListing(values,auto){
-  const vals={...values};if(vals.t1&&fields.t1.value===vals.t1)delete vals.t1;
-  if(lookup.codes.length)delete vals.sku;
+  if(values.t1&&!values.t2&&!fields.t2.value)values={...values,t2:alternate(values)};
+
+  const vals={...values};
+  if(!saved&&vals.photo&&fields.photo.value===initial.photo)fields.photo.value='';
+  if(vals.t1&&fields.t1.value===vals.t1)delete vals.t1;
+  delete vals.sku;
   if(auto){
    for(const k of Object.keys(vals)){
     if(fields[k]?.value&&!(k==='t1'&&!saved&&fields.t1.value===initial.t1))delete vals[k];
@@ -4527,16 +4614,30 @@ function kepLibrary(row,rec,focusLink=false){
   }
   apply(vals);
  }
+ // Copie di inserzioni pubbliche, indicizzate per numero oggetto.
+ const listingCopies={'800501873450':{"t1": "TruSkin Siero Viso Vitamina C Acido Ialuronico e Vitamina E Antirughe 30ml", "body": "TruSkin Siero Viso alla Vitamina C con Acido Ialuronico e Vitamina E - 30 ml\n\nDona luminosita e freschezza alla pelle del viso con TruSkin Vitamin C Facial Serum, un siero viso pensato per la routine quotidiana anti-eta e illuminante.\n\nPunti di forza del prodotto:\n\n🟠 Vitamina C: aiuta a illuminare l incarnato spento e a uniformare il tono della pelle.\n\n🟣 Acido Ialuronico: favorisce l idratazione e dona alla pelle un aspetto piu morbido e levigato.\n\n🟢 Vitamina E: supporta l azione antiossidante contro lo stress quotidiano e i segni del tempo.\n\n🔴 Texture leggera: si assorbe in fretta senza ungere, adatta a tutti i tipi di pelle.\n\nDettagli del prodotto:\n\nBrand: TruSkin\n\nFormato: 30 ml (1 fl oz) con contagocce\n\nCondizione: Nuovo, mai aperto\n\nModalita d uso: applicare qualche goccia su viso e collo puliti e asciutti, mattina o sera, massaggiando fino ad assorbimento prima della crema.\n\nSpedizione: prodotto nuovo e imballato con cura per il trasporto.\n\nAvvertenze: solo per uso esterno. Evitare il contatto diretto con gli occhi. Tenere fuori dalla portata dei bambini.", "brand": "TruSkin", "format": "30 ml", "photo": "https://i.ebayimg.com/images/g/1LIAAeSwwNtqP4-0/s-l1600.webp", "spec": "Condizione: Nuovo\nMateriali provenienti da: Korea\nPaese di origine: Corea del Nord (Repubblica Popolare Democratica di Corea)\nFragranza: Aloe, A base di erbe, Arancione, Cetriolo, Eucalipto, Arancia\nTipo di pelle: Pelle normale\nUso principale: Antinvecchiamento, Arrossamento, Gonfiore, Compattamento della pelle, Fatica, Idratazione, Impurità, Luminosità, Macchie, Macchie di età, Macchie scure, Nutriente, Regime, Ricostituente, Rughe, Rivitalizzante, Schiarente\nDurata dopo l'apertura (PAO): 12M\nCaratteristica del materiale: A base vegetale, Vegano\nFormato: Formato standard\nParte del corpo: Faccia, Collo, Braccio\nTipo: Correttore delle macchie\nVolume: 30 ml\nMarca: TruSkin\nIngredienti attivi: acido ialuronico, jojoba, vitamina C, vitamina e\nVantaggi del prodotto: Anti-età,Illuminante,Macchie,Macchie Scure,Rughe\nReparto: Unisex\nLinea prodotto: Skin Care koreana\nFormulazione: Siero\nIngredienti: Collagene, Dexpantenolo (provitamina B5), Vitamin c, Acqua\nPrincipi attivi: Acido ialuronico, Acido glicolico, Acido lattico"},'800784061688':{"t1": "OstroVit Berberina Integratore Alimentare Glucosio Colesterolo Cuore 90 Ca Vegan", "body": "OSTROVIT BERBERINE | Supporto Naturale per Metabolismo e Benessere Cardiovascolare\nPrenditi cura del tuo equilibrio metabolico con OstroVit Berberine.\n\nUn integratore di altissima qualità formulato per offrire un supporto a 360 gradi per l'organismo, ideale per chi cerca un alleato naturale per la propria routine quotidiana.\n\n🌟 I 5 BENEFICI CHIAVE DELLA NOSTRA FORMULA:\n\n🔴 LIVELLI NORMALI DI GLUCOSIO: La berberina contribuisce al mantenimento di normali livelli di glucosio nel sangue.\n\n🟢 METABOLISMO GRASSI E COLESTEROLO: Supporta in modo naturale il normale metabolismo di grassi e colesterolo.\n\n🔵 SALUTE DIGESTIVA: Favorisce la normale funzionalità del sistema digerente e il benessere intestinale.\n\n🟡 SALUTE CARDIOVASCOLARE: Contribuisce al normale funzionamento del cuore e della circolazione del sangue.\n\n🟣 100% VEGAN FRIENDLY: Una formula pura, adatta a uno stile di vita vegano e a un'alimentazione equilibrata. \n\n🔬 SPECIFICHE DEL PRODOTTO:\n• Formato base: Flacone da 90 compresse (tabs)\n• Formulazione: 10 mg di Berberina per singola compressa\n• Qualità garantita: Prodotto in Polonia secondo i più alti standard \n\n📦 GARANZIA DEL TUO NEGOZIO PRO:\n• Prodotto 100% originale, nuovo e sigillato\n• Reso sempre disponibile per un acquisto sicuro\n• Spedizione rapida, sicura e tracciabile dall'Italia", "brand": "OstroVit", "format": "90 compresse", "category": "Integratori alimentari · 180960", "photo": "https://i.ebayimg.com/images/g/zG8AAeSwV19qy-Em/s-l1600.webp", "price": "13,29", "expiry": "2028", "spec": "Condizione: Nuovo\nPaese di origine: Polonia\nUso principale: Supporto per la glicemia, Salute digestiva, Supporto per il controllo del colesterolo, Salute cardiovascolare\nMPN: LAB280804\nCaratteristiche: Vegano\nData di scadenza: 2028\nEtichetta nutrizionale: Sì\nTipo: Integratore Alimentare / Berberina\nPeso: 94 g\nMarca: OstroVit\nDosaggio: 10 mg\nNumero di pillole: 90\nReparto: Unisex\nFormulazione: Compresse\nIngredienti: Cellulosa microcristallina, Estratto di radice di Berberis aristata, Biossido di silicio\nTipo di dieta: Vegano\nPrincipi attivi: Berberina"}};
+ function useListingCopy(){
+  const ref=kepRef(source.value),num=kepId(ref)||resolved.get(ref);
+  const copy=listingCopies[num];
+  if(!copy||lot()||(num==='800784061688'?String(lookup.sku)!=='18132':!isSerum))return false;
+  const values={...copy};
+  if(fields.t1.value===row.name&&!saved?.t1)fields.t1.value='';
+  if(!saved&&fields.photo.value===initial.photo)fields.photo.value='';
+  fillFromListing(values,true);
+  status.textContent=(fields.body.value===copy.body?'Descrizione originale eBay · '+num:'Descrizione esistente mantenuta')+' · Copia del 25/12/2026. Controlla prezzo e scadenza prima di salvare.';
+  return true
+ }
  function prefill(auto=false){
   const id=kepRef(source.value);
   revision++;
   updateLink();
   if(!id){srcBox.open=true;promptLink.textContent=source.value?'Collegamento non riconosciuto come inserzione. Usa il numero oggetto.':'Aggiungi link eBay o numero oggetto, poi premi Precompila.';if(!auto)source.focus();return}
-  if(auto&&saved?.body?.trim()&&saved?.t1?.trim()&&kepRef(saved.source)===id){
+  if(auto&&saved?.body?.trim()&&saved?.t1?.trim()&&saved?.spec?.trim()&&kepRef(saved.source)===id){
    status.textContent=saved.body.startsWith('Offerta X3 – '+row.name)?'Bozza X3 locale salvata. Verifica il prezzo del lotto.':'✓ Scheda salvata recuperata. Usa Precompila per aggiornarla.';return
   }
+  if(auto&&!localStorage.getItem('kep.remote.v1/'+id)&&useListingCopy())return;
   if(id==='318908597127'&&!lookup.vit&&!/calci/i.test(row.name)){status.textContent='Verifica la variante con calcio prima di usare questa fonte.';return}
-  if(auto&&Date.now()-Number(sessionStorage.getItem('kep.try/'+id)||0)<60000){fallback(id,'Lettura già tentata.');return}
+  if(auto&&!localStorage.getItem('kep.remote.v1/'+id)&&Date.now()-Number(sessionStorage.getItem('kep.try/'+id)||0)<60000){fallback(id,'Lettura già tentata.');return}
   sessionStorage.setItem('kep.try/'+id,Date.now());
   return readListing(auto)
  }
@@ -4591,9 +4692,30 @@ function kepLibrary(row,rec,focusLink=false){
   const archived=archive.find(x=>x.body?.trim()&&(kepRef(x.source)===id||number&&(kepId(x.source)||kepId(x.canonical))===number));
   if(auto&&archived&&!fields.body.value){
    fillFromListing({body:archived.body,t1:archived.t1},true);
-   if(archived.t1)return status.textContent='Testo recuperato dalla stessa inserzione in archivio. Verifica e salva.'
+   if(archived.t1&&archived.spec&&fields.spec.value)return status.textContent='Testo recuperato dalla stessa inserzione in archivio. Verifica e salva.'
+  }
+  async function remote(){
+   if(!current())return;
+   try{
+    const v=await kepRemoteListing(id,auto,current,msg=>status.textContent=msg);
+    if(!current()||!v)return;
+    if(number&&number!==v.number)return fallback(id,'Il numero oggetto non coincide.');
+    resolved.set(id,v.number);updateLink();draw();
+    const vals=kepImprove('Titolo: '+v.t1+'\nSpecifiche dell’oggetto\n'+(v.spec||''));
+    vals.t1=v.t1;vals.spec=v.spec||'';vals.body=v.body||'';
+    if(v.price)vals.price=v.price;
+    if(v.category)vals.category=v.category;
+    if(v.shipping)vals.ship=v.shipping;
+    if(v.seller)vals.spec+='\nVenditore eBay: '+v.seller;
+    if(v.photos?.length)vals.spec+='\nFoto originali:\n'+v.photos.join('\n');
+    if(/^https:\/\/(?:[a-z0-9-]+\.)*ebayimg\.com\//i.test(v.photo))vals.photo=v.photo;
+    if(fields.t1.value===row.name&&!saved?.body&&!saved?.t1)fields.t1.value='';
+    fillFromListing(vals,auto);
+    status.textContent=!v.body?'Titolo letto, descrizione non disponibile. Riprova con Precompila.':fields.body.value===v.body?'✓ Testo eBay · '+v.number+' · Controlla e salva la scheda.':'Testo precedente conservato. Controlla i campi.';
+   }catch(e){if(current()){const copied=useListingCopy();status.textContent=(copied?'Copia locale disponibile. ':'')+e.message}}
   }
   status.textContent='Lettura in corso…';
+  if(auto&&localStorage.getItem('kep.remote.v1/'+id))return remote();
   // Facoltativo. Solo URL HTTPS del proprio lettore, senza slash finale.
   const reader='';
   async function load(url,kind){
@@ -4631,7 +4753,7 @@ function kepLibrary(row,rec,focusLink=false){
     }catch{}
    }
    if(!current())return;
-   if(!number)return fallback(id,'Impossibile seguire il link breve dal browser.');
+   if(!number)return await remote();
    if(!kepId(id)){resolved.set(id,number);updateLink();draw()}
    if(reader&&!data)try{await load(reader+'/item/'+number,'serverItem')}catch{}
    if(!current())return;
@@ -4650,7 +4772,7 @@ function kepLibrary(row,rec,focusLink=false){
    if(body)values.body=body;
    fillFromListing(values,auto);
    if(body)status.textContent=fields.body.value===body?'Descrizione letta · '+number+'. Verifica e salva la scheda.':'Descrizione esistente mantenuta.';
-   else fallback(id,data?'Lettura parziale.':'Descrizione non accessibile · '+number+'. Controlla rete e permessi di lettura eBay.');
+   else await remote();
   }catch{if(current())fallback(id,'Lettura non riuscita.')}
  }
  btn(srcBox,'Incolla solo descrizione',()=>{
@@ -4700,6 +4822,11 @@ function kepLibrary(row,rec,focusLink=false){
    for(const x of choices){const a=add(box,'a',x.label+' ↗');a.href=kepHref(x.url);a.target='_blank';a.rel='noopener noreferrer'}
   }
  }
+ btn(srcBox,'Copia scheda completa',async()=>{
+  const text=groups.slice(0,4).flatMap(([g,items])=>items.filter(([k])=>k!=="notes"&&fields[k].value).map(([k,l])=>l+' · '+fields[k].value)).join('\n\n');
+  try{await navigator.clipboard.writeText(text);status.textContent='Scheda copiata. Note private escluse.'}
+  catch{const tmp=add(srcBox,'textarea');tmp.value=text;tmp.focus();tmp.select();status.textContent='Seleziona Copia sul telefono.'}
+ });
  const reuse=section('Riusa inserzione e foto',false);
  reuse.classList.add('kr');
  const select=(p,label,opts)=>{
