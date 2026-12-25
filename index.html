@@ -1113,6 +1113,11 @@ aria-live="polite"></div>
 <section id="bestseller" class="page">
 <div class="card king-sales-dashboard">
 <div class="actions"><label for="kingSalesPeriod" style="margin:0">Periodo <select id="kingSalesPeriod" onchange="kingRenderSalesDashboard()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><label for="kingSalesSort" style="margin:0">Classifica <select id="kingSalesSort" onchange="kingRenderSalesDashboard()"><option value="qty">Pezzi venduti</option><option value="profit">Margine stimato</option></select></label></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:12px 0 3px">
+<h4 id="kingSalesHeading" style="margin:0;font-size:16px">🏆 Top prodotti venduti</h4>
+<select id="kingSalesLimit" aria-label="Numero di prodotti in classifica" onchange="kingRenderSalesDashboard()" style="box-sizing:border-box;width:auto;min-width:86px;height:40px;padding:4px;margin:0;border:1px solid #bfd4e1;border-radius:10px;background:#f5fafc;color:#203e53;font:600 13px system-ui">
+<option value="10">Top 10</option><option value="15" selected>Top 15</option><option value="20">Top 20</option><option value="30">Top 30</option><option value="all">Tutti</option>
+</select></div>
 <div id="kingSalesLeaderboard"></div><div class="stats" id="kingSalesSummary"></div>
 <small>Gli ordini precedenti senza data compaiono solo in «Tutto lo storico». Un margine viene calcolato solo quando sono disponibili prezzo di vendita e costo d'acquisto.</small>
 </div>
@@ -3964,9 +3969,12 @@ function kingRenderSalesDashboard(){
  const list=[...items.values()].sort((a,b)=>sort==='profit'?b.profit-a.profit||b.qty-a.qty:b.qty-a.qty||b.profit-a.profit);
  const boxes=[['Ordini',orders],['Pezzi venduti',units],['Margine stimato*',pricedUnits?kingSalesEuro(knownProfit):'—']];
  summary.innerHTML=boxes.map(([label,val])=>`<div class="stat"><b style="font-size:21px">${esc(String(val))}</b><small>${esc(label)}</small></div>`).join('');
+ const size=$('kingSalesLimit').value;
+ const limit=size==='all'?list.length:Number(size)||15;
+ $('kingSalesHeading').textContent=sort==='profit'?'💰 Prodotti per margine':'🏆 Top prodotti venduti';
  if(!list.length){target.innerHTML='<p>Nessuna vendita registrata per il periodo selezionato.</p>';return;}
  const max=Math.max(1,...list.map(x=>sort==='profit'?Math.max(0,x.profit):x.qty));
- target.innerHTML=`<h4 style="margin:14px 0 9px">${sort==='profit'?'💰 Prodotti per margine':'🏆 Top prodotti venduti'}</h4>`+list.slice(0,10).map((x,i)=>{
+ target.innerHTML=list.slice(0,limit).map((x,i)=>{
   const width=Math.max(0,Math.min(100,100*(sort==='profit'?Math.max(0,x.profit):x.qty)/max));
   const winner=i===0;
   const badge='';
