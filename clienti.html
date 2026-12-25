@@ -465,12 +465,32 @@ for(const [k,names] of Object.entries({IT:['italy','italia','ita'],DE:['germany'
 let geoChoice='';
 function geoOrder(o){
  const addr=o.shippingAddress||o.deliveryAddress||o.customerAddress||o.address;
- for(const v of [o.shippingCountryCode,o.shippingCountry,addr?.countryCode,addr?.country,o.countryCode,o.country]){
-  const n=norm(v);if(!n||['other','altro','altro paese','🌍 altro paese'].includes(n))continue;
+ const country=v=>{
+  const n=norm(v);
+  if(!n||['other','altro','altro paese','🌍 altro paese','unknown','n/d','n.d.','eu','europa','-'].includes(n))return '';
+  if(/^(?:🇩🇪\s*)?(?:de|deu|germany|germania|deutschland)(?:\s*[-·(\/]?\s*(?:de|deu|germany|germania|deutschland)\)?)?$/.test(n))return 'DE';
   return geoNames.get(n)||'outside';
+ };
+ for(const v of [o.shippingCountryCode,o.shippingCountry,addr?.countryCode,addr?.country,o.countryCode]){
+  const code=country(v);if(code)return code;
  }
+ const saved=country(o.country);
+ if(saved&&saved!=='IT'&&saved!=='outside')return saved;
  const last=norm(typeof addr==='string'?addr.split(/[,;\n]/).pop():'');
- return (last.length>2&&geoNames.get(last))||'';
+ if(!saved&&last.length>2&&geoNames.has(last))return geoNames.get(last);
+ // Il riferimento incollato da eBay può contenere l'intero indirizzo seguito dal telefono.
+ for(const field of [addr,o.buyerAddress,o.fullAddress,o.ref]){
+  if(typeof field!=='string')continue;
+  const text=norm(field);
+  const match=/(?:^|[\s,;|])(?:germany|germania|deutschland)(?=$|[\s,;|.+()])/i.exec(text);
+  if(!match)continue;
+  const before=text.slice(0,match.index),after=text.slice(match.index+match[0].length);
+  if(/\b(?:via|viale|piazza|corso|largo|vicolo|strada)\s*$/.test(before))continue;
+  const tel=/^[\s,;|.()–:-]*(?:(?:tel\.?|telefono|phone|cellulare)\s*:?\s*)?(?:\+\s*49|0049)(?:[\s().\/-]*\d){6,}/.test(after);
+  const postal=/\b\d{5}\s+[^\d]{2,70}$/.test(before);
+  if(tel || (postal && /^[\s,;|.()–:-]*(?:$|tel|phone|\+|00|ordine)/.test(after)) || (!saved && !after.trim()))return 'DE';
+ }
+ return saved;
 }
 function geoSet(c){return [...new Set(c.orders.map(x=>geoOrder(x.record)).filter(Boolean))]}
 function geoFilter(){
