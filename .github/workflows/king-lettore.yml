@@ -30,7 +30,7 @@ jobs:
               with urllib.request.urlopen(req,timeout=20) as res:return json.load(res)
           def read_offer(link):
               full=re.fullmatch(r'https://www\.ebay\.it/itm/(\d{9,14})',link)
-              if not full and not re.fullmatch(r'https://ebay\.(?:io/m|us(?:/m)?)/[A-Za-z0-9_-]{3,80}',link):raise ValueError()
+              if not full and not re.fullmatch(r'https://ebay\.(?:io/m|us(?:/m)?)/[A-Za-z0-9_-]{3,80}',link):raise ValueError('Formato link non supportato')
               def allow(route):
                   u=urllib.parse.urlparse(route.request.url)
                   if u.scheme=='https' and re.fullmatch(r'(?:[a-z0-9-]+\.)*(?:ebay\.(?:com|it|fr|es|de|co\.uk|io|us|be|nl|at|com\.au|ca)|ebaydesc\.com|ebaystatic\.com|ebayimg\.com)',u.netloc) and route.request.resource_type not in ('image','media','font'):
@@ -40,13 +40,14 @@ jobs:
                   browser=pw.chromium.launch(channel='chrome',env={k:v for k,v in os.environ.items() if k in ('HOME','PATH','LANG','TMPDIR')})
                   page=browser.new_page(locale='it-IT',service_workers='block')
                   page.route('**/*',allow)
-                  page.goto(link,wait_until='domcontentloaded',timeout=30000)
+                  response=page.goto(link,wait_until='domcontentloaded',timeout=30000)
+                  print('HTTP:', response.status if response else 'nessuna risposta', 'URL:', page.url.split('?')[0], flush=True)
                   return extract(page,full[1] if full else '')
           def extract(page,expected):
               head=page.locator('.x-item-title__mainTitle').first
               head.wait_for(timeout=20000)
               item=re.match(r'https://(?:www\.|m\.)?ebay\.(?:it|com|de|fr|es|co\.uk|be|nl|at|com\.au|ca)/(?:ulk/)?itm/(?:[^/?]+/)?(\d{9,14})(?:[/?#]|$)',page.url)
-              if not item or (expected and expected!=item[1]):raise ValueError()
+              if not item or (expected and expected!=item[1]):raise ValueError('URL finale o numero oggetto non corrispondente')
               title=head.inner_text().strip()
               body=''
               iframe=page.locator('iframe#desc_ifr').first
@@ -62,7 +63,7 @@ jobs:
                           if linked==item[1]:
                               frame.locator('body').wait_for(timeout=8000)
                               body=frame.locator('body').inner_text(timeout=8000).strip()
-                      except Exception:pass
+                      except Exception as e:print('ERRORE DESCRIZIONE:', type(e).__name__, str(e)[:500], flush=True)
               else:
                   inline=page.locator('#ds_div, .d-item-description').first
                   if inline.count():body=inline.inner_text().strip()
@@ -92,7 +93,9 @@ jobs:
                       values=read_offer(doc['link'])
                       if len(json.dumps(values))>400000:raise ValueError()
                       doc.update(state='done',values=values)
-                  except Exception:doc.update(state='failed')
+                  except Exception as e:
+                      print('ERRORE LETTURA:', type(e).__name__, str(e)[:1500], flush=True)
+                      doc.update(state='failed')
                   github(remote,dict(branch=branch,sha=q['sha'],message='KING · esito lettura eBay',content=base64.b64encode(json.dumps(doc).encode()).decode()))
           if __name__=='__main__':main()
           PY_KING
