@@ -42,7 +42,27 @@ jobs:
                   page.route('**/*',allow)
                   response=page.goto(link,wait_until='domcontentloaded',timeout=30000)
                   print('HTTP:', response.status if response else 'nessuna risposta', 'URL:', page.url.split('?')[0], flush=True)
-                  return extract(page,full[1] if full else '')
+                  number=full[1] if full else ''
+                  try:
+                      values=extract(page,number)
+                  except Exception as e:
+                      print('ERRORE PAGINA:',type(e).__name__,str(e)[:500],flush=True)
+                      if not number:raise
+                      values=dict(number=number,error=type(e).__name__+': '+str(e)[:300])
+                  if not values.get('body') and values.get('number'):
+                      try:
+                          n=values['number']
+                          dp=browser.new_page(locale='it-IT',service_workers='block')
+                          dp.route('**/*',allow)
+                          r=dp.goto('https://itm.ebaydesc.com/itmdesc/'+n+'?lang=it&lsite=101&domain=ebay.it',wait_until='domcontentloaded',timeout=20000)
+                          u=urllib.parse.urlparse(dp.url)
+                          if not r or r.status!=200 or u.hostname!='itm.ebaydesc.com' or u.path!='/itmdesc/'+n:raise ValueError('Descrizione non disponibile')
+                          body=dp.locator('body').inner_text(timeout=8000).strip()
+                          if not body or re.search('captcha|pardon our interruption|access denied|security measure|checking your browser',body,re.I):raise ValueError('Descrizione non leggibile')
+                          values['body']=body
+                      except Exception as e:print('ERRORE DESCRIZIONE DIRETTA:',type(e).__name__,str(e)[:500],flush=True)
+                  if not any(values.get(k) for k in ('t1','body','spec','price')):raise ValueError(values.get('error','Nessun dato disponibile'))
+                  return values
           def extract(page,expected):
               head=page.locator('.x-item-title__mainTitle').first
               head.wait_for(timeout=20000)
@@ -95,7 +115,7 @@ jobs:
                       doc.update(state='done',values=values)
                   except Exception as e:
                       print('ERRORE LETTURA:', type(e).__name__, str(e)[:1500], flush=True)
-                      doc.update(state='failed')
+                      doc.update(state='failed',error=type(e).__name__+': '+str(e)[:500])
                   github(remote,dict(branch=branch,sha=q['sha'],message='KING · esito lettura eBay',content=base64.b64encode(json.dumps(doc).encode()).decode()))
           if __name__=='__main__':main()
           PY_KING
