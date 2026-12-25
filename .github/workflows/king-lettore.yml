@@ -1,0 +1,98 @@
+name: KING lettore eBay
+on:
+  push:
+    paths:
+      - 'king-ebay-read/*.json'
+permissions:
+  contents: write
+jobs:
+  read:
+    if: github.event.repository.private && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Prepara browser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/king-env"
+          "$RUNNER_TEMP/king-env/bin/pip" install playwright
+      - name: Leggi inserzione pubblica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          "$RUNNER_TEMP/king-env/bin/python" - <<'PY_KING'
+          import os, json, re, base64, urllib.request, urllib.parse
+          from playwright.sync_api import sync_playwright
+          repo=os.environ['GITHUB_REPOSITORY']
+          branch=os.environ['GITHUB_REF_NAME']
+          api='https://api.github.com/repos/'+repo
+          def github(path,payload=None):
+              req=urllib.request.Request(api+path,data=None if payload is None else json.dumps(payload).encode(),method='GET' if payload is None else 'PUT',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json','User-Agent':'KING-listings'})
+              with urllib.request.urlopen(req,timeout=20) as res:return json.load(res)
+          def read_offer(link):
+              full=re.fullmatch(r'https://www\.ebay\.it/itm/(\d{9,14})',link)
+              if not full and not re.fullmatch(r'https://ebay\.(?:io/m|us(?:/m)?)/[A-Za-z0-9_-]{3,80}',link):raise ValueError()
+              def allow(route):
+                  u=urllib.parse.urlparse(route.request.url)
+                  if u.scheme=='https' and re.fullmatch(r'(?:[a-z0-9-]+\.)*(?:ebay\.(?:com|it|fr|es|de|co\.uk|io|us|be|nl|at|com\.au|ca)|ebaydesc\.com|ebaystatic\.com|ebayimg\.com)',u.netloc) and route.request.resource_type not in ('image','media','font'):
+                      route.continue_()
+                  else:route.abort()
+              with sync_playwright() as pw:
+                  browser=pw.chromium.launch(channel='chrome',env={k:v for k,v in os.environ.items() if k in ('HOME','PATH','LANG','TMPDIR')})
+                  page=browser.new_page(locale='it-IT',service_workers='block')
+                  page.route('**/*',allow)
+                  page.goto(link,wait_until='domcontentloaded',timeout=30000)
+                  return extract(page,full[1] if full else '')
+          def extract(page,expected):
+              head=page.locator('.x-item-title__mainTitle').first
+              head.wait_for(timeout=20000)
+              item=re.match(r'https://(?:www\.|m\.)?ebay\.(?:it|com|de|fr|es|co\.uk|be|nl|at|com\.au|ca)/(?:ulk/)?itm/(?:[^/?]+/)?(\d{9,14})(?:[/?#]|$)',page.url)
+              if not item or (expected and expected!=item[1]):raise ValueError()
+              title=head.inner_text().strip()
+              body=''
+              iframe=page.locator('iframe#desc_ifr').first
+              if iframe.count():
+                  iframe.scroll_into_view_if_needed(timeout=8000)
+                  frame=iframe.element_handle().content_frame()
+                  if frame:
+                      try:
+                          frame.wait_for_url(re.compile(r'^https://(?:[a-z0-9-]+\.)*ebaydesc\.com/'),timeout=12000)
+                          uri=urllib.parse.urlparse(frame.url)
+                          candidate=re.fullmatch(r'/itmdesc/(\d{9,14})/?',uri.path)
+                          linked=candidate[1] if candidate else urllib.parse.parse_qs(uri.query).get('item',[''])[0]
+                          if linked==item[1]:
+                              frame.locator('body').wait_for(timeout=8000)
+                              body=frame.locator('body').inner_text(timeout=8000).strip()
+                      except Exception:pass
+              else:
+                  inline=page.locator('#ds_div, .d-item-description').first
+                  if inline.count():body=inline.inner_text().strip()
+              if not title or re.search('captcha|pardon our interruption|controllo del browser|access denied|security measure',title+' '+body,re.I):raise ValueError()
+              pairs=page.locator('dl dt').evaluate_all("""els=>els.map(dt=>[dt.innerText.trim(),dt.nextElementSibling?.tagName==='DD'?dt.nextElementSibling.innerText.trim():'']).filter(x=>x[0]&&x[1]).slice(0,80)""")
+              photo=page.locator('meta[property="og:image"]').first
+              price=page.locator('meta[itemprop="price"],meta[property="product:price:amount"]').first
+              def first_text(selector):
+                  v=page.locator(selector).first
+                  return v.inner_text(timeout=2000).strip() if v.count() else ''
+              category=first_text('.seo-breadcrumb-text:last-child, .breadcrumbs li:last-child, .x-breadcrumb li:last-child')
+              seller=first_text('.x-sellercard-atf__info__about-seller .ux-textspans--BOLD, .x-sellercard-atf__info__about-seller a')
+              photos=page.locator('.ux-image-carousel-item img, .ux-image-filmstrip img').evaluate_all("els=>els.map(x=>x.getAttribute('data-zoom-src')||x.src)")
+              photos=list(dict.fromkeys(x for x in photos if re.match(r'^https://i\.ebayimg\.com/images/',x)))[:24]
+              return dict(shipping=first_text(".ux-labels-values--shipping .ux-labels-values__values-content .ux-textspans--BOLD"),seller=seller,category=category,photos=photos,number=item[1],t1=title,body=body,spec='\n'.join(k+': '+v for k,v in pairs),photo=photo.get_attribute('content') if photo.count() else '',price=price.get_attribute('content') if price.count() else '')
+          def main():
+              if not github('')['private']:raise ValueError()
+              files=github('/commits/'+os.environ['GITHUB_SHA'])['files']
+              for f in files:
+                  path=f['filename']
+                  if not re.fullmatch(r'king-ebay-read/[0-9a-f]{32}\.json',path) or f['status']!='added':continue
+                  remote='/contents/'+path
+                  q=github(remote+'?ref='+os.environ['GITHUB_SHA'])
+                  doc=json.loads(base64.b64decode(q['content']))
+                  if doc.get('state')!='pending':continue
+                  try:
+                      values=read_offer(doc['link'])
+                      if len(json.dumps(values))>400000:raise ValueError()
+                      doc.update(state='done',values=values)
+                  except Exception:doc.update(state='failed')
+                  github(remote,dict(branch=branch,sha=q['sha'],message='KING · esito lettura eBay',content=base64.b64encode(json.dumps(doc).encode()).decode()))
+          if __name__=='__main__':main()
+          PY_KING
