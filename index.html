@@ -4413,11 +4413,11 @@ async function kepRemoteListing(ref,auto,current,show){
    continue
   }
   const v=doc.values;
-  if(doc.state!=='done'||!v||!/^\d{9,14}$/.test(v.number)||kepId(ref)&&kepId(ref)!==v.number||!v.t1){
+  if(doc.state!=='done'||!v||!/^\d{9,14}$/.test(v.number)||kepId(ref)&&kepId(ref)!==v.number||!(v.t1||v.body||v.spec||v.price)){
    localStorage.setItem(key,JSON.stringify({...job,failed:true}));
-   throw Error('Lettura eBay non riuscita. Verifica l’inserzione e riprova con Precompila.')
+   throw Error('Lettura eBay non riuscita. '+(doc.error||'Nessun dato restituito dal lettore.'))
   }
-  if(v.body)localStorage.setItem(key,JSON.stringify({...job,values:v}));
+  if(v.body||v.t1||v.spec||v.price)localStorage.setItem(key,JSON.stringify({...job,values:v}));
   else localStorage.setItem(key,JSON.stringify({...job,failed:true}));
   return v
  }
@@ -4433,7 +4433,7 @@ function kepLibrary(row,rec,focusLink=false){
  function close(){if(!dirty||confirm('Chiudere senza salvare le modifiche?')){d.close();d.remove()}}
  d.oncancel=e=>{e.preventDefault();close()};
  const top=add(d,'div',null,'kbLine kbTop');
- add(top,'b',row?'Scheda inserzione · V4':'Schede inserzioni');btn(top,'Chiudi',close);
+ add(top,'b',row?'Scheda inserzione · V5':'Schede inserzioni');btn(top,'Chiudi',close);
  const main=add(d,'div',null,'kbMain');
  const info=add(main,'small','Schede e stati · '+document.querySelector('.kepSync').textContent,'kepSync');
  function read(key){return JSON.parse(localStorage.getItem(prefix+key)||'null')}
@@ -4645,6 +4645,30 @@ function kepLibrary(row,rec,focusLink=false){
  const target=lookup.matches.find(x=>(dbSafe().products||[]).includes(x))||lookup.matches.find(x=>(dbSafe().stock||[]).includes(x));
  function dbSafe(){return typeof db==='undefined'?{}:db}
  const status=add(srcBox,'small');
+ const recovered=add(srcBox,'details');
+ add(recovered,'summary','Dati recuperati eBay · copia manuale');
+ const recoveredBody=add(recovered,'div');
+ function showRecovered(v){
+  recovered.open=true;recoveredBody.replaceChildren();
+  const pairs=[['Titolo originale',v.t1],['Descrizione originale',v.body],['Prezzo',v.price],['Specifiche',v.spec],['Categoria',v.category],['Spedizione',v.shipping],['Venditore',v.seller],['Foto',Array.isArray(v.photos)?v.photos.join('\n'):v.photo],['Numero oggetto',v.number]];
+  for(const [name,value] of pairs){
+   add(recoveredBody,'b',name);
+   if(!value){add(recoveredBody,'small','Non recuperato');continue}
+   const el=add(recoveredBody,'textarea');el.rows=name.includes('Descrizione')?8:3;el.readOnly=true;el.value=String(value);
+   const b=btn(recoveredBody,'Copia',()=>copy(el,b));
+  }
+  if(v.error)add(recoveredBody,'small',v.error);
+ }
+ btn(srcBox,'Recupera dati eBay',async()=>{
+  const id=kepRef(source.value),run=++revision;
+  if(!id)return status.textContent='Aggiungi il link eBay.';
+  const current=()=>d.open&&run===revision&&kepRef(source.value)===id;
+  recovered.open=true;recoveredBody.replaceChildren();
+  add(recoveredBody,'small','Recupero in corso…');
+  try{const v=await kepRemoteListing(id,false,current,msg=>status.textContent=msg);if(current()&&v){showRecovered(v);status.textContent='Dati disponibili da copiare. Nessun campo modificato.'}}
+  catch(e){if(current()){recoveredBody.replaceChildren();add(recoveredBody,'small',e.message);status.textContent=e.message}}
+ });
+
  function fallback(id,reason){
   paste.open=true;
   if(id==='318908597127'&&lookup.vit){
@@ -4700,7 +4724,7 @@ function kepLibrary(row,rec,focusLink=false){
     const v=await kepRemoteListing(id,auto,current,msg=>status.textContent=msg);
     if(!current()||!v)return;
     if(number&&number!==v.number)return fallback(id,'Il numero oggetto non coincide.');
-    resolved.set(id,v.number);updateLink();draw();
+    resolved.set(id,v.number);updateLink();draw();showRecovered(v);
     const vals=kepImprove('Titolo: '+v.t1+'\nSpecifiche dell’oggetto\n'+(v.spec||''));
     vals.t1=v.t1;vals.spec=v.spec||'';vals.body=v.body||'';
     if(v.price)vals.price=v.price;
@@ -4770,6 +4794,7 @@ function kepLibrary(row,rec,focusLink=false){
    if(data)values.t1=data.match(/^Titolo: (.+)/)?.[1]||values.t1;
    delete values.body;
    if(body)values.body=body;
+   if(body||data)showRecovered({...values,number});
    fillFromListing(values,auto);
    if(body)status.textContent=fields.body.value===body?'Descrizione letta · '+number+'. Verifica e salva la scheda.':'Descrizione esistente mantenuta.';
    else await remote();
