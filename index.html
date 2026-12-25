@@ -4264,7 +4264,14 @@ function kepExtract(root){
  if(price)pairs.push('Prezzo: '+price);
  if(image&&/^https:\/\//i.test(image))pairs.push('Foto eBay: '+image);
  if(category)pairs.push('Categoria: '+category);
- const body=desc?.innerText||desc?.textContent||'';
+ let body=desc?.innerText||desc?.textContent||'';
+ if(desc?.cloneNode){
+  const copy=desc.cloneNode(true);
+  copy.querySelectorAll('script,style,noscript,template,iframe,[hidden]').forEach(x=>x.remove());
+  copy.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));
+  copy.querySelectorAll('div,p,li,tr,h1,h2,h3,h4,section').forEach(x=>{x.before('\n');x.after('\n')});
+  body=copy.textContent.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()
+ }
  return [title?'Titolo: '+title:'',pairs.length?'Specifiche dell’oggetto\n'+[...new Set(pairs)].join('\n'):'',body?'Descrizione:\n'+body:''].filter(Boolean).join('\n')
 }
 function kepLookup(row,rec,archive){
@@ -4470,6 +4477,12 @@ function kepLibrary(row,rec,focusLink=false){
  const source=add(srcBox,'input');source.placeholder='Link o numero oggetto eBay';source.value=row.chosen||sources.url||initial.source||'';
  fields.source=source;
  const resolved=new Map();
+ // Associazione fornita dal venditore per questo solo link.
+ if(String(lookup.sku)==='18132')resolved.set('https://ebay.io/m/e1CoP9','800784061688');
+ for(const item of archive.slice().reverse()){
+  const ref=kepRef(item.source),number=kepId(item.canonical);
+  if(ref&&!kepId(ref)&&number)resolved.set(ref,number)
+ }
  if(saved?.canonical&&kepId(saved.canonical))resolved.set(kepRef(saved.source),kepId(saved.canonical));
  const baseKey=row.kpKey.split('|eBay=')[0];
  const baseSheet=read(baseKey);
@@ -4500,7 +4513,7 @@ function kepLibrary(row,rec,focusLink=false){
  const promptLink=add(srcBox,'small');
  function updateLink(){
   refreshSource();
-  promptLink.textContent=kepId(source.value)?'':kepRef(source.value)?'Link breve riconosciuto. Puoi salvarlo anche senza numero oggetto.':'Aggiungi il link eBay o il numero oggetto, poi premi Precompila.';
+  promptLink.textContent=resolved.has(kepRef(source.value))?'Numero associato · '+resolved.get(kepRef(source.value)):kepId(source.value)?'':kepRef(source.value)?'Link breve riconosciuto. Puoi salvarlo anche senza numero oggetto.':'Aggiungi il link eBay o il numero oggetto, poi premi Precompila.';
  }
  source.oninput=()=>{label.textContent=choice()?'Fonte · '+choice().label:'';dirty=true;revision++;updateLink();draw();status.textContent=''};updateLink();
  function fillFromListing(values,auto){
@@ -4561,41 +4574,84 @@ function kepLibrary(row,rec,focusLink=false){
   })
  }
  btn(srcBox,'Leggi da eBay',()=>readListing(false));
+ btn(srcBox,'Associa numero o link completo',()=>{
+  const ref=kepRef(source.value);
+  const number=kepId(prompt('Incolla il link completo o il numero della stessa inserzione eBay.')||'');
+  if(!number)return status.textContent='Nessun numero valido inserito.';
+  if(ref&&!kepId(ref))resolved.set(ref,number);
+  else if(ref&&ref!==number)return status.textContent='Numero diverso. Seleziona prima la fonte corretta.';
+  else source.value=kepHref(number);
+  source.oninput();prefill()
+ });
  async function readListing(auto){
-  const run=++revision;
-  const id=kepRef(source.value);
+  const run=++revision,id=kepRef(source.value);
   if(!id)return status.textContent='Inserisci un link eBay o il numero oggetto.';
+  const current=()=>d.open&&run===revision&&kepRef(source.value)===id;
+  let number=kepId(id)||resolved.get(id),data='',frame='',body='';
+  const archived=archive.find(x=>x.body?.trim()&&(kepRef(x.source)===id||number&&(kepId(x.source)||kepId(x.canonical))===number));
+  if(auto&&archived&&!fields.body.value){
+   fillFromListing({body:archived.body,t1:archived.t1},true);
+   if(archived.t1)return status.textContent='Testo recuperato dalla stessa inserzione in archivio. Verifica e salva.'
+  }
   status.textContent='Lettura in corso…';
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
-  try{
-   const r=await fetch(kepHref(resolved.get(id)||id),{credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
-   const number=kepId(r.url);
-   if(!r.ok||!number||(kepId(id)&&number!==id))throw Error();
-   const t=document.createElement('template');t.innerHTML=await r.text();
-   let data=kepExtract(t.content);
-   if(!data||/captcha|security measure|pardon our interruption/i.test(data))throw Error();
-   const frame=t.content.querySelector('iframe#desc_ifr')?.getAttribute('src');
-   if(frame)try{
-    const u=new URL(frame,r.url);
-    if(u.origin==='https://itm.ebaydesc.com'&&u.pathname==='/itmdesc/'+number){
-     const f=await fetch(u,{credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
-     if(f.ok){const a=document.createElement('template');a.innerHTML=await f.text();const b=kepExtract(a.content);if(b.includes('Descrizione:'))data+='\n'+b.slice(b.indexOf('Descrizione:'))}
+  // Facoltativo. Solo URL HTTPS del proprio lettore, senza slash finale.
+  const reader='';
+  async function load(url,kind){
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),7000);
+   try{
+    const r=await fetch(url,{credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
+    if(!r.ok||!current())throw Error();
+    const final=new URL(r.url);
+    if(kind==='item'){
+     const n=kepId(r.url);if(!n||number&&n!==number)throw Error();
+     number=n
+    }else if(kind==='desc'&&(final.origin!=='https://itm.ebaydesc.com'||final.pathname!=='/itmdesc/'+number))throw Error();
+    const t=document.createElement('template');t.innerHTML=await r.text();
+    const text=kepExtract(t.content);
+    if(/captcha|security measure|pardon our interruption|verifica di essere umano|checking your browser/i.test(text))throw Error();
+    if(kind==='item'||kind==='serverItem'){
+     const src=t.content.querySelector('iframe#desc_ifr')?.getAttribute('src');
+     if(src){
+      const u=new URL(src,kepHref(number));
+      if(u.origin==='https://itm.ebaydesc.com'&&u.pathname==='/itmdesc/'+number)frame=u.href
+     }
+     data=text.split('Descrizione:\n')[0]
     }
-   }catch{}
-   if(!d.open||run!==revision||kepRef(source.value)!==id)return;
-   const values=kepImprove(data);
-   values.t1=data.match(/^Titolo: (.+)/)?.[1]||values.t1;
+    const full=text.split('Descrizione:\n').slice(1).join('Descrizione:\n').trim();
+    if(full&&(!frame||kind==='desc'||kind==='serverDesc'))body=full
+   }finally{clearTimeout(timer)}
+  }
+  try{
+   try{await load(kepHref(number||id),'item')}catch{}
+   if(!current())return;
+   if(reader&&!number){
+    try{
+     const r=await fetch(reader+'/resolve?url='+encodeURIComponent(id),{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)});
+     if(r.ok)number=kepId(await r.text())
+    }catch{}
+   }
+   if(!current())return;
+   if(!number)return fallback(id,'Impossibile seguire il link breve dal browser.');
+   if(!kepId(id)){resolved.set(id,number);updateLink();draw()}
+   if(reader&&!data)try{await load(reader+'/item/'+number,'serverItem')}catch{}
+   if(!current())return;
+   if(!body){
+    status.textContent='Cerco la descrizione del venditore · '+number;
+    for(const url of new Set([frame,desc.href].filter(Boolean))){
+     if(!current()||body)break;
+     try{await load(url,'desc')}catch{}
+    }
+    if(current()&&reader&&!body)try{await load(reader+'/desc/'+number,'serverDesc')}catch{}
+   }
+   if(!current())return;
+   const values=data?kepImprove(data):{};
+   if(data)values.t1=data.match(/^Titolo: (.+)/)?.[1]||values.t1;
    delete values.body;
-   const full=data.split('Descrizione:\n').slice(1).join('Descrizione:\n').trim();
-   if(data.includes('Descrizione:\n')&&full)values.body=full;
-   if(!kepId(id)){resolved.set(id,number);refreshSource();draw()}
+   if(body)values.body=body;
    fillFromListing(values,auto);
-   if(values.body)status.textContent='Testo letto da eBay. Controlla e salva la scheda.';
-   else fallback(id,'Lettura parziale.');
-  }catch{
-   if(!d.open||run!==revision||kepRef(source.value)!==id)return;
-   fallback(id,'Lettura diretta non disponibile.');
-  }finally{clearTimeout(timer)}
+   if(body)status.textContent=fields.body.value===body?'Descrizione letta · '+number+'. Verifica e salva la scheda.':'Descrizione esistente mantenuta.';
+   else fallback(id,data?'Lettura parziale.':'Descrizione non accessibile · '+number+'. Controlla rete e permessi di lettura eBay.');
+  }catch{if(current())fallback(id,'Lettura non riuscita.')}
  }
  btn(srcBox,'Incolla solo descrizione',()=>{
   revision++;status.textContent='Incolla il testo nel campo Descrizione completa e premi Salva scheda.';
