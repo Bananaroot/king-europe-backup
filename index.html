@@ -1695,6 +1695,23 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 </div>
 <div class="card">
 <h3>Ordini registrati</h3>
+<div id="k32Section"><style>
+#k32Section .k32Filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#k32Section .k32Filters>*{min-width:0}
+#k32Section .k32Filters select,#k32Section .k32Filters input{width:100%;min-width:0;box-sizing:border-box;font-size:16px;min-height:44px}
+#k32Section .k32Filters [hidden]{display:none}
+</style><div class="k32Filters"><div style="grid-column:1/-1"><label for="k32Search">Cerca ordine, prodotto o negozio</label><input id="k32Search" type="search" autocomplete="off" oninput="king32List()" placeholder="Cerca nello storico"></div>
+<div><label for="k32Account">Account</label><select id="k32Account" onchange="king32List()">
+<option value="">Tutti gli account e i canali</option>
+<option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option>
+<option value="Tonio">Tonio (archivio)</option><option value="Non assegnato">eBay senza account</option><option>Etsy</option><option>Altri canali</option>
+</select></div>
+<div><label for="k32Period">Periodo</label><select id="k32Period" onchange="king32List()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option><option value="week">Settimanale</option><option value="month">Mensile</option><option value="year">Annuale</option></select></div>
+<div id="k32Calendar" hidden style="grid-column:1/-1;min-width:0"><label for="k32Bucket" id="k32BucketLabel">Scegli periodo</label><select style="width:100%;max-width:100%" id="k32Bucket" onchange="king32List()"></select></div>
+<div><label for="k32Sort">Ordina per</label><select id="k32Sort" onchange="king32List()"><option value="new">Più recenti</option><option value="old">Più vecchi</option><option value="qty">Più pezzi</option></select></div>
+<div><label for="k32Limit">Mostra</label><select id="k32Limit" onchange="king32List()"><option value="20">Ultimi 20</option><option value="50">Ultimi 50</option><option value="100">Ultimi 100</option><option value="all" selected>Tutti</option><option value="custom">Personalizza</option></select></div>
+<div style="grid-column:1/-1"><label for="k32State">Stato ordine</label><select id="k32State" onchange="king32List()"><option value="">Tutti gli stati</option><option value="open">Da preparare</option><option value="done">Completati</option></select></div>
+<div id="k32Manual" hidden style="grid-column:1/-1"><label for="k32Number">Numero di ordini</label><input id="k32Number" type="number" inputmode="numeric" min="1" step="1" value="10" oninput="king32List()"></div></div><p id="k32Count" aria-live="polite"  class="count"></p></div>
 <div id="orderList"></div>
 </div>
 </section>
@@ -5371,6 +5388,156 @@ function kingHomeOrderPhotoTiles(order){
  }).join('')+'</div>';
 }
 
+ const k32OrderDate=o=>{
+  const raw=o.orderDate||o.saleDate||o.date||o.createdAt||o.created_at||o.dataOrdine||o.data||'';
+  if(typeof raw==='number')return raw<1e11?raw*1000:raw;
+  const str=String(raw).trim();
+  if(/^\d{10}(?:\d{3})?$/.test(str))return Number(str)*(str.length===10?1000:1);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(str))return Date.parse(str+'T00:00:00');
+ const it=str.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:\s|$)/);
+  if(it){const d=new Date(+it[3],+it[2]-1,+it[1],12);return d.getFullYear()===+it[3]&&d.getMonth()===+it[2]-1&&d.getDate()===+it[1]?d.getTime():NaN;}
+  return str?Date.parse(str):NaN;
+ };
+function k32BucketStart(time,mode){
+ if(!Number.isFinite(time))return NaN;
+ const d=new Date(time);
+ d.setHours(0,0,0,0);
+ if(mode==='week')d.setDate(d.getDate()-(d.getDay()+6)%7);
+ else if(mode==='month')d.setDate(1);
+ else d.setMonth(0,1);
+ return d.getTime();
+}
+function k32CalendarFilter(mode,orders,now){
+ const labels={week:'Settimana',month:'Mese',year:'Anno'};
+ const panel=$('k32Calendar');
+ panel.hidden=!Object.hasOwn(labels,mode);
+ if(panel.hidden)return null;
+ const menu=$('k32Bucket'),current=k32BucketStart(now,mode);
+ const times=new Set([current]);
+ for(const row of orders){
+  row.bucket=k32BucketStart(row.date,mode);
+  if(Number.isFinite(row.bucket))times.add(row.bucket);
+ }
+ // Include empty periods between the first recorded sale and today.
+ const cursor=new Date(current);
+ let oldest=current;
+ for(const t of times)if(t<oldest)oldest=t;
+
+ for(let n=0;cursor.getTime()>oldest&&n<5200;n++){
+  if(mode==='week')cursor.setDate(cursor.getDate()-7);
+  else if(mode==='month')cursor.setMonth(cursor.getMonth()-1);
+  else cursor.setFullYear(cursor.getFullYear()-1);
+  times.add(cursor.getTime());
+ }
+ const sorted=[...times].sort((a,b)=>b-a);
+ const signature=mode+':'+sorted.join(',');
+ if(menu.dataset.signature!==signature){
+  const previous=menu.dataset.mode===mode?Number(menu.value):current;
+  $('k32BucketLabel').textContent=labels[mode];
+  const options=sorted.map(time=>{
+   const d=new Date(time);
+   let label=String(d.getFullYear());
+   if(mode==='month')label=d.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+   if(mode==='week'){
+    const end=new Date(time);end.setDate(end.getDate()+6);
+    label=d.toLocaleDateString('it-IT')+' – '+end.toLocaleDateString('it-IT');
+   }
+   return new Option(label+(time===current?' · in corso':''),String(time));
+  });
+  menu.replaceChildren(...options);
+  menu.value=String(times.has(previous)?previous:current);
+  menu.dataset.mode=mode;menu.dataset.signature=signature;
+ }
+ return Number(menu.value);
+}
+
+function king32List(){
+ const root=$('orderList'),all=db.orders;
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ const search=norm($('k32Search').value),state=$('k32State').value;
+ const account=o=>kingEbayAccountOf(o)||(/\betsy\b/i.test(o.platform)?'Etsy':'Altri canali');
+ const pieces=o=>kingEbayOrderLines(o).reduce((sum,line)=>sum+line.qty,0);
+ const seller=$('k32Account').value,period=$('k32Period').value,sort=$('k32Sort').value;
+ const now=Date.now(),cutoff=now-Number(period)*86400000;
+
+ const dated=all.map((o,i)=>({o,i,date:k32OrderDate(o)}));
+ const selected=k32CalendarFilter(period,dated,now);
+ const rows=dated.filter(({o,date,bucket})=>{
+  if(seller&&account(o)!==seller)return false;
+  if(state&&Boolean(o.done)!==(state==='done'))return false;
+  if(period!=='all'&&(selected===null?!(date>=cutoff&&date<=now):bucket!==selected))return false;
+  if(!search)return true;
+  const fields=[o.ref,o.marketOrderNumber,o.customerName,o.customerPhone,o.customerEmail,o.shippingAddress,o.platform,o.country,name(o.country),o.id,...kingEbayOrderLines(o).map(l=>l.name)];
+  for(const item of [o,...(Array.isArray(o.items)?o.items:[])])fields.push(item.catalogSku,item.sku,item.productName);
+  return norm(fields.join(' ')).includes(search);
+ });
+ rows.sort((a,b)=>{
+  if(sort==='qty'){const delta=pieces(b.o)-pieces(a.o);if(delta)return delta}
+  if(Number.isFinite(a.date)!==Number.isFinite(b.date))return Number.isFinite(a.date)?-1:1;
+  return (sort==='old'?a.date-b.date:b.date-a.date)||a.i-b.i;
+ });
+ const limit=$('k32Limit').value;
+ $('k32Manual').hidden=limit!=='custom';
+ const n=limit==='custom'?Math.max(1,Math.floor(Number($('k32Number').value)||1)):Number(limit);
+ const visible=limit==='all'?rows:rows.slice(0,n);
+ $('k32Count').textContent=visible.length+' visualizzati · '+rows.length+' trovati · '+all.length+' totali';
+ {const qty=rows.reduce((n,r)=>n+pieces(r.o),0);$('k32Count').textContent+=' · '+qty+(qty===1?' pezzo':' pezzi')+' negli ordini trovati';}
+ if(!visible.length){root.textContent=all.length?'Nessun ordine corrisponde ai filtri.':'Non risultano ordini nell’archivio condiviso.';return;}
+ root.innerHTML=visible.map(({o:x,i,date})=>{
+const p=db.stock.find(s=>
+String(s.id)===String(x.product)
+);
+
+const box=getBox(p?.boxId);
+const available=Array.isArray(x.items)&&x.items.length
+   ? x.items.every(i=>{const s=db.stock.find(s=>String(s.id)===String(i.stockId||i.product));return s&&Number(s.qty)>=Number(i.qty);})
+   :p&&Number(p.qty)>=Number(x.qty);
+
+return `
+<div class="row" data-k32-index="${i}">
+<div class="row-main">
+<strong>${esc(x.ref)} · ${esc(x.platform)}</strong>
+<small>📅 ${Number.isFinite(date)?new Date(date).toLocaleDateString('it-IT'):'Data mancante'}${x.marketOrderNumber?' · N. '+esc(x.marketOrderNumber):''}</small>
+${kingHomeOrderPhotoTiles(x)}
+<small>
+${flag(x.country)} ${esc(name(x.country))}
+· ${Array.isArray(x.items)&&x.items.length
+   ? x.items.map(i=>esc(i.productName||db.stock.find(s=>String(s.id)===String(i.stockId||i.product))?.name||'Prodotto')+' × '+Number(i.qty||0)).join(' · ')
+   : esc(p?.name||"Prodotto eliminato")+' × '+x.qty+(x.saleUnitPrice!=null?" · Vendita € "+fmt(Number(x.saleUnitPrice)*Number(x.qty)):"")}
+</small>
+<small>
+📦 ${Array.isArray(x.items)&&x.items.length?'Ordine multiprodotto':esc(box?.name||"Senza scatola")}
+· ${Array.isArray(x.items)&&x.items.length?'Controlla ubicazioni dei singoli prodotti':esc(boxLocation(box))}
+</small>
+<small class="${available?"ok":"warn"}">
+${available
+?"Scorte disponibili"
+:"Verificare fornitore e magazzino"}
+</small>
+<small>${x.done?"Completato":"Da preparare"}</small>
+</div>
+<div class="actions">
+<button class="btn small"
+data-done="${esc(x.id)}">✓</button>
+<button class="mini-edit" data-edit-order-full="${esc(x.id)}" title="Modifica ordine">✏️</button>${delButton("orders",x)}
+</div>
+</div>`;
+}).join("")
+;
+}
+
+function king32Focus(order){
+ const i=db.orders.findIndex(x=>x===order||order.id!=null&&String(x.id)===String(order.id));
+ if(i<0)return;
+ const find=()=>$('orderList').querySelector('[data-k32-index="'+i+'"]');
+ if(!find()){
+  for(const id of ['Search','State','Account'])$('k32'+id).value='';
+  $('k32Limit').value=$('k32Period').value='all';
+  king32List();
+ }
+ const target=find();if(target)omFocus(target);
+}
+
 function render(){
 kingCommentPanelsInit();kingCommentsRender();
 kingRenderPurchaseTotals();
@@ -5456,47 +5623,7 @@ $("oProduct").innerHTML=db.stock.map(x=>
 `<option value="${esc(x.id)}">${esc(x.name)}</option>`
 ).join("");
 
-$("orderList").innerHTML=db.orders.length
-?db.orders.map(x=>{
-const p=db.stock.find(s=>
-String(s.id)===String(x.product)
-);
-
-const box=getBox(p?.boxId);
-const available=Array.isArray(x.items)&&x.items.length
-   ? x.items.every(i=>{const s=db.stock.find(s=>String(s.id)===String(i.stockId||i.product));return s&&Number(s.qty)>=Number(i.qty);})
-   :p&&Number(p.qty)>=Number(x.qty);
-
-return `
-<div class="row">
-<div class="row-main">
-<strong>${esc(x.ref)} · ${esc(x.platform)}</strong>
-${kingHomeOrderPhotoTiles(x)}
-<small>
-${flag(x.country)} ${esc(name(x.country))}
-· ${Array.isArray(x.items)&&x.items.length
-   ? x.items.map(i=>esc(i.productName||db.stock.find(s=>String(s.id)===String(i.stockId||i.product))?.name||'Prodotto')+' × '+Number(i.qty||0)).join(' · ')
-   : esc(p?.name||"Prodotto eliminato")+' × '+x.qty+(x.saleUnitPrice!=null?" · Vendita € "+fmt(Number(x.saleUnitPrice)*Number(x.qty)):"")}
-</small>
-<small>
-📦 ${Array.isArray(x.items)&&x.items.length?'Ordine multiprodotto':esc(box?.name||"Senza scatola")}
-· ${Array.isArray(x.items)&&x.items.length?'Controlla ubicazioni dei singoli prodotti':esc(boxLocation(box))}
-</small>
-<small class="${available?"ok":"warn"}">
-${available
-?"Scorte disponibili"
-:"Verificare fornitore e magazzino"}
-</small>
-<small>${x.done?"Completato":"Da preparare"}</small>
-</div>
-<div class="actions">
-<button class="btn small"
-data-done="${esc(x.id)}">✓</button>
-<button class="mini-edit" data-edit-order-full="${esc(x.id)}" title="Modifica ordine">✏️</button>${delButton("orders",x)}
-</div>
-</div>`;
-}).join("")
-:"<small>Nessun ordine.</small>";
+king32List();
 
 const kingSalesByProduct=kingUnifiedSales();
 const kingCatalogGroups=kingUnifiedGroups();
@@ -6692,8 +6819,8 @@ function omGo(i,mode){
  const head=document.createElement('strong');head.textContent=(e.t?new Date(e.t).toLocaleDateString('it-IT'):'Data mancante')+' · '+e.qty+' pz · '+kingEbayAccountOf(e.o);p.append(head);
  const buyer=document.createElement('div');buyer.textContent=c.buyer;p.append(buyer);
  const link=document.createElement('a');link.textContent='Rubrica ↗';link.target='_blank';link.rel='noopener noreferrer';link.href='./clienti.html'+(c.lookup?'?cliente='+encodeURIComponent(c.lookup):'');p.append(link);
- const row=Array.from($('orderList').children)[db.orders.indexOf(e.o)];
- if(row){const btn=document.createElement('button');btn.className='btn small';btn.textContent='Vedi ordine';btn.type='button';btn.onclick=()=>omFocus(row);p.append(btn)}
+ const row=e.o;
+ if(row){const btn=document.createElement('button');btn.className='btn small';btn.textContent='Vedi ordine';btn.type='button';btn.onclick=()=>king32Focus(row);p.append(btn)}
  panel.append(p)
  }
  }
