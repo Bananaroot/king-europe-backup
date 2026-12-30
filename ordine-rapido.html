@@ -671,6 +671,13 @@ function kingOpenLinkedHistoryOrder(){
  const q=new URLSearchParams(location.search);
  const id=q.get('ordine'), ref=q.get('riferimento'), keyword=q.get('cerca');
  const term=String(id||ref||keyword||'').trim().slice(0,200);
+ if(!term&&q.get('storico')==='tutti'){
+  $('historySearch').value='';
+  $('historyLimit').value='all';
+  renderHistory();
+  requestAnimationFrame(()=>$('historySection').scrollIntoView({block:'start'}));
+  return;
+ }
  if(!term)return;
  $('historySearch').value=term;
  $('historyLimit').value='all';
