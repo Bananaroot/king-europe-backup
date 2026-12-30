@@ -4092,7 +4092,7 @@ function kingRenderSalesDashboard(){
  const boxes=[['Ordini',orders],['Pezzi venduti',units],['Margine stimato*',pricedUnits?kingSalesEuro(knownProfit):'—']];
  summary.innerHTML=boxes.map(([label,val],i)=>{
   const content=`<b style="font-size:21px">${esc(String(val))}</b><small>${esc(label)}</small>`;
-  return i===0?`<a class="stat" href="./ordine-rapido.html?storico=tutti#historySection" aria-label="${orders} ordini · Apri lo storico completo" style="text-decoration:none;color:inherit">${content.replace('Ordini','Ordini ↗')}</a>`:`<div class="stat">${content}</div>`;
+  return i===0?`<a class="stat" href="./ordine-rapido.html?storico=tutti&amp;account=${encodeURIComponent(account)}&amp;periodo=${encodeURIComponent(period)}#historySection" aria-label="${orders} ordini · Apri gli ordini selezionati" style="text-decoration:none;color:inherit">${content.replace('Ordini','Ordini ↗')}</a>`:`<div class="stat">${content}</div>`;
  }).join('');
  const size=$('kingSalesLimit').value;
  const limit=size==='all'?list.length:Number(size)||15;

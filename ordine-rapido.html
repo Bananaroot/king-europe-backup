@@ -102,7 +102,21 @@ header.king-header button{width:auto}
 <section class="card"><h2>3 · Dove hai venduto?</h2><label for="platform">Profilo / canale</label><select id="platform" onchange="preview()"><option value="eBay · Serghei">eBay · Serghei</option><option value="eBay · Giancarla">eBay · Giancarla</option><option value="eBay · Vania">eBay · Vania</option><option value="eBay · Tonio">eBay · Tonio</option><option value="eBay · Monene">eBay · Monene</option><option value="Etsy · King Integratori">Etsy · King Integratori</option><option value="Altro">Altro</option></select><label for="reference" id="referenceLabel">Dati cliente / riferimento (obbligatorio)</label><input autocomplete="off" id="reference" oninput="preview()" placeholder="Incolla nominativo, indirizzo e dati del cliente" type="text"><label for="marketOrderNumber">Numero ordine (facoltativo)</label><input autocomplete="off" id="marketOrderNumber" oninput="preview()" placeholder="Es. 12-34567-89012" type="text"><p class="hint">Se i dati cliente sono identici a quelli di un ordine già registrato, inserisci il numero del nuovo ordine.</p><div id="editFields" class="hidden"><p class="hint">Dati cliente separati (facoltativi). Correggi anche il riferimento se contiene informazioni sbagliate.</p><label for="edit_customerName">Nome e cognome cliente</label><input id="edit_customerName" type="text" oninput="preview()" autocomplete="off"><label for="edit_customerPhone">Telefono</label><input id="edit_customerPhone" type="tel" oninput="preview()" autocomplete="off"><label for="edit_customerEmail">Email</label><input id="edit_customerEmail" type="email" oninput="preview()" autocomplete="off"><label for="edit_shippingAddress">Indirizzo di consegna</label><input id="edit_shippingAddress" type="text" oninput="preview()" autocomplete="off"><label for="edit_customerNote">Note</label><input id="edit_customerNote" type="text" oninput="preview()" autocomplete="off"><label for="edit_saleDate">Data effettiva della vendita</label><input id="edit_saleDate" type="date" oninput="preview()" autocomplete="off"></div><label for="country">Destinazione</label><select id="country" onchange="preview()"><option value="IT">🇮🇹 Italia</option><option value="DE">🇩🇪 Germania</option><option value="FR">🇫🇷 Francia</option><option value="PL">🇵🇱 Polonia</option><option value="ES">🇪🇸 Spagna</option><option value="GB">🇬🇧 Regno Unito</option><option value="OTHER">🌍 Altro paese</option></select></section>
 <section class="card"><h2>4 · Come evadi l'ordine?</h2><label class="option"><input checked name="fulfilment" onchange="preview()" type="radio" value="stock"><span><b>📦 Preleva dal Magazzino di casa</b><br>Scala le confezioni disponibili e aggiorna la Lista ordini.</span></label><label class="option"><input name="fulfilment" onchange="preview()" type="radio" value="supplier"><span><b>🚚 Ordina dal fornitore e invia al cliente</b><br>Registra la vendita senza toccare le scorte di casa.</span></label><label class="option hidden" id="editUnknownMode"><input name="fulfilment" onchange="preview()" type="radio" value="unknown"><span><b>Modalità storica non verificata</b><br>Nessuno scarico automatico.</span></label><div class="hidden" id="supplierLinks"></div></section>
 <section class="card"><h2>5 · Verifica e conferma</h2><div class="status" id="preview">Seleziona un prodotto per iniziare.</div><div class="status good hidden" id="saleSuccess" role="status" style="margin-top:8px"></div><button class="primary" disabled id="confirm" onclick="confirmSale()" style="width:100%;margin-top:12px" type="button">✓ Registra vendita</button><button type="button" id="editCancelEnd" class="hidden" onclick="kingCancelEdit()" style="margin-top:8px">✕ Annulla modifica</button><p class="hint">Non registrare di nuovo ordini già scalati manualmente. Per una vendita esistente, verifica prima il numero ordine nello storico.</p></section>
-<section class="card" id="historySection"><h2>📋 Ordini registrati</h2><p class="sub">Storico letto dall'archivio condiviso: nessuna nuova registrazione e nessun ulteriore scarico delle scorte.</p><div class="row"><div><label for="historySearch">Cerca ordine, prodotto o negozio</label><input id="historySearch" type="search" autocomplete="off" oninput="renderHistory()" placeholder="Cerca nello storico"></div><div><label for="historyLimit">Mostra</label><select id="historyLimit" onchange="renderHistory()"><option value="20">Ultimi 20</option><option value="50">Ultimi 50</option><option value="100">Ultimi 100</option><option value="all">Tutti</option></select></div></div><p id="historyCount" class="count"></p><div class="history" id="history"><div class="status">Caricamento storico…</div></div><div class="actions" style="margin-top:10px"><button type="button" onclick="loadData()">↻ Aggiorna storico</button></div></section>
+<section class="card" id="historySection"><h2>📋 Ordini registrati</h2><p class="sub">Storico letto dall'archivio condiviso: nessuna nuova registrazione e nessun ulteriore scarico delle scorte.</p><style>
+#historySection .historyFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#historySection .historyFilters>*{min-width:0}
+#historySection .historyFilters select,#historySection .historyFilters input{width:100%;min-width:0;box-sizing:border-box;font-size:16px;min-height:44px}
+#historySection .historyFilters [hidden]{display:none}
+</style><div class="historyFilters"><div style="grid-column:1/-1"><label for="historySearch">Cerca ordine, prodotto o negozio</label><input id="historySearch" type="search" autocomplete="off" oninput="renderHistory()" placeholder="Cerca nello storico"></div>
+<div><label for="historyAccount">Account</label><select id="historyAccount" onchange="renderHistory()">
+<option value="">Tutti gli account e i canali</option>
+<option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option>
+<option value="Tonio">Tonio (archivio)</option><option value="Non assegnato">eBay senza account</option><option>Altri canali</option>
+</select></div>
+<div><label for="historyPeriod">Periodo</label><select id="historyPeriod" onchange="renderHistory()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></div>
+<div><label for="historySort">Ordina per</label><select id="historySort" onchange="renderHistory()"><option value="new">Più recenti</option><option value="old">Più vecchi</option><option value="qty">Più pezzi</option></select></div>
+<div><label for="historyLimit">Mostra</label><select id="historyLimit" onchange="renderHistory()"><option value="20">Ultimi 20</option><option value="50">Ultimi 50</option><option value="100">Ultimi 100</option><option value="all">Tutti</option><option value="custom">Personalizza</option></select></div>
+<div id="historyManual" hidden style="grid-column:1/-1"><label for="historyNumber">Numero di ordini</label><input id="historyNumber" type="number" inputmode="numeric" min="1" step="1" value="10" oninput="renderHistory()"></div></div><p id="historyCount" aria-live="polite"  class="count"></p><div class="history" id="history"><div class="status">Caricamento storico…</div></div><div class="actions" style="margin-top:10px"><button type="button" onclick="loadData()">↻ Aggiorna storico</button></div></section>
 <p class="footer">KING EUROPE MANAGER · Archivio locale KING EURO BACKUP</p><button type="button" class="kLift kUp" onclick="window.scrollTo({top:0,behavior:&quot;instant&quot;})">🛗 ↑ Inizio</button></main>
 <script id="king-photo-archive-v2">
 /* KING SYNC FOTO: solo immagini di catalogo, nessun ordine, cliente o token. */
@@ -540,15 +554,43 @@ function kingSaveEdit(){
  finally{busy=false;preview();}
 }
 
+function historySeller(order){
+ const raw=String(order?.platform??order?.accountName??order?.sellerAccount??order?.account??order?.store??'');
+ const key=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(!/\bebay\b/.test(key))return null;
+ if(/\bgiancarla\b/.test(key))return 'Giancarla';
+ if(/\bvania\b/.test(key))return 'Vania';
+ if(/\b(?:monene|tony\s+king|tonykingintegratorialimentari)\b/.test(key))return 'Monene';if(/\btonio\b/.test(key))return 'Tonio';if(/\bserghei\b/.test(key))return 'Serghei';
+ return 'Non assegnato';
+}
+ const historyOrderDate=o=>{
+  const raw=o.orderDate||o.saleDate||o.date||o.createdAt||o.created_at||o.dataOrdine||o.data||'';
+  if(typeof raw==='number')return raw<1e11?raw*1000:raw;
+  const str=String(raw).trim();const it=str.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:\s|$)/);
+  if(it){const d=new Date(+it[3],+it[2]-1,+it[1],12);return d.getFullYear()===+it[3]&&d.getMonth()===+it[2]-1&&d.getDate()===+it[1]?d.getTime():NaN;}
+  return str?Date.parse(str):NaN;
+ };
 function renderHistory(){
  const root=$('history');root.replaceChildren();if(!ready){root.textContent='Caricamento archivio locale.';return;}
  const search=norm($('historySearch').value);const all=Array.isArray(data.orders)?data.orders:[];
  const orderLines=o=>Array.isArray(o.items)&&o.items.length?o.items:[o];
- const rows=all.map((o,i)=>({o,i})).filter(({o})=>!search||norm([o.ref,o.marketOrderNumber,o.customerName,o.customerPhone,o.customerEmail,o.shippingAddress,o.platform,o.country,o.id,...orderLines(o).flatMap(x=>[orderProductName(x),x.catalogSku,x.productName])].join(' ')).includes(search));
- rows.sort((a,b)=>{const da=Date.parse(a.o.createdAt||a.o.date||'')||0,db=Date.parse(b.o.createdAt||b.o.date||'')||0;return db-da||a.i-b.i;});
- const limit=$('historyLimit').value;const visible=limit==='all'?rows:rows.slice(0,Number(limit));
- $('historyCount').textContent=rows.length+' ordini trovati · '+all.length+' totali';
- if(!visible.length){root.textContent=search?'Nessun ordine corrispondente.':'Non risultano ordini nell’archivio condiviso.';return;}
+ const seller=$('historyAccount').value,period=$('historyPeriod').value,sort=$('historySort').value;
+ const now=Date.now(),cutoff=now-Number(period)*86400000;
+ const pieces=o=>orderLines(o).reduce((sum,x)=>sum+(Number(x.qty??x.quantity??x.units)||0),0);
+ const rows=all.map((o,i)=>({o,i,date:historyOrderDate(o)}))
+ .filter(({o,date})=>(!seller||(historySeller(o)||'Altri canali')===seller)&&(period==='all'||(date>=cutoff&&date<=now)))
+ .filter(({o})=>!search||norm([o.ref,o.marketOrderNumber,o.customerName,o.customerPhone,o.customerEmail,o.shippingAddress,o.platform,o.country,o.id,...orderLines(o).flatMap(x=>[orderProductName(x),x.catalogSku,x.productName])].join(' ')).includes(search));
+ rows.sort((a,b)=>{
+  if(sort==='qty'){const delta=pieces(b.o)-pieces(a.o);if(delta)return delta}
+  if(Number.isFinite(a.date)!==Number.isFinite(b.date))return Number.isFinite(a.date)?-1:1;
+  return (sort==='old'?a.date-b.date:b.date-a.date)||a.i-b.i;
+ });
+ const limit=$('historyLimit').value;
+ $('historyManual').hidden=limit!=='custom';
+ const n=limit==='custom'?Math.max(1,Math.floor(Number($('historyNumber').value)||1)):Number(limit);
+ const visible=limit==='all'?rows:rows.slice(0,n);
+ $('historyCount').textContent=visible.length+' visualizzati · '+rows.length+' trovati · '+all.length+' totali';
+ if(!visible.length){root.textContent=all.length?'Nessun ordine corrisponde ai filtri.':'Non risultano ordini nell’archivio condiviso.';return;}
  for(const {o} of visible){
   const item=document.createElement('div');item.className='order';
   item.dataset.kingOrderId=String(o.id??'');
@@ -672,6 +714,10 @@ function kingOpenLinkedHistoryOrder(){
  const id=q.get('ordine'), ref=q.get('riferimento'), keyword=q.get('cerca');
  const term=String(id||ref||keyword||'').trim().slice(0,200);
  if(!term&&q.get('storico')==='tutti'){
+  for(const [key,field,fallback] of [['account','historyAccount',''],['periodo','historyPeriod','all']]){
+   const select=$(field),value=q.get(key);
+   select.value=Array.from(select.options).some(opt=>opt.value===value)?value:fallback;
+  }
   $('historySearch').value='';
   $('historyLimit').value='all';
   renderHistory();
