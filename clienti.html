@@ -253,24 +253,34 @@ function productImage(record){
  if(/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(value))return value;
  try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch{return '';}
 }
-function productId(record){return String(record?.catalogSku||record?.sku||'').trim().toLowerCase();}
+function productId(record){return String(record?.catalogSku||record?.sku||record?.productSku||'').trim().toLowerCase();}
 function orderLines(o,stock){
  const array=Array.isArray(o.items)&&o.items.length?o.items:[o];
  return array.filter(x=>x&&typeof x==='object').map(x=>{
   const amount=qty(x)||(array.length===1?qty(o):0);
-  const stockId=x.stockId??x.stockItemId??x.product??o.product;
-  const st=stock.find(s=>String(s.id)===String(stockId));
-  const lineName=String(x.productName||x.name||x.title||st?.name||o.productName||'Prodotto da verificare').trim();
-  const sku=String(x.catalogSku||x.sku||st?.catalogSku||st?.sku||(array.length===1?o.catalogSku:'')||'').trim().toLowerCase();
-  const pid=x.catalogProductId??x.productId??(array.length===1?o.catalogProductId:null);
-  const prod=catalogProducts.find(p=>pid!=null&&String(p.id)===String(pid))
-     ||catalogProducts.find(p=>sku&&productId(p)===sku)
-     ||catalogProducts.find(p=>norm(p.name)===norm(lineName))||null;
+  const parent=array.length===1?o:{};
+  const stockId=x.stockId??x.stockItemId??x.product??parent.product;
+  const pid=x.catalogProductId??x.productId??parent.catalogProductId??parent.productId;
+  const named=String(x.productName||x.name||x.title||parent.productName||'').trim();
+  const code=productId(x)||productId(parent);
+  function match(rows,id,key,name){
+   const exact=rows.find(p=>id!=null&&String(id)!==''&&String(p.id)===String(id));
+   if(exact)return exact;
+   const byCode=key?rows.filter(p=>productId(p)===key):[];
+   if(byCode.length===1)return byCode[0];
+   const same=name?(byCode.length?byCode:rows).filter(p=>norm(p.name)===norm(name)):[];
+   return same.length===1?same[0]:null;
+  }
+  const st=match(stock,stockId,code,named);
+  const lineName=named||st?.name||'Prodotto da verificare';
+  const sku=code||productId(st);
+  const prod=match(catalogProducts,pid,sku,named||st?.name);
   const itemName=prod?.name||st?.name||lineName;
   const photo=productImage(prod)||productImage(st)||
    window.KING_SYNC_PHOTO_FOR?.(prod)||window.KING_SYNC_PHOTO_FOR?.(st)||
    window.KING_SYNC_PHOTO_FOR?.({sku,name:itemName})||'';
-  const url=prod?'./index.html?page=prodotti&find='+encodeURIComponent(prod.name):st?'./index.html?page=magazzino':'';
+  const url=prod?'./index.html?page=prodotti&find='+encodeURIComponent(prod.name||sku)+'&kepProduct='+encodeURIComponent(prod.id??'')
+   :st?'./index.html?page=magazzino&find='+encodeURIComponent(st.name||sku)+'&exactStock='+encodeURIComponent(st.id??''):'';
   return {name:itemName,qty:amount,photo,url};
  });
 }
@@ -439,7 +449,7 @@ function setupExtraBackup(){
 
 function reload(){try{const db=JSON.parse(localStorage.getItem(KEY)||'null');if(!db||!Array.isArray(db.orders)){customers=[];ordersCount=0;unitsCount=0;$('status').textContent='Nessun archivio locale trovato. Apri prima KING EUROPE BACKUP sullo stesso sito e nello stesso browser, poi aggiorna questa pagina.';render();return;}
 const map=new Map(),stock=Array.isArray(db.stock)?db.stock:[];catalogProducts=Array.isArray(db.products)?db.products:[];ordersCount=db.orders.length;unitsCount=0;
-for(const o of db.orders){if(!o||typeof o!=='object')continue;const ident=identity(o),lines=orderLines(o,stock);let c=map.get(ident.key);if(!c){c={...ident,orders:[],units:0,names:new Set(),products:new Map(),lastTs:0};map.set(ident.key,c);}c.orders.push({record:o,lines});c.lastTs=Math.max(c.lastTs,dateTs(o));if(ident.name)c.names.add(ident.name);const sum=lines.reduce((s,x)=>s+x.qty,0);c.units+=sum;unitsCount+=sum;for(const x of lines){if(x.qty<=0)continue;const key=norm(x.name);const item=c.products.get(key)||{name:x.name,qty:0,photo:x.photo||'',url:x.url||''};item.qty+=x.qty;if(!item.photo&&x.photo)item.photo=x.photo;if(!item.url&&x.url)item.url=x.url;c.products.set(key,item);}}
+for(const o of db.orders){if(!o||typeof o!=='object')continue;const ident=identity(o),lines=orderLines(o,stock);let c=map.get(ident.key);if(!c){c={...ident,orders:[],units:0,names:new Set(),products:new Map(),lastTs:0};map.set(ident.key,c);}c.orders.push({record:o,lines});c.lastTs=Math.max(c.lastTs,dateTs(o));if(ident.name)c.names.add(ident.name);const sum=lines.reduce((s,x)=>s+x.qty,0);c.units+=sum;unitsCount+=sum;for(const x of lines){if(x.qty<=0)continue;const key=x.url||norm(x.name);const item=c.products.get(key)||{name:x.name,qty:0,photo:x.photo||'',url:x.url||''};item.qty+=x.qty;if(!item.photo&&x.photo)item.photo=x.photo;if(!item.url&&x.url)item.url=x.url;c.products.set(key,item);}}
 customers=[...map.values()].map(c=>({...c,ambiguous:c.name==='Nominativo da verificare'||(!c.phone&&c.orders.length>1)}));
 $('status').textContent='✓ Elenco aggiornato dagli ordini locali. Nessuna vendita, scorta o scheda modificata.';render();}catch(e){$('status').textContent='Impossibile leggere l’archivio: '+e.message;}}
 function customerOrderNumber(o){

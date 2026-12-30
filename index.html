@@ -1112,7 +1112,12 @@ aria-live="polite"></div>
 
 <section id="bestseller" class="page">
 <div class="card king-sales-dashboard">
-<div class="actions"><label for="kingSalesPeriod" style="margin:0">Periodo <select id="kingSalesPeriod" onchange="kingRenderSalesDashboard()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><label for="kingSalesSort" style="margin:0">Classifica <select id="kingSalesSort" onchange="kingRenderSalesDashboard()"><option value="qty">Pezzi venduti</option><option value="profit">Margine stimato</option></select></label></div>
+<div class="actions"><label for="kingSalesPeriod" style="margin:0">Periodo <select id="kingSalesPeriod" onchange="kingRenderSalesDashboard()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label><label for="kingSalesSort" style="margin:0">Classifica <select id="kingSalesSort" onchange="kingRenderSalesDashboard()"><option value="qty">Pezzi venduti</option><option value="profit">Margine stimato</option></select></label><label style="grid-column:1/-1;margin:0">Account
+<select id="kingSalesAccount" onchange="kingRenderSalesDashboard()">
+<option value="">Tutti gli account e i canali</option>
+<option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option>
+<option value="Tonio">Tonio (archivio)</option><option value="Non assegnato">eBay senza account</option><option>Altri canali</option>
+</select></label></div>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:12px 0 3px">
 <h4 id="kingSalesHeading" style="margin:0;font-size:16px">🏆 Top prodotti venduti</h4>
 <select id="kingSalesLimit" aria-label="Numero di prodotti in classifica" onchange="kingRenderSalesDashboard()" style="box-sizing:border-box;width:auto;min-width:86px;height:40px;padding:4px;margin:0;border:1px solid #bfd4e1;border-radius:10px;background:#f5fafc;color:#203e53;font:600 13px system-ui">
@@ -1174,6 +1179,10 @@ dialog.kepBook::backdrop{background:#102d45a6}
 #kpCheck .kpGrid{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
 @media(max-width:365px){#kpCheck .kpAccount img{display:none}}
 </style>
+
+
+<div id="kingSalesLeaderboard"></div><div class="stats" id="kingSalesSummary"></div>
+<small>Gli ordini precedenti senza data compaiono solo in «Tutto lo storico». Un margine viene calcolato solo quando sono disponibili prezzo di vendita e costo d'acquisto.</small>
 <details id="kpCheck" ontoggle="if(this.open)kingProfileList()">
 <summary>Controlla inserzioni eBay</summary>
 <small>Tocca la foto per aprire il prodotto o il profilo per andare su eBay. Lo storico suggerisce la presenza, senza verificarla oggi. Le scelte manuali hanno priorità.</small>
@@ -1186,9 +1195,6 @@ dialog.kepBook::backdrop{background:#102d45a6}
 <button type="button" onclick="kingProfileList(null,true)">Mostra tutti i prodotti e i profili della Top</button><button type="button" style="margin-top:5px" onclick="kepLibrary()">Schede inserzioni ↗</button>
 <div id="kpRows"></div>
 </details>
-
-<div id="kingSalesLeaderboard"></div><div class="stats" id="kingSalesSummary"></div>
-<small>Gli ordini precedenti senza data compaiono solo in «Tutto lo storico». Un margine viene calcolato solo quando sono disponibili prezzo di vendita e costo d'acquisto.</small>
 </div>
 </section>
 <section id="paesi" class="page">
@@ -2224,6 +2230,8 @@ function kingOpenRequestedTarget(){
   setTimeout(()=>{const el=[...document.querySelectorAll("[data-king-account]")].find(x=>x.dataset.kingAccount===target);if(el){el.scrollIntoView({block:"center"});el.style.outline="2px solid #397da6";}},250);
  }
  if(find&&qs.get("page")==="magazzino"){
+  $("stockSearch").dataset.exactStock=qs.get('exactStock')||'';
+  $("stockSearch").dataset.exactName=find;
   $("stockSearch").value=find;
   renderStockSearch();
   setTimeout(()=>$('stockSearch').scrollIntoView({block:"center"}),250);
@@ -2301,7 +2309,13 @@ function kingInternalNavigate(url, replace=false){
  if(cloudReady)kingOpenRequestedTarget();
  if(page==="prodotti"){
   const sku=target.searchParams.get("sku")||target.searchParams.get("find");
-  if(sku&&$("kingCatalogFind")){$("kingCatalogFind").value=sku;kingCatalogFilter();}
+  if(sku&&$("kingCatalogFind")){
+   const input=$("kingCatalogFind"),pin=target.searchParams.get('kepProduct');
+   if(pin){input.dataset.kepExact=pin;input.dataset.kepQuery=sku.trim().toLocaleLowerCase('it-IT')}
+   else delete input.dataset.kepExact;
+   input.value=sku;kingCatalogFilter();
+   if(pin)requestAnimationFrame(()=>input.scrollIntoView({block:'center'}));
+  }
  }
  if(page==="ordini"){
   const product=target.searchParams.get("product");
@@ -3566,7 +3580,9 @@ function renderStockSearch(){
  const value=$("stockSearch").value;
  const alertSearch=$("kingStockAlertSearch");
  if(alertSearch&&alertSearch.value!==value)alertSearch.value=value;
- const query=value.trim().toLocaleLowerCase("it-IT"),found=kingStockSearchMatches(query);
+ const query=value.trim().toLocaleLowerCase("it-IT"),focus=$("stockSearch").dataset;
+ if(value!==focus.exactName)delete focus.exactStock;
+ const found=focus.exactStock?db.stock.filter(x=>String(x.id)===focus.exactStock):kingStockSearchMatches(query);
  // Una sola ricerca condivisa: la lista inferiore mostra subito le corrispondenze.
  cabinet.mark(query?found:[]);kingRenderStockAlerts(found,query);
  if(!query){$("stockSearchResults").innerHTML='<small>Cerca un prodotto per visualizzare la sua scheda completa.</small>';return;}
@@ -4007,11 +4023,13 @@ function kingRenderSalesDashboard(){
  const byId=(arr,id)=>id==null?null:arr.find(x=>String(x.id)===String(id))||null;
  const bySku=(arr,sku)=>sku?arr.find(x=>getSku(x)===sku)||null:null;
  const byName=(arr,name)=>name?arr.find(x=>normal(x.name)===name)||null:null;
+ const account=$('kingSalesAccount').value;
  const kpPast=new Map(),items=new Map();let orders=0,units=0,knownProfit=0,pricedUnits=0,undated=0,unmatched=0;
  for(const o of db.orders||[]){
   if(!o||typeof o!=='object')continue;
+  const seller=kingEbayAccountOf(o)||'Altri canali';
   const timestamp=readDate(o);
-  const outside=period!=='all'&&(!Number.isFinite(timestamp)||timestamp<cutoff||timestamp>now);
+  const outside=(account&&seller!==account)||period!=='all'&&(!Number.isFinite(timestamp)||timestamp<cutoff||timestamp>now);
   if(!outside&&!Number.isFinite(timestamp))undated++;
   const lines=Array.isArray(o.items)&&o.items.length?o.items:[o];
   let used=false;
@@ -4032,7 +4050,7 @@ function kingRenderSalesDashboard(){
    // Senza alcun nome disponibile non si uniscono prodotti sconosciuti tra loro.
    const full=normal(name);
    const key=full?'name:'+full:sku?'sku:'+sku:'unknown:'+String(stockId??productId??o.id??o.ref??'non_identificato');
-   const seller=kingEbayAccountOf(o)||'Altri canali';
+
    if(full){
     if(!kpPast.has(key))kpPast.set(key,new Set());
     kpPast.get(key).add(seller);
@@ -4072,12 +4090,15 @@ function kingRenderSalesDashboard(){
  }
  const list=[...items.values()].sort((a,b)=>sort==='profit'?b.profit-a.profit||b.qty-a.qty:b.qty-a.qty||b.profit-a.profit);
  const boxes=[['Ordini',orders],['Pezzi venduti',units],['Margine stimato*',pricedUnits?kingSalesEuro(knownProfit):'—']];
- summary.innerHTML=boxes.map(([label,val])=>`<div class="stat"><b style="font-size:21px">${esc(String(val))}</b><small>${esc(label)}</small></div>`).join('');
+ summary.innerHTML=boxes.map(([label,val],i)=>{
+  const content=`<b style="font-size:21px">${esc(String(val))}</b><small>${esc(label)}</small>`;
+  return i===0?`<a class="stat" href="./ordine-rapido.html#historySection" aria-label="${orders} ordini · Apri lo storico completo" style="text-decoration:none;color:inherit">${content.replace('Ordini','Ordini ↗')}</a>`:`<div class="stat">${content}</div>`;
+ }).join('');
  const size=$('kingSalesLimit').value;
  const limit=size==='all'?list.length:Number(size)||15;
  $('kingSalesHeading').textContent=sort==='profit'?'💰 Prodotti per margine':'🏆 Top prodotti venduti';
  try{kingProfileList(list.slice(0,limit))}catch(e){console.warn('Controllo inserzioni non disponibile',e)}
- if(!list.length){target.innerHTML='<p>Nessuna vendita registrata per il periodo selezionato.</p>';return;}
+ if(!list.length){target.innerHTML='<p>Nessuna vendita per i filtri selezionati.</p>';return;}
  const max=Math.max(1,...list.map(x=>sort==='profit'?Math.max(0,x.profit):x.qty));
  target.innerHTML=list.slice(0,limit).map((x,i)=>{
   const width=Math.max(0,Math.min(100,100*(sort==='profit'?Math.max(0,x.profit):x.qty)/max));
