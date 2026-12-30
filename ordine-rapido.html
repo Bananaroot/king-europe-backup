@@ -113,7 +113,8 @@ header.king-header button{width:auto}
 <option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option>
 <option value="Tonio">Tonio (archivio)</option><option value="Non assegnato">eBay senza account</option><option>Altri canali</option>
 </select></div>
-<div><label for="historyPeriod">Periodo</label><select id="historyPeriod" onchange="renderHistory()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></div>
+<div><label for="historyPeriod">Periodo</label><select id="historyPeriod" onchange="renderHistory()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option><option value="week">Settimanale</option><option value="month">Mensile</option><option value="year">Annuale</option></select></div>
+<div id="historyCalendar" hidden style="grid-column:1/-1;min-width:0"><label for="historyBucket" id="historyBucketLabel">Scegli periodo</label><select style="width:100%;max-width:100%" id="historyBucket" onchange="renderHistory()"></select></div>
 <div><label for="historySort">Ordina per</label><select id="historySort" onchange="renderHistory()"><option value="new">Più recenti</option><option value="old">Più vecchi</option><option value="qty">Più pezzi</option></select></div>
 <div><label for="historyLimit">Mostra</label><select id="historyLimit" onchange="renderHistory()"><option value="20">Ultimi 20</option><option value="50">Ultimi 50</option><option value="100">Ultimi 100</option><option value="all">Tutti</option><option value="custom">Personalizza</option></select></div>
 <div id="historyManual" hidden style="grid-column:1/-1"><label for="historyNumber">Numero di ordini</label><input id="historyNumber" type="number" inputmode="numeric" min="1" step="1" value="10" oninput="renderHistory()"></div></div><p id="historyCount" aria-live="polite"  class="count"></p><div class="history" id="history"><div class="status">Caricamento storico…</div></div><div class="actions" style="margin-top:10px"><button type="button" onclick="loadData()">↻ Aggiorna storico</button></div></section>
@@ -570,6 +571,58 @@ function historySeller(order){
   if(it){const d=new Date(+it[3],+it[2]-1,+it[1],12);return d.getFullYear()===+it[3]&&d.getMonth()===+it[2]-1&&d.getDate()===+it[1]?d.getTime():NaN;}
   return str?Date.parse(str):NaN;
  };
+function historyBucketStart(time,mode){
+ if(!Number.isFinite(time))return NaN;
+ const d=new Date(time);
+ d.setHours(0,0,0,0);
+ if(mode==='week')d.setDate(d.getDate()-(d.getDay()+6)%7);
+ else if(mode==='month')d.setDate(1);
+ else d.setMonth(0,1);
+ return d.getTime();
+}
+function historyCalendarFilter(mode,orders,now){
+ const labels={week:'Settimana',month:'Mese',year:'Anno'};
+ const panel=$('historyCalendar');
+ panel.hidden=!Object.hasOwn(labels,mode);
+ if(panel.hidden)return null;
+ const menu=$('historyBucket'),current=historyBucketStart(now,mode);
+ const times=new Set([current]);
+ for(const row of orders){
+  row.bucket=historyBucketStart(row.date,mode);
+  if(Number.isFinite(row.bucket))times.add(row.bucket);
+ }
+ // Include empty periods between the first recorded sale and today.
+ const cursor=new Date(current);
+ let oldest=current;
+ for(const t of times)if(t<oldest)oldest=t;
+
+ for(let n=0;cursor.getTime()>oldest&&n<5200;n++){
+  if(mode==='week')cursor.setDate(cursor.getDate()-7);
+  else if(mode==='month')cursor.setMonth(cursor.getMonth()-1);
+  else cursor.setFullYear(cursor.getFullYear()-1);
+  times.add(cursor.getTime());
+ }
+ const sorted=[...times].sort((a,b)=>b-a);
+ const signature=mode+':'+sorted.join(',');
+ if(menu.dataset.signature!==signature){
+  const previous=menu.dataset.mode===mode?Number(menu.value):current;
+  $('historyBucketLabel').textContent=labels[mode];
+  const options=sorted.map(time=>{
+   const d=new Date(time);
+   let label=String(d.getFullYear());
+   if(mode==='month')label=d.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+   if(mode==='week'){
+    const end=new Date(time);end.setDate(end.getDate()+6);
+    label=d.toLocaleDateString('it-IT')+' – '+end.toLocaleDateString('it-IT');
+   }
+   return new Option(label+(time===current?' · in corso':''),String(time));
+  });
+  menu.replaceChildren(...options);
+  menu.value=String(times.has(previous)?previous:current);
+  menu.dataset.mode=mode;menu.dataset.signature=signature;
+ }
+ return Number(menu.value);
+}
 function renderHistory(){
  const root=$('history');root.replaceChildren();if(!ready){root.textContent='Caricamento archivio locale.';return;}
  const search=norm($('historySearch').value);const all=Array.isArray(data.orders)?data.orders:[];
@@ -577,8 +630,10 @@ function renderHistory(){
  const seller=$('historyAccount').value,period=$('historyPeriod').value,sort=$('historySort').value;
  const now=Date.now(),cutoff=now-Number(period)*86400000;
  const pieces=o=>orderLines(o).reduce((sum,x)=>sum+(Number(x.qty??x.quantity??x.units)||0),0);
- const rows=all.map((o,i)=>({o,i,date:historyOrderDate(o)}))
- .filter(({o,date})=>(!seller||(historySeller(o)||'Altri canali')===seller)&&(period==='all'||(date>=cutoff&&date<=now)))
+ const dated=all.map((o,i)=>({o,i,date:historyOrderDate(o)}));
+ const selected=historyCalendarFilter(period,dated,now);
+ const rows=dated
+ .filter(({o,date,bucket})=>(!seller||(historySeller(o)||'Altri canali')===seller)&&(period==='all'||(selected===null?date>=cutoff&&date<=now:bucket===selected)))
  .filter(({o})=>!search||norm([o.ref,o.marketOrderNumber,o.customerName,o.customerPhone,o.customerEmail,o.shippingAddress,o.platform,o.country,o.id,...orderLines(o).flatMap(x=>[orderProductName(x),x.catalogSku,x.productName])].join(' ')).includes(search));
  rows.sort((a,b)=>{
   if(sort==='qty'){const delta=pieces(b.o)-pieces(a.o);if(delta)return delta}
@@ -590,6 +645,7 @@ function renderHistory(){
  const n=limit==='custom'?Math.max(1,Math.floor(Number($('historyNumber').value)||1)):Number(limit);
  const visible=limit==='all'?rows:rows.slice(0,n);
  $('historyCount').textContent=visible.length+' visualizzati · '+rows.length+' trovati · '+all.length+' totali';
+ if(selected!==null){const qty=rows.reduce((n,r)=>n+pieces(r.o),0);$('historyCount').textContent+=' · '+qty+(qty===1?' pezzo':' pezzi')+' negli ordini trovati';}
  if(!visible.length){root.textContent=all.length?'Nessun ordine corrisponde ai filtri.':'Non risultano ordini nell’archivio condiviso.';return;}
  for(const {o} of visible){
   const item=document.createElement('div');item.className='order';
