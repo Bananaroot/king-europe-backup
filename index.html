@@ -1694,24 +1694,24 @@ onclick="cancelStockEdit()">Annulla modifica</button>
 </div>
 </div>
 <div class="card">
-<h3>Ordini registrati</h3>
+<h3 class="k33head">Ordini registrati</h3>
 <div id="k32Section"><style>
 #k32Section .k32Filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 #k32Section .k32Filters>*{min-width:0}
 #k32Section .k32Filters select,#k32Section .k32Filters input{width:100%;min-width:0;box-sizing:border-box;font-size:16px;min-height:44px}
 #k32Section .k32Filters [hidden]{display:none}
 </style><div class="k32Filters"><div style="grid-column:1/-1"><label for="k32Search">Cerca ordine, prodotto o negozio</label><input id="k32Search" type="search" autocomplete="off" oninput="king32List()" placeholder="Cerca nello storico"></div>
-<div><label for="k32Account">Account</label><select id="k32Account" onchange="king32List()">
+<button type="button" class="k33toggle" aria-expanded="true" aria-controls="k32Panel1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6m4 0h8M3 18h10m4 0h4M9 3v6h4V3zM13 15v6h4v-6z"/></svg>Filtri</button><button type="button" class="k33toggle" aria-expanded="true" aria-controls="k32Panel2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16m-4-4 4 4 4-4M14 5h8m-8 6h6m-6 6h4"/></svg>Ordina e mostra</button><div class="k33panel" id="k32Panel1"><div><label for="k32Account">Account</label><select id="k32Account" onchange="king32List()">
 <option value="">Tutti gli account e i canali</option>
 <option>Serghei</option><option>Giancarla</option><option>Vania</option><option value="Monene">Tony King</option>
 <option value="Tonio">Tonio (archivio)</option><option value="Non assegnato">eBay senza account</option><option>Etsy</option><option>Altri canali</option>
 </select></div>
 <div><label for="k32Period">Periodo</label><select id="k32Period" onchange="king32List()"><option value="all">Tutto lo storico</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option><option value="week">Settimanale</option><option value="month">Mensile</option><option value="year">Annuale</option></select></div>
 <div id="k32Calendar" hidden style="grid-column:1/-1;min-width:0"><label for="k32Bucket" id="k32BucketLabel">Scegli periodo</label><select style="width:100%;max-width:100%" id="k32Bucket" onchange="king32List()"></select></div>
-<div><label for="k32Sort">Ordina per</label><select id="k32Sort" onchange="king32List()"><option value="new">Più recenti</option><option value="old">Più vecchi</option><option value="qty">Più pezzi</option></select></div>
-<div><label for="k32Limit">Mostra</label><select id="k32Limit" onchange="king32List()"><option value="20">Ultimi 20</option><option value="50">Ultimi 50</option><option value="100">Ultimi 100</option><option value="all" selected>Tutti</option><option value="custom">Personalizza</option></select></div>
 <div style="grid-column:1/-1"><label for="k32State">Stato ordine</label><select id="k32State" onchange="king32List()"><option value="">Tutti gli stati</option><option value="open">Da preparare</option><option value="done">Completati</option></select></div>
-<div id="k32Manual" hidden style="grid-column:1/-1"><label for="k32Number">Numero di ordini</label><input id="k32Number" type="number" inputmode="numeric" min="1" step="1" value="10" oninput="king32List()"></div></div><p id="k32Count" aria-live="polite"  class="count"></p></div>
+</div><div class="k33panel" id="k32Panel2"><div><label for="k32Sort">Ordina per</label><select id="k32Sort" onchange="king32List()"><option value="new">Più recenti</option><option value="old">Più vecchi</option><option value="qty">Più pezzi</option></select></div>
+<div><label for="k32Limit">Mostra</label><select id="k32Limit" onchange="king32List()"><option value="20">Ultimi 20</option><option value="50">Ultimi 50</option><option value="100">Ultimi 100</option><option value="all" selected>Tutti</option><option value="custom">Personalizza</option></select></div>
+<div id="k32Manual" hidden style="grid-column:1/-1"><label for="k32Number">Numero di ordini</label><input id="k32Number" type="number" inputmode="numeric" min="1" step="1" value="10" oninput="king32List()"></div></div><div class="k33selection" id="k32Summary"></div></div><p id="k32Count" aria-live="polite"  class="count"></p></div>
 <div id="orderList"></div>
 </div>
 </section>
@@ -5371,19 +5371,21 @@ function kingHomeOrderPhotoTiles(order){
   if(!stock&&code)stock=matchOne(db.stock,s=>asText(s.catalogSku||s.sku).toLowerCase()===code);
   if(!stock&&title)stock=matchOne(db.stock,s=>alias(s.name)===alias(title));
   let product=productId?matchOne(db.products,p=>asText(p.id)===productId):null;
+  if(!product&&!stock&&stockId)product=matchOne(db.products,p=>asText(p.id)===stockId);
   if(!product&&code)product=matchOne(db.products,p=>asText(p.catalogSku||p.sku).toLowerCase()===code);
   const stockCode=stock?asText(stock.catalogSku||stock.sku).toLowerCase():'';
   if(!product&&stockCode)product=matchOne(db.products,p=>asText(p.catalogSku||p.sku).toLowerCase()===stockCode);
   if(!product&&stock?.name)product=matchOne(db.products,p=>alias(p.name)===alias(stock.name));
   if(!product&&title)product=matchOne(db.products,p=>alias(p.name)===alias(title));
+  if(!product&&(code||stockCode))product=matchOne(db.products,p=>kingSkuOf(p).toLowerCase()===(code||stockCode));
   const displayName=asText(product?.name||stock?.name||title||'Prodotto');
   // kingPhotoFor riutilizza la sorgente foto già adottata dalla Home.
   const candidate=product||stock;
   const src=kingImageSource(line.imageUrl)|| (candidate?kingImageSource(kingPhotoFor(candidate)):'') || (stock?kingImageSource(kingPhotoFor(stock)):'') || kingImageSource(window.KING_SYNC_PHOTO_FOR?.({sku:code,name:title}));
-  const catalogKey=product?asText(kingSkuOf(product)||product.name):'';
+  const catalogKey=product?asText(product.name||kingSkuOf(product)):'';
   const label='Foto '+displayName;
   const inside=src?'<img loading="lazy" decoding="async" src="'+esc(src)+'" alt="'+esc(label)+'" onerror="this.replaceWith(document.createTextNode(\'📦\'))">':'<span class="king-home-ordini-fallback" aria-hidden="true">📦</span>';
-  if(catalogKey){const href='?page=prodotti&find='+encodeURIComponent(catalogKey);return '<a href="'+esc(href)+'" title="'+esc('Apri '+displayName+' nel catalogo')+'">'+inside+'</a>';}
+  if(catalogKey||stock?.name){const href=catalogKey?'?page=prodotti&find='+encodeURIComponent(catalogKey)+'&kepProduct='+encodeURIComponent(product.id??''):'?page=magazzino&find='+encodeURIComponent(stock.name)+'&exactStock='+encodeURIComponent(stock.id);return '<a href="'+esc(href)+'" title="'+esc('Apri '+displayName)+'">'+inside+'</a>';}
   return '<span class="king-home-ordini-ph" title="'+esc(displayName)+'">'+inside+'</span>';
  }).join('')+'</div>';
 }
@@ -7765,6 +7767,55 @@ btn.onclick=()=>{
  window.KING_SYNC_AFTER_SAVE?.();render();
 };
 })();
-</script></body>
+</script><style>
+#k32Section .k32Filters{gap:9px;margin:10px 0}
+#k32Section .k32Filters label{display:block;color:#214c51;font-size:13px;font-weight:700;margin:0 0 5px}
+#k32Section .k32Filters input,#k32Section .k32Filters select{margin:0;background:#fff;border:1px solid #aacdc4;color:#15474b;border-radius:12px;padding:10px;min-height:46px;height:auto}
+#k32Section .k32Filters input:focus,#k32Section .k32Filters select:focus{outline:3px solid #9fdfcb;outline-offset:1px}
+#k32Section .k33toggle{display:flex;align-items:center;text-align:left;gap:7px;min-height:50px;border-radius:13px;border:1px solid #b0d7ca;color:#10584a;background:#e4f5ee;padding:10px;font:700 14px/1.25 system-ui;cursor:pointer;box-shadow:0 2px 0 #c6e2d9}
+#k32Section .k33toggle svg{width:18px;flex-shrink:0}
+#k32Section .k33toggle:after{content:'';margin-left:auto;border:solid currentColor;border-width:0 2px 2px 0;width:6px;height:6px;transform:rotate(45deg);margin-right:3px}
+#k32Section .k33toggle[aria-expanded=true]{background:#106954;color:#fff;border-color:#106954}
+#k32Section .k33toggle[aria-expanded=true]:after{transform:rotate(225deg)}
+#k32Section .k33panel{grid-column:1/-1;background:#eff8f5;border:1px solid #cae5dc;border-radius:15px;display:grid;gap:10px;padding:12px;grid-template-columns:minmax(0,1fr)}
+#k32Section .k33panel>*{min-width:0}
+#k32Section .k33selection{grid-column:1/-1;color:#246858;font-size:13px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+#k32Section #k32Count{font-size:13px;color:#2a5057;padding:9px 11px;background:#f0f6f7;border-radius:10px;margin:0 0 12px;line-height:1.5}
+@media(min-width:650px){#k32Section .k33panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:365px){#k32Section .k33toggle svg{display:none}}
+</style>
+<script>
+(()=>{
+ const by=s=>document.getElementById('k32'+s);
+ const root=by('Section').querySelector('.k32Filters');
+ const buttons=root.querySelectorAll('.k33toggle');
+ const panels=root.querySelectorAll('.k33panel');
+ const set=i=>buttons.forEach((b,j)=>{b.setAttribute('aria-expanded',String(i===j));panels[j].hidden=i!==j});
+ buttons.forEach((b,j)=>{b.onclick=()=>set(panels[j].hidden?j:-1);b.hidden=false});
+ set(-1);
+ const label=k=>by(k)?.selectedOptions?.[0]?.textContent||'';
+ function sync(){
+  const acc=by('Account'),period=by('Period'),state=by('State');
+  const bits=[acc.value?label('Account'):'Tutti gli account', ['week','month','year'].includes(period.value)?label('Bucket'):label('Period')];
+  if(state?.value)bits.push(label('State'));
+  bits.push(label('Sort'),by('Limit').value==='custom'?'Mostra '+Math.max(1,Math.floor(+by('Number').value||1)):label('Limit'));
+  by('Summary').textContent=bits.join(' · ');
+ }
+ new MutationObserver(sync).observe(by('Count'),{childList:true,subtree:true,characterData:true});
+ root.addEventListener('change',sync);sync();
+})();
+</script>
+<style>
+#ordini .k33head{background:linear-gradient(112deg,#123d50,#0e735e);color:white;border-radius:13px;padding:14px;font-size:17px;line-height:1.3;margin:0 0 14px}
+#ordini #orderList>.row{display:grid;grid-template-columns:minmax(0,1fr);padding:14px;border:1px solid #c8e0d9;border-radius:16px;margin:12px 0;box-shadow:0 3px 10px #164c420a}
+#ordini #orderList .row-main{overflow-wrap:anywhere;min-width:0}
+#ordini #orderList .actions{display:flex;gap:9px;justify-content:flex-start;align-items:center;margin-top:8px}
+#ordini #orderList .actions button{min-height:44px;min-width:44px;border-radius:12px}
+#ordini #orderList [data-done]{color:white;background:#116c56}
+#ordini #orderList .mini-edit{background:#e2f4ee;border-color:#b9ded1}
+#ordini #orderList .king-home-ordini-photos a{width:64px;height:68px;flex-basis:64px;border-color:#acd4c7}
+#ordini #orderSubmit{background:#116c56;color:white}
+</style>
+</body>
 </html>
 
