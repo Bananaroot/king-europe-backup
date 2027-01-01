@@ -167,8 +167,10 @@ main.layout{padding-top:8px}
 <main class="layout">
 <div class="king-sync-line"><button type="button" class="kLift" aria-label="Vai in fondo alla pagina" onclick="window.scrollTo({top:document.documentElement.scrollHeight,behavior:&quot;instant&quot;})">🛗 ↓ Fondo</button><a class="king-backup-mark" id="king-backup-mark" href="./index.html?page=home&amp;sync=1#king-sync-controls" aria-label="Controlla backup">↻</a></div>
 <section class="client-main" aria-label="Clienti, statistiche e ricerca"><div class="stat"><button type="button" id="showAllClients" aria-pressed="true" aria-controls="list" title="Mostra tutti i clienti"><b id="countClients">—</b>Clienti distinti <span class="stat-label-arrow" aria-hidden="true">›</span></button><button type="button" onclick="location.href='./ordine-rapido.html?storico=tutti#historySection'" title="Apri tutti gli ordini registrati"><b id="countOrders">—</b>Ordini analizzati <span class="stat-label-arrow" aria-hidden="true">›</span></button><button type="button" id="showRepeatClients" aria-pressed="false" aria-controls="list" title="Mostra solo i clienti abituali confermati"><b id="countRepeat">—</b>Clienti abituali confermati <span class="stat-label-arrow" aria-hidden="true">›</span></button><span><b id="countUnits">—</b>Pezzi acquistati</span></div>
-<div class="toolbar"><input id="search" type="search" placeholder="Cerca nome, telefono, email o n. ordine…" aria-label="Cerca clienti"><select id="filter" aria-label="Filtra clienti"><option value="all">Tutti i clienti</option><option value="repeat">Abituali (almeno 2 ordini)</option><option value="new30">Nuovi (primo ordine ultimi 30 giorni)</option><option value="active30">Attivi (acquisti ultimi 30 giorni)</option><option value="established30">Clienti da almeno 30 giorni</option><option value="single">Un solo ordine</option><option value="volume">Acquisti consistenti (5+ pezzi)</option><option value="phone">Con numero di telefono</option><option value="review">Da verificare</option></select><select id="sort" aria-label="Ordina clienti"><option value="units">🏆 Più pezzi acquistati</option><option value="orders">🔁 Più ordini</option><option value="recent">📅 Acquisti recenti</option><option value="name">🔤 Nome A–Z</option></select><select id="geo" aria-label="Paese degli ordini"><option value="">Tutti i Paesi</option><option value="IT">🇮🇹 Italia</option><option value="EU">🇪🇺 Europa</option><option value="?">Paese non indicato</option></select><button id="refresh">↻ Aggiorna</button></div>
-<div id="geoChoices" hidden role="group" aria-label="Paesi europei"></div>
+<div id="km34Section"><div class="k34search"><input id="search" type="search" placeholder="Cerca nome, telefono, email o n. ordine…" aria-label="Cerca clienti"><button id="refresh">↻ Aggiorna</button></div><div class="km34Filters"><button type="button" class="k33toggle" aria-expanded="true" aria-controls="km34Panel1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6m4 0h8M3 18h10m4 0h4M9 3v6h4V3zM13 15v6h4v-6z"/></svg>Filtri</button><button type="button" class="k33toggle" aria-expanded="true" aria-controls="km34Panel2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16m-4-4 4 4 4-4M14 5h8m-8 6h6m-6 6h4"/></svg>Ordina</button>
+ <div class="k33panel" id="km34Panel1"><div><label for="filter">Clienti</label><select id="filter" aria-label="Filtra clienti"><option value="all">Tutti i clienti</option><option value="repeat">Abituali (almeno 2 ordini)</option><option value="new30">Nuovi (primo ordine ultimi 30 giorni)</option><option value="active30">Attivi (acquisti ultimi 30 giorni)</option><option value="established30">Clienti da almeno 30 giorni</option><option value="single">Un solo ordine</option><option value="volume">Acquisti consistenti (5+ pezzi)</option><option value="phone">Con numero di telefono</option><option value="review">Da verificare</option></select></div><div><label for="geo">Paese degli ordini</label><select id="geo" aria-label="Paese degli ordini"><option value="">Tutti i Paesi</option><option value="IT">🇮🇹 Italia</option><option value="EU">🇪🇺 Europa</option><option value="?">Paese non indicato</option></select></div><div id="geoChoices" hidden role="group" aria-label="Paesi europei"></div></div>
+ <div class="k33panel" id="km34Panel2"><div><label for="sort">Ordina clienti</label><select id="sort" aria-label="Ordina clienti"><option value="units">🏆 Più pezzi acquistati</option><option value="orders">🔁 Più ordini</option><option value="recent">📅 Acquisti recenti</option><option value="name">🔤 Nome A–Z</option></select></div></div>
+ <div class="k33selection" id="km34Summary"></div></div></div>
 <style>
 #geoChoices:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 #geoChoices button{padding:7px 10px;font-size:13px;border:1px solid #b7cfdd;border-radius:12px;background:white;color:#255a76;min-height:40px}
@@ -592,4 +594,48 @@ setupExtraBackup();
  update();window.addEventListener('pageshow',update);window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith('king_sync_'))update()});
 })();
 </script>
-</body></html>
+<style>
+#km34Section .km34Filters{gap:9px;margin:10px 0}
+#km34Section .km34Filters label{display:block;color:#214c51;font-size:13px;font-weight:700;margin:0 0 5px}
+#km34Section .km34Filters input,#km34Section .km34Filters select{margin:0;background:#fff;border:1px solid #aacdc4;color:#15474b;border-radius:12px;padding:10px;min-height:46px;height:auto}
+#km34Section .km34Filters input:focus,#km34Section .km34Filters select:focus{outline:3px solid #9fdfcb;outline-offset:1px}
+#km34Section .k33toggle{display:flex;align-items:center;text-align:left;gap:7px;min-height:50px;border-radius:13px;border:1px solid #b0d7ca;color:#10584a;background:#e4f5ee;padding:10px;font:700 14px/1.25 system-ui;cursor:pointer;box-shadow:0 2px 0 #c6e2d9}
+#km34Section .k33toggle svg{width:18px;flex-shrink:0}
+#km34Section .k33toggle:after{content:'';margin-left:auto;border:solid currentColor;border-width:0 2px 2px 0;width:6px;height:6px;transform:rotate(45deg);margin-right:3px}
+#km34Section .k33toggle[aria-expanded=true]{background:#106954;color:#fff;border-color:#106954}
+#km34Section .k33toggle[aria-expanded=true]:after{transform:rotate(225deg)}
+#km34Section .k33panel{grid-column:1/-1;background:#eff8f5;border:1px solid #cae5dc;border-radius:15px;display:grid;gap:10px;padding:12px;grid-template-columns:minmax(0,1fr)}
+#km34Section .k33panel>*{min-width:0}
+#km34Section .k33selection{grid-column:1/-1;color:#246858;font-size:13px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+@media(min-width:650px){#km34Section .k33panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:365px){#km34Section .k33toggle svg{display:none}}
+
+#km34Section .km34Filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#km34Section .km34Filters [hidden]{display:none!important}
+#km34Section .km34Filters select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:500 16px system-ui}
+#km34Section .k33toggle:focus-visible{outline:3px solid #258c76;outline-offset:2px}
+.client-main>.stat>button[aria-pressed=true],.client-main #geoChoices button[aria-pressed=true]{background:#e2f5ee;border-color:#22856a;color:#105443}
+.client-main>.stat>button[aria-pressed=true] b{color:#106954}
+#km34Section #geoChoices{grid-column:1/-1;margin:0}
+#km34Section .k34search{display:flex;gap:7px;align-items:center}
+#km34Section #refresh{background:#116c56;color:#fff;min-height:46px;padding:8px 11px;font-size:13px;border-radius:12px;border:0;white-space:nowrap}
+#km34Section #search{width:100%;min-width:0;background:white;min-height:46px;border:1px solid #aacdc4;border-radius:12px;padding:10px;font-size:16px}
+#km34Section #km34Panel2>div{grid-column:1/-1}</style><script>
+(()=>{
+ const by=s=>document.getElementById(s);
+ const root=by('km34Section').querySelector('.km34Filters');
+ const buttons=root.querySelectorAll('.k33toggle');
+ const panels=root.querySelectorAll('.k33panel');
+ const set=i=>buttons.forEach((b,j)=>{b.setAttribute('aria-expanded',String(i===j));panels[j].hidden=i!==j});
+ buttons.forEach((b,j)=>{b.onclick=()=>set(panels[j].hidden?j:-1);b.hidden=false});
+ set(-1);
+ const label=k=>by(k)?.selectedOptions?.[0]?.textContent||'';
+ function sync(){
+const bits=[label('filter'),label('sort').replace(/^[^A-Za-zÀ-ÿ]+/,''),label('geo')];
+ if(by('geo').value==='EU')bits[2]=by('geoChoices').querySelector('[aria-pressed=true]')?.textContent.split(' · ')[0]||bits[2];
+ by('km34Summary').textContent=bits.join(' · ');
+ }
+ new MutationObserver(sync).observe(by('resultsCount'),{childList:true,subtree:true,characterData:true});
+ root.addEventListener('change',sync);window.addEventListener('pageshow',sync);sync();
+})();
+</script></body></html>
